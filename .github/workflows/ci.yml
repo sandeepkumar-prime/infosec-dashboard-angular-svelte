@@ -9,8 +9,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  # Cancel superseded runs on pull requests only: every push to main keeps its own result.
+  # Pull requests share one group per branch, so a newer push cancels the superseded run.
+  # Pushes to main get one group per commit, so no run on main is ever cancelled or dropped while pending.
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -28,9 +29,10 @@ jobs:
           cache: npm
       - name: Install
         run: npm ci
-      - name: Type-check
-        run: npm run check
       - name: Build
         run: npm run build
+      # After Build, so a broken build fails at Build (AC3); type errors in code that builds fail here.
+      - name: Type-check
+        run: npm run check
       - name: Test
         run: npm test
