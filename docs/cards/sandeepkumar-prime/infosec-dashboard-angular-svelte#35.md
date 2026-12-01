@@ -65,3 +65,28 @@ No specialists are listed in this lead's brief, so no fresh-context helper could
 4. AC4.5 and AC1 both build into `build/` and may run in parallel under Vitest: give each its own output folder (adapter `pages`/`assets` read from an environment variable in `svelte.config.js`, default `build`), or run AC1's build check against one shared build in `beforeAll` per file. Test design picks one and records it.
 5. AC3 "existing tests unchanged": `src/lib/core/config/app-config.test.ts` and card #2's AC1, AC2, AC3, AC5 files must be byte-identical to main; the reviewer checks with `git diff main --stat -- tests src`.
 6. Title: today's title lives in `index.html`; it moves to `src/app.html` unchanged, so AC2's title check holds without a `<svelte:head>`.
+
+## Test design, the card lead, 2026-12-01
+
+### What was committed (before any build)
+- 54e6b89: new tests `tests/acceptance/AC1-sveltekit-static-spa.test.js` (AC1.1 to AC1.4), `tests/acceptance/AC2-root-shows-app-name.test.js` (AC2.1, AC2.2) and helper `tests/acceptance/kit-build.js` (build in a temporary copy, static server with fallback, headless Chrome).
+- 1249ade: card #2's AC4.1 and AC4.5 amended, alone in one commit whose message says why (the person's item 2). AC4.1 expects `src/app.html`; AC4.5 runs the app's build in a copy and reads `build/`. The now unused imports of AC4's file were left as they were, to keep the diff to the two tests.
+- Draft pull request: https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/pull/37
+
+### Criterion to test
+| Criterion | Proof |
+|---|---|
+| AC1 | AC1.1 to AC1.4 |
+| AC2 | AC2.1 (headless Chrome on the served build), AC2.2 (`svelte/server` render of the `/` route) |
+| AC3 | Observed, not a test: the pipeline on the pull request's latest commit passes on Node 24 (the workflow's `.nvmrc`, guarded by card #2's AC2.1), and `git diff main --stat -- tests src/lib` shows among existing tests only `AC4-minimal-app.test.js` changed, by 1249ade |
+
+Finding 4 of Plan's re-read resolved: each test file builds in its own temporary copy (node_modules linked), so parallel files never share `.svelte-kit/` or `build/`; no test hook in `svelte.config.js`.
+
+### Pipeline on the test commit (red, as expected)
+Run https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/46637538842 on 1249ade: failure, 8 failed and 14 passed of 22. Failing: AC1.1 to AC1.4, AC2.1, AC2.2, AC4.1, AC4.5, each for the expected reason (no `@sveltejs/kit`, no adapter, no `src/routes/`, no `build/` folder, no `src/app.html`). Every other existing test passes. Local run the same (`.prime/tmp/35/test-red2.log`).
+
+### Kept behaviour and the sensitivity check Build must run
+AC2 is behaviour kept from today. Before the build the browser check was run by hand against today's plain-Vite output (`.prime/tmp/35/probe-today.mjs`): it read title "SecureScope 360", `<h1>SecureScope 360</h1>`, `<p>Northwind Global Services</p>`, so the check sees the page it guards. Build must then run `prime-sensitivity` (or by hand in a copy): remove the `<p>{config.organization}</p>` line from `src/routes/+page.svelte`; AC2.1 and AC2.2 must both fail. And set `ssr = true` in `src/routes/+layout.ts`; AC1.3 and AC1.4 must fail.
+
+### Note for Build
+AC2.1 has not yet run Chrome on the runner (it failed earlier, at setup). The helper looks for `/usr/bin/google-chrome` (present on `ubuntu-latest`) and fails, never skips, when no browser is found; set `CHROME_PATH` in the workflow only if the runner's Chrome is elsewhere.
