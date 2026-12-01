@@ -63,3 +63,14 @@ Covers the SvelteKit move only. Open questions, each with my default:
 - Folder and test command on the card: yes (repository root; `npm test`).
 - Tests passing before the change: 16 of 16.
 - One slice, or a person agreed its slices: **not yet**. The card is two slices; the split is item 1 of Plan's question, as `stage-assess.md` directs.
+
+## Plan, the card lead, 2026-12-01
+
+The person answered "OK" to Plan's question (all three defaults): split #26 into two cards and close #26; amend only card #2's tests AC4.1 and AC4.5 for SvelteKit, in one commit saying why; criteria AC1-AC3 for the first card.
+
+What was done (per `prime:slicing`, "How a split is proposed"):
+- #35 "Move the Svelte app onto SvelteKit": created as a sub-issue of #26, put in Ready to plan. Its description carries the person's criteria AC1-AC3 word for word and the AC4.1/AC4.5 exception (item 2).
+- #36 "App shell and navigation (on SvelteKit)": created as a sub-issue of #26, put in Next. Its criteria are still to be written by the person, in its own Plan.
+- #26 left in Plan with one comment listing the children; claim released. Closing #26 is the person's act (they agreed to it in item 1).
+
+Plan's exit criteria for #26 do not apply: #26 is replaced and gets no design. The design and roadmap are written in #35's own Plan. This Assess section (side-by-side, size, change map for slice 1) is the input for both children; they may reuse branch `card/26-app-shell` or take their own under `card/<n>-<slug>`.
