@@ -109,3 +109,23 @@ Findings of the re-read, each resolved:
 2. Scroll to top. In Angular the scrolling element is `<main class="content">` (`overflow-y: auto` inside a `100vh` shell, `app.component.css`), not the window, so `scrollPositionRestoration: 'top'` scrolls the window, which has nothing to scroll, and `.content` keeps its scroll position across navigation (read from the CSS, not yet run in a browser). SvelteKit also scrolls the window, and its layout keeps the same `<main>`, so the two behave alike with no extra code. Resolved: "from the top" taken out of the draft AC6 and out of the design, since adding a scroll reset would differ from the Angular app. Test design may check it side by side once the pages have content; the card description's "scrolls to the top" is noted as Angular's setting, not its effect.
 3. The draft AC8 depends on item 2 ("apart from card #35's title-page test"). Kept, because the default retires that test; if the person keeps it instead, AC8 is reworded from their answer before Test design.
 4. Both `src/routes/+page.ts` and `[...rest]` match `/`; SvelteKit ranks the exact root route first, so `/` takes the explicit redirect. No change.
+
+## Plan (continued), the card lead, 2026-12-01
+
+### The person's answer
+"OK" on the Plan question (https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/issues/36): item 1, AC1-AC8 as drafted; item 2, card #35's title-page test (`tests/acceptance/AC2-root-shows-app-name.test.js`) is retired on this card, AC1 and AC5 in its place; item 3, the main panel keeps its scroll position as in Angular, no scroll reset added. The criteria are copied word for word onto the card's description. AC8's "apart from card #35's title-page test" now holds as written.
+
+### Fresh reader
+A new card lead, started with a fresh context, read the design and the draft above for the first time, against the criteria, card #35's branch (`origin/card/35-sveltekit` at db38e46) and the Angular sources (header, sidebar, routing), read through `gh api`. It did not write the design. Findings, each resolved:
+1. **Test names collide.** `tests/acceptance/` already holds `AC1-*`, `AC2-*`, `AC4-*` from cards #2 and #35; this card's `AC1`..`AC8` files beside them would make "AC1" ambiguous for the verifiers. Resolved: this card's acceptance tests go in `tests/acceptance/card-36/AC<n>-<slug>.test.js` (names still start with the criterion's number; Vitest's `tests/**` include already covers the folder; helpers imported from `../kit-build.js`).
+2. **When #35's title-page test goes.** Deleting it in Test design would leave `src/routes/+page.svelte` untested while it still exists, and its AC2.1 must stay green until the redirect lands. Resolved: the file is deleted in Build, in the same commit that removes `src/routes/+page.svelte` and adds the redirect (roadmap step 5).
+3. **#35 moved.** Its head is now db38e46 (the Plan section above read 6bd6456) and it is in Verify, not merged. Resolved: roadmap step 1 bases the branch on `origin/card/35-sveltekit` and rebases on main when #35 merges; the layout read above still holds at db38e46 (same `src/routes`, `kit-build.js`, `vite.config.js`).
+4. **Initials.** Angular's getter is `split(' ').map(charAt(0)).join('').toUpperCase()` with no trimming; port it exactly as that, not a "smarter" version. Design note only.
+5. **Date.** Angular's `date:'dd MMM yyyy, HH:mm':'UTC'` in en-US gives "18 Nov 2026, 09:00"; the hand-built UTC format matches. No change.
+6. **#35's AC1.4** checks that `build/index.html` holds no organisation name; with `ssr = false` the shell stays empty, so the header does not break it. No change.
+7. **A6/A8 in Chrome.** `--dump-dom` cannot click. CDP over Node 24's `WebSocket`: start Chrome with `--remote-debugging-port=0 --user-data-dir=<temp>` and read the port from `<temp>/DevToolsActivePort`; a full reload shows as a new `Page.frameNavigated` / a lost `window` marker. Left to Test design (SA-3), noted here so it need not rediscover it.
+
+### Exit criteria of Plan
+- Numbered criteria written by a person are on the card: yes, AC1-AC8 by the person's "OK", on the description.
+- Design and roadmap committed on the card's branch: yes, this file on `card/36-app-shell-navigation`.
+- A helper with fresh context read the design, every finding resolved: yes, the fresh card lead's read above (no separate helper agent could be started; this lead's context had not seen the design before).
