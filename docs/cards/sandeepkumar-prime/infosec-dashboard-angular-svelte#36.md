@@ -56,3 +56,56 @@ Moved to Ready to plan (2 of 2 with #35). It cannot enter Plan now: Plan's limit
 ### Notes for Plan
 - Criteria are the person's to write (drafted in Plan's question from A1-A8 and the two ported tests).
 - Plan rebases the branch on main after #35 merges.
+
+## Plan, the card lead, 2026-12-01
+
+### Where the work happens
+Same as Assess: Svelte repository, branch `card/36-app-shell-navigation`, worktree `.prime/tmp/36/work` (the run's brief again named the programme folder and a `#` path; not used, see Assess). Card moved Ready to plan to Plan (Plan was empty, limit 1) and claimed as Card lead.
+
+### What this card builds on
+Card #35 (PR #37, head 6bd6456, in Ready to verify, not merged). Its layout, read from `origin/card/35-sveltekit`: SvelteKit 2 with adapter-static (`fallback: 'index.html'`), `src/routes/+layout.ts` (`ssr = false`, `prerender = false`), `src/routes/+page.svelte` (the title page: `<h1>` app name, `<p>` organisation), `src/lib/core/config/app-config.ts` (`DEFAULT_APP_CONFIG`, `referenceNow`), Vitest in a `node` environment, browser checks through headless Chrome `--dump-dom` in `tests/acceptance/kit-build.js`. The Assess change map holds against it.
+
+### Clash with #35's tests (asked, item 2)
+#35's `AC2-root-shows-app-name.test.js` pins the title page at `/`: AC2.1 (in Chrome, `/` has tab title "SecureScope 360", an `<h1>` and a `<p>` with the organisation) and AC2.2 (`src/routes/+page.svelte` renders them). Scenario A2 makes `/` redirect to `/dashboard`, whose tab title is "Security Dashboard | SecureScope 360", so AC2.1 cannot pass once this card is built, and AC2.2 would keep a page nobody can reach. Standing answer SA-2 says existing tests stay unchanged; it was given for upgrades, and these tests pinned a temporary page. Default asked: retire #35's AC2 on this card, with this card's AC1 and AC5 in its place.
+
+### Design
+- **Routes** (`src/routes/`): `+page.ts` redirects `/` to `/dashboard` (`redirect(307, ...)` in `load`; client-side with `ssr = false`, so it replaces the history entry). `[...rest]/+page.ts` redirects every unknown path to `/dashboard` (chosen over `+error.svelte`, which would render an error page first; a later card's `/reports/[id]` is more specific and wins). `dashboard/+page.ts` and `reports/+page.ts` return `{ title: 'Security Dashboard' }` / `{ title: 'Security Reports' }`; their `+page.svelte` are empty placeholders (a `<section>` with the page's heading only, as the feature cards fill them). The old `+page.svelte` title page goes (item 2).
+- **Title**: pure `tabTitle(pageTitle, appName)` in `src/lib/core/layout/title.ts`: `"<title> | <appName>"`, or `appName` when no title (Angular `AppComponent`). The layout sets `<svelte:head><title>` from `page.data.title` (`$app/state`).
+- **Shell** (`src/routes/+layout.svelte`): `.shell` > `Header` + `.shell-body` > `Sidebar` + `<main class="content">{@render children()}</main>`, same classes as Angular so its CSS ports as is. Toast stays out (toast card).
+- **Sidebar state**: `src/lib/core/layout/shell-state.svelte.ts`, `createShellState()` with `sidebarCollapsed` (starts `false`) and `toggleSidebar()`; the layout owns one. This is where Angular's second `app.component.spec.ts` test ports to, without a DOM.
+- **Header** (`src/lib/core/layout/Header.svelte`): Angular's markup; `onMenuToggle` prop for ☰. Pure helpers in `src/lib/core/layout/header.ts`: `initials(currentUser)` (split on space, first letters, upper case: "SA") and `formatAsOf(referenceDate)` giving "18 Nov 2026, 09:00" in UTC (built from UTC parts and a fixed English month list, not `toLocaleString`, so the result does not depend on the machine's locale or zone).
+- **Sidebar** (`src/lib/core/layout/Sidebar.svelte`): `NAV_ITEMS` (label, route, icon, description) in `src/lib/core/layout/nav-items.ts`; props `collapsed` and `currentPath` (the layout passes `page.url.pathname`, so the sidebar never imports `$app/state` and renders in a plain test); a pure `isActive(route, currentPath)` beside `NAV_ITEMS`; `active` class when the current path equals the route or starts with `route + '/'` (Angular's non-exact `routerLinkActive`, so a later `/reports/<id>` keeps Reports highlighted); `title` attribute only when collapsed; footer "v1.0.0 · Mock data". Angular's first `app.component.spec.ts` test (`.nav-label` texts) ports to a `svelte/server` render of the layout's sidebar, as #35's AC2.2 renders a component; no jsdom or testing library is added (SA-3).
+- **Styles**: Angular `src/styles.css` to `src/app.css`, imported once by `+layout.svelte`; each component's CSS into its `<style>`. No UI or chart library (local rule).
+- **Navigation, scroll, lazy loading**: SvelteKit's client router handles `<a href>` without a reload; each route is its own chunk, as Angular's lazy modules. Nothing to add; the tests prove it.
+- **Proof for Test design (its choice, SA-3)**: unit tests for `tabTitle`, `initials`, `formatAsOf`, `NAV_ITEMS`, `createShellState`; built-app checks in headless Chrome as #35: `--dump-dom` for A2-A5 and A7, and for A6 and A8 (clicks, no reload, scroll to top) the Chrome DevTools Protocol over Node 24's built-in `WebSocket`, so no new dependency. Lazy chunks: the build's `_app/immutable/nodes/` has a separate file for each page.
+
+### Roadmap (each step leaves the build and tests green)
+1. Rebase the branch on `main` after #35 merges (if it has not merged when Test design starts, on `origin/card/35-sveltekit`, and rebase on main when it merges). Retake the test count.
+2. Test design: acceptance tests named `AC<n>...` for the person's criteria, plus the two ported Angular tests; commit; draft PR; red pipeline.
+3. Pure helpers and state (`title.ts`, `header.ts`, `nav-items.ts`, `shell-state.svelte.ts`) with their unit tests.
+4. `Header.svelte`, `Sidebar.svelte`, `+layout.svelte`, `src/app.css`.
+5. Routes: redirects, catch-all, the two placeholders with titles; remove the title page (per item 2). Pipeline green.
+
+Size: about 360 lines (Assess), one slice.
+
+### Criteria (draft, the person's to write; asked in one question)
+- AC1 Opening `/` or an unknown path such as `/does-not-exist` shows the Dashboard page at `/dashboard` (A2, A3).
+- AC2 The header shows "SecureScope 360", "Northwind Global Services", "Data as of 18 Nov 2026, 09:00 UTC", the avatar "SA" and "Security Analyst" (A4).
+- AC3 The sidebar shows two links, "Security Dashboard" with "Posture overview" and "Security Reports" with "Findings register", and the link for the current page is highlighted (A5).
+- AC4 The sidebar starts expanded; clicking ☰ collapses it to icons only, and clicking again expands it (A6).
+- AC5 The tab title is "Security Dashboard | SecureScope 360" on the Dashboard and "Security Reports | SecureScope 360" on Reports (A7).
+- AC6 Clicking each sidebar link changes the page without a full reload, and each page's code is a separate file in the build (A8, lazy loading).
+- AC7 The Angular shell's two unit tests have Svelte counterparts that pass: the sidebar's link labels are "Security Dashboard" and "Security Reports", and the sidebar starts expanded and one toggle collapses it.
+- AC8 The app builds and type-checks; the existing tests, apart from card #35's title-page test, are unchanged and pass, and the new tests pass, in the pipeline on Node 24 (A1).
+
+### Decisions taken (SA-3)
+Catch-all route over `+error.svelte`; state in a `.svelte.ts` factory; `svelte/server` renders instead of jsdom; UTC formatting by hand; CDP over built-in `WebSocket` suggested to Test design.
+
+### Fresh reader
+The brief lists no Specialists, so no helper with fresh context could be started (exit criterion not met as written; logged as a known Prime gap). The design was re-read by its writer in a later turn against the draft criteria; findings below.
+
+Findings of the re-read, each resolved:
+1. The sidebar read the current path from `$app/state`, which a plain `svelte/server` render in Vitest cannot rely on, so the ported `.nav-label` test could break. Resolved: `currentPath` is a prop and `isActive` a pure function (Sidebar bullet above).
+2. Scroll to top. In Angular the scrolling element is `<main class="content">` (`overflow-y: auto` inside a `100vh` shell, `app.component.css`), not the window, so `scrollPositionRestoration: 'top'` scrolls the window, which has nothing to scroll, and `.content` keeps its scroll position across navigation (read from the CSS, not yet run in a browser). SvelteKit also scrolls the window, and its layout keeps the same `<main>`, so the two behave alike with no extra code. Resolved: "from the top" taken out of the draft AC6 and out of the design, since adding a scroll reset would differ from the Angular app. Test design may check it side by side once the pages have content; the card description's "scrolls to the top" is noted as Angular's setting, not its effect.
+3. The draft AC8 depends on item 2 ("apart from card #35's title-page test"). Kept, because the default retires that test; if the person keeps it instead, AC8 is reworded from their answer before Test design.
+4. Both `src/routes/+page.ts` and `[...rest]` match `/`; SvelteKit ranks the exact root route first, so `/` takes the explicit redirect. No change.
