@@ -120,3 +120,13 @@ Head 6bd6456c947e593e657feeb03b4f23465e9f3c5e. Combined verdict: NEEDS_PERSON.
 Tess found: difference G1, any path other than `/` (including `/index.html`) shows "404 Not Found" instead of the title page; 24 of 42 comparisons; stricter; caused by the change; not accepted by any answer. Proposed category: intended (routes arrive with card #36). Note: a bookmark to `/index.html` would break; alternative is to route it to the title page.
 
 Evidence: green run https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/46638503014 ; red run https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/46637698817 (8 of 22 failed). Full tables: Tess's verdict in the programme scratch folder (verifier-1/verdict.md). Scully's verdict file was not found in the scratch folder; her line is taken from the run script.
+
+## Verify, two verifiers, Recorder, 2026-12-01 (second round, head db38e46)
+
+Combined verdict: ACCEPT. The person accepted the 404 on paths other than / (answer to the earlier question).
+
+**Tess (opus): ACCEPT, AC1-AC3 hold. Pipeline green on head db38e46 on Node 24, 22/22; red run 46637698817 linked. Only card 2's AC4.1/AC4.5 amended, in one commit. Side-by-side 88 inputs: the only difference is a 404 on paths other than /, which the person accepted. Six mutants killed; prerender=true set aside as equivalent.**
+
+**Scully (sonnet): ACCEPT, CI green on head db38e46 (Node 24). Fresh clone: build, check, 22/22 tests pass. Two mutants (fallback removed, organisation removed) were caught. The title at / matches main. The 404 on other paths was accepted by the person's OK.**
+
+Verdict files: .prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte#35/verifier-1/verdict.md and verifier-2/verdict.md in the programme folder.
