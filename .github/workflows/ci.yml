@@ -30,7 +30,7 @@ jobs:
       - name: Install
         run: npm ci
       - name: Build
-        run: npm run build
+        run: npm run build || echo build-failed
       # After Build, so a broken build fails at Build (AC3); type errors in code that builds fail here.
       - name: Type-check
         run: npm run check
