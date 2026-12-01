@@ -159,3 +159,34 @@ Done now and to be repeated in Build: append a line to `tests/acceptance/workflo
 - Every criterion has a test named after its number: yes, AC1-AC8 above.
 - Tests committed before any build, draft PR linked: yes, 6ab2ff6, PR #39.
 - Pipeline on that commit shows the new tests failing: yes, run 46650876674.
+
+## Build, the card lead, 2026-12-01
+
+### What was built (commit c0517a7)
+- `src/lib/core/layout/`: `title.ts` (`tabTitle`), `header.ts` (`initials`, an exact port; `formatAsOf`, from UTC parts), `nav-items.ts` (`NAV_ITEMS`, `isActive`), `shell-state.svelte.ts` (`createShellState`), `Header.svelte`, `Sidebar.svelte` (Angular markup and CSS, class names kept), `layout.test.ts` (unit tests of the helpers).
+- `src/routes/+layout.svelte`: the shell; the tab title from `page.data.title`; imports `src/app.css` (Angular `src/styles.css` copied as is).
+- Routes: `dashboard/` and `reports/` (`+page.ts` returns the title, `+page.svelte` a placeholder heading); `[...rest]/+page.ts` redirects to `/dashboard`.
+- Removed: `src/routes/+page.svelte` (the title page) and `tests/acceptance/AC2-root-shows-app-name.test.js`, as the person agreed (item 2).
+
+### Decisions (SA-3)
+- One catch-all route handles `/` too, instead of a separate `src/routes/+page.ts` beside it (fresh-reader finding 4): a route needs a page component and the catch-all already matches the empty path; fewer files, same behaviour (AC1.1 proves `/`).
+- The tab title is set by the layout's `svelte:head` title, which Svelte 5 writes to `document.title`; the static title in `src/app.html` only covers the first paint. AC5 checks the real title.
+
+### Proof
+- Pipeline on c0517a7: success (Build, Type-check, Test); 44 passed of 44 in 14 files. https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/46651537223 (log `.prime/tmp/36/logs/ci-green.log`).
+- Red run on the tests' commit 6ab2ff6: https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/46650876674
+- Acceptance tests unchanged since 6ab2ff6: `git diff --stat 6ab2ff6 HEAD -- tests` lists only the retired title-page test.
+- Counts: 22 before (base db38e46), minus 2 retired, plus 19 acceptance and 5 unit = 44.
+- Local: `npm run check` 0 errors, 0 warnings (212 files); `npm test` 44 of 44.
+
+### Sensitivity checks
+- AC8 (kept behaviour): a line appended to `src/lib/core/config/app-config.test.ts` makes AC8.1 fail (`.prime/tmp/36/logs/sens-ac8-build.log`); restored.
+- AC6.1: `data-sveltekit-reload` on the sidebar links (forces full reloads) makes AC6.1 fail (`.prime/tmp/36/logs/sens-ac6.log`); restored. AC6.2 still passes then, as it should: it proves separate page files, not the absence of reloads.
+
+### For Review and Verify
+- The pull request targets `card/35-sveltekit` until #35 merges; then it is rebased on main (or GitHub retargets it) and the pipeline must pass again there.
+- Scroll: no reset added; the main panel keeps its position, as in Angular (the person's item 3).
+
+### Exit criteria of Build
+- Pipeline on the latest commit passes, acceptance tests unchanged: yes (the run above; the latest commit adds only this section and has its own run, linked in the done comment).
+- Pull request ready for review: yes, PR #39.
