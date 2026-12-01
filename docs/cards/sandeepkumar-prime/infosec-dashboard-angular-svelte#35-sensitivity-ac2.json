@@ -1,0 +1,22 @@
+{
+ "verdict": "KILLED",
+ "recipe": {
+  "patch": null,
+  "edits": [
+   {
+    "file": "src/routes/+page.svelte",
+    "search": "  <p>{config.organization}</p>",
+    "replace": "",
+    "regex": false,
+    "all": false
+   }
+  ],
+  "test": "ln -sfn /Users/sandeep.kumar/Prime/infosec-programme/.prime/tmp/35/work/node_modules node_modules && npx vitest run tests/acceptance/AC2-root-shows-app-name.test.js",
+  "test_name": "AC2.1"
+ },
+ "details": [
+  "baseline: passes on the unmodified copy",
+  "guard removed: the run failed (exit 1) and names 'AC2.1'",
+  "         51|   });\n         52| });\n    \n    \u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af[2/2]\u23af"
+ ]
+}
