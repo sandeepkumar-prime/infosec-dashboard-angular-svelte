@@ -129,3 +129,33 @@ A new card lead, started with a fresh context, read the design and the draft abo
 - Numbered criteria written by a person are on the card: yes, AC1-AC8 by the person's "OK", on the description.
 - Design and roadmap committed on the card's branch: yes, this file on `card/36-app-shell-navigation`.
 - A helper with fresh context read the design, every finding resolved: yes, the fresh card lead's read above (no separate helper agent could be started; this lead's context had not seen the design before).
+
+## Test design, the card lead, 2026-12-01
+
+### Base
+Branch rebased on `origin/card/35-sveltekit` (db38e46), as roadmap step 1 says, since #35 (PR #37) is in Verify and not merged. The rebase rewrote the Plan commit (the Plan done comment's 1995aa0 is now 784f026 on the new base, same content). Baseline on that base: `npm test` 22 passed of 22 in 6 files (`.prime/tmp/36/logs/test-base35.log`).
+
+### The tests
+All in `tests/acceptance/card-36/` (fresh-reader finding 1), each file and each test named after its criterion. Browser tests build the app in a copy (#35's `kit-build.js`), serve it, and drive headless Chrome over the DevTools Protocol with Node 24's built-in `WebSocket` (`browser.js`; no new dependency, SA-3): real mouse clicks, `location.pathname`, `document.title`, computed styles.
+
+| Criterion | Test file | What it checks |
+|---|---|---|
+| AC1 | `AC1-root-and-unknown-paths-go-to-dashboard.test.js` | `/`, `/does-not-exist`, `/no/such/page` end at `/dashboard` with the Dashboard link highlighted |
+| AC2 | `AC2-header.test.js` | `.brand-name`, `.brand-org`, `.as-of`, `.avatar`, `.user-name` texts; ☰ button's label |
+| AC3 | `AC3-sidebar-links-and-highlight.test.js` | two links (href, label, description), only the current one `active`, on each page |
+| AC4 | `AC4-sidebar-collapse.test.js` | starts expanded; ☰ click: `collapsed`, labels hidden, icons shown, `title` set, narrower; second click: back to the start state |
+| AC5 | `AC5-tab-titles.test.js` | tab title on each page, opened directly and after sidebar clicks |
+| AC6 | `AC6-navigation-without-reload.test.js` | a window marker survives link clicks (no full reload); each page's `_app/immutable/nodes/` script is first fetched when that page is opened from the other |
+| AC7 | `AC7-ported-angular-shell-tests.test.js` | Angular `app.component.spec.ts`: `.nav-label` texts of `Sidebar.svelte` (svelte/server render); `createShellState()` starts expanded, one toggle collapses |
+| AC8 | `AC8-builds-existing-tests-unchanged.test.js` | existing test files byte-identical to db38e46 (git blob ids), except the retired title-page test; `.nvmrc` 24 and the pipeline runs ci, build, check, test. The build and type-check themselves are observed in the pipeline run |
+
+### Red run
+Commit 6ab2ff6 (tests only), draft PR https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/pull/39 (base `card/35-sveltekit` until #35 merges). Pipeline https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/46650876674: Build and Type-check pass, Test fails: 17 new tests fail on assertions (path stays `/`, no header, no sidebar, title "SecureScope 360", missing `Sidebar.svelte` and `shell-state.svelte.ts`), not on setup, so Chrome runs in the pipeline. AC8's two tests pass (kept behaviour). Log: `.prime/tmp/36/logs/ci-red.log`.
+
+### Sensitivity check (AC8, kept behaviour)
+Done now and to be repeated in Build: append a line to `tests/acceptance/workflow.js`, run AC8: AC8.1 fails (`.prime/tmp/36/logs/sens-ac8.log`); file restored.
+
+### Exit criteria of Test design
+- Every criterion has a test named after its number: yes, AC1-AC8 above.
+- Tests committed before any build, draft PR linked: yes, 6ab2ff6, PR #39.
+- Pipeline on that commit shows the new tests failing: yes, run 46650876674.
