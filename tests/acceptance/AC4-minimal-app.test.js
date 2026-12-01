@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { build } from 'vite';
 import { root } from './workflow.js';
+import { buildInCopy, removeCopy, outputOf } from './kit-build.js';
 
 // UI component kits and chart libraries the Angular app does without (local rule).
 const UI_OR_CHART = [
@@ -25,7 +26,8 @@ describe('AC4 a minimal Svelte app: no UI or chart libraries, core/shared/featur
     const deps = { ...pkg.dependencies, ...pkg.devDependencies };
     expect(deps).toHaveProperty('svelte');
     expect(deps).toHaveProperty('vite');
-    expect(existsSync(resolve(root, 'index.html'))).toBe(true);
+    // SvelteKit keeps its HTML shell in src/app.html, not a root index.html (amended on card #35, the person's item 2).
+    expect(existsSync(resolve(root, 'src/app.html'))).toBe(true);
     expect(filesUnder(resolve(root, 'src')).some((f) => f.endsWith('.svelte'))).toBe(true);
   });
 
@@ -48,14 +50,18 @@ describe('AC4 a minimal Svelte app: no UI or chart libraries, core/shared/featur
     expect(own.length).toBeGreaterThan(0);
   });
 
-  it('AC4.5 it builds: index.html and a script bundle come out', async () => {
-    const outDir = mkdtempSync(join(tmpdir(), 'ac4-build-'));
+  // Amended on card #35 (the person's item 2): SvelteKit's adapter chooses the output folder (build/), so the app's
+  // own build runs in a copy of the repository and the adapter's folder is read, instead of an in-process build
+  // into a chosen folder.
+  it('AC4.5 it builds: index.html and a script bundle come out', () => {
+    let copy;
     try {
-      await build({ root, logLevel: 'silent', build: { outDir, emptyOutDir: true } });
+      copy = buildInCopy();
+      const outDir = outputOf(copy);
       expect(existsSync(join(outDir, 'index.html'))).toBe(true);
       expect(filesUnder(outDir).some((f) => f.endsWith('.js'))).toBe(true);
     } finally {
-      rmSync(outDir, { recursive: true, force: true });
+      removeCopy(copy);
     }
-  });
+  }, 120000);
 });
