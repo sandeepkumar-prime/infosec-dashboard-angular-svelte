@@ -108,3 +108,15 @@ SvelteKit 3.4.1 was installed first. It refuses to start while `svelte.config.js
 - AC2: remove `<p>{config.organization}</p>` from `+page.svelte`: KILLED, AC2.1 and AC2.2 fail (2 of 2). Record `infosec-dashboard-angular-svelte#35-sensitivity-ac2.json`.
 - AC1: set `ssr = true` in `+layout.ts`: KILLED, AC1.3 fails. AC1.4 still passes: with `prerender = false` the fallback shell has no page text either way, so AC1.4 guards the static output, not the rendering switch (Test design's note expected both; corrected here). Record `infosec-dashboard-angular-svelte#35-sensitivity-ac1.json`.
 - The test command links the worktree's `node_modules` into the copy (the copy has none).
+
+## Verify, two verifiers, Recorder, 2026-12-01
+
+Head 6bd6456c947e593e657feeb03b4f23465e9f3c5e. Combined verdict: NEEDS_PERSON.
+
+**Tess (opus): NEEDS_PERSON, AC1-AC3 hold: green on head 6bd6456 (Node 24, 22/22), red run linked, only AC4.1/AC4.5 amended, 5 mutants killed. Side-by-side: every path except / (including /index.html) now shows "404 Not Found", where main showed the title page. No answer accepts this. Category needed, default intended.**
+
+**Scully (sonnet): ACCEPT, CI green on head 6bd6456 (Node 24). Local fresh clone: build, check, 22/22 tests pass (main 16/16). Only AC4.1 and AC4.5 amended, as item 2 allows. Two mutants (adapter fallback removed, organisation removed) were each caught by tests.**
+
+Tess found: difference G1, any path other than `/` (including `/index.html`) shows "404 Not Found" instead of the title page; 24 of 42 comparisons; stricter; caused by the change; not accepted by any answer. Proposed category: intended (routes arrive with card #36). Note: a bookmark to `/index.html` would break; alternative is to route it to the title page.
+
+Evidence: green run https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/46638503014 ; red run https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/46637698817 (8 of 22 failed). Full tables: Tess's verdict in the programme scratch folder (verifier-1/verdict.md). Scully's verdict file was not found in the scratch folder; her line is taken from the run script.
