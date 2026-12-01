@@ -90,3 +90,21 @@ AC2 is behaviour kept from today. Before the build the browser check was run by 
 
 ### Note for Build
 AC2.1 has not yet run Chrome on the runner (it failed earlier, at setup). The helper looks for `/usr/bin/google-chrome` (present on `ubuntu-latest`) and fails, never skips, when no browser is found; set `CHROME_PATH` in the workflow only if the runner's Chrome is elsewhere.
+
+## Build, the card lead, 2026-12-01
+
+### What was built
+Commit 6ee26c1, one commit as the roadmap says (halfway the build is broken): `@sveltejs/kit` ^2.70.4 and `@sveltejs/adapter-static` ^3.0.11 (`npm install -D`); `svelte.config.js` with adapter-static, fallback `index.html`; `vite.config.js` uses `sveltekit()`, test block unchanged; `src/routes/+layout.ts` (`ssr = false`, `prerender = false`); `src/routes/+page.svelte` (App.svelte's markup, `$lib` import); `index.html` became `src/app.html`; `src/main.ts` removed; `tsconfig.json` extends `.svelte-kit/tsconfig.json` (its generated include already covers `src` and `tests`); `prepare` and `check` run `svelte-kit sync`; `.gitignore` gains `build/` and `.svelte-kit/`; README commands. Pipeline file unchanged.
+
+### Decision: SvelteKit 2, not 3 (SA-3)
+SvelteKit 3.4.1 was installed first. It refuses to start while `svelte.config.js` exists (error `config_file_unsupported`: configuration moves into `sveltekit({...})` in the Vite config). The acceptance test AC1.2, committed in Test design, reads `svelte.config.js`, and Build must leave the acceptance tests unchanged. SvelteKit 2.70.4 supports Vite 8, vite-plugin-svelte 7, Svelte 5 and TypeScript 6, so it was chosen; the acceptance tests are unchanged. The cost: a later move to SvelteKit 3 (config into `vite.config.js`, adapter-static 4, AC1.2 to read the new place). Raised as a risk comment on the card. Test design's error: AC1.2 pins where the config lives, an implementation detail.
+
+### Exit criteria
+- Pipeline on the latest commit passes, acceptance tests unchanged: run https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/46638306905 on 6ee26c1, success, Node 24.22.3, 6 test files passed (22 tests locally, `.prime/tmp/35/test-green.log`); AC2.1 ran Chrome on the runner (2 s). `git diff --stat 1249ade 6ee26c1 -- tests` is empty. The run on this card file's commit is linked from the done comment.
+- AC3, existing tests: `git diff --stat origin/main 1249ade -- tests src/lib` shows, among files on main, only `AC4-minimal-app.test.js` changed (the person's item 2); the rest are the new AC1/AC2 files and their helper.
+- Pull request ready for review: https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/pull/37
+
+### Sensitivity checks (`prime-sensitivity`, records beside this file)
+- AC2: remove `<p>{config.organization}</p>` from `+page.svelte`: KILLED, AC2.1 and AC2.2 fail (2 of 2). Record `infosec-dashboard-angular-svelte#35-sensitivity-ac2.json`.
+- AC1: set `ssr = true` in `+layout.ts`: KILLED, AC1.3 fails. AC1.4 still passes: with `prerender = false` the fallback shell has no page text either way, so AC1.4 guards the static output, not the rendering switch (Test design's note expected both; corrected here). Record `infosec-dashboard-angular-svelte#35-sensitivity-ac1.json`.
+- The test command links the worktree's `node_modules` into the copy (the copy has none).
