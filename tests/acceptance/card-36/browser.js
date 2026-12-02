@@ -188,7 +188,12 @@ export async function openApp() {
       },
     };
   } catch (e) {
-    await close();
+    // A failing close() must not hide why opening the app failed: report both.
+    try {
+      await close();
+    } catch (closeError) {
+      throw new AggregateError([e, closeError], `${e.message}; then closing Chrome failed: ${closeError.message}`);
+    }
     throw e;
   }
 }
