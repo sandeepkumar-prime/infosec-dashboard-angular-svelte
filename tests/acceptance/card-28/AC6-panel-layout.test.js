@@ -9,7 +9,8 @@ import { openApp, closeApp, openDashboard } from './panels.js';
 // row, each panel in the shared panel with its title and subtitle. The charts are CSS, not a chart library.
 const ROWS = [
   { grid: 'grid-2', panels: [['Risk Distribution', 'Open findings by severity'], ['Findings Trend', 'Detected vs. resolved, last 6 months']] },
-  { grid: 'grid-wide', panels: [['Security Domain Overview', 'Control compliance score by domain']] },
+  { grid: 'grid-wide', panels: [['Security Domain Overview', 'Control compliance score by domain'],
+    ['Recent Security Alerts', 'Latest events from monitoring sources']] }, // second panel added by card #29 (the person's answer A)
   { grid: 'grid-2', panels: [['Asset Coverage', 'Monitored assets by category'], ['Active Security Incidents', '5 incidents not closed']] },
 ];
 
