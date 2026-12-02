@@ -57,3 +57,42 @@ SA-2 (existing tests unchanged), SA-3 (tooling, e.g. how panels are rendered in 
 - Application folder and test command on the card: repository root, `npm test`, in the done comment.
 - Tests passing before the change: 68 of 68 on 37b6b3c, in the done comment.
 - One slice: yes, judged above.
+
+## Plan, the card lead, 2026-12-02
+
+### Design
+Port the Angular dashboard's lower three rows (`dashboard.component.html` lines 45-95, alerts panel excepted) and the shared pieces they use, component for component, onto #27's `/dashboard` page and store. No chart library: the donut is a CSS `conic-gradient`, the bar chart flexbox with percentage heights, the progress bar a CSS track and fill, exactly as Angular draws them.
+- Shared (`src/lib/shared/components/`): `DonutChart.svelte` (segments, centre value and label, size 160; gradient stops `toFixed(2)`, empty total gives the track colour), `BarChart.svelte` (series, groups, height 180; bar height = value / max x 100 %; value label, axis labels, legend; `title` "Detected: 42"), `ProgressBar.svelte` (value, max 100, colour, height 8; clamped 0-100), `SeverityBadge.svelte` (`badge badge-<severity>` and its CSS). The pure arithmetic (gradient string, bar height, progress percent, net change, coverage and below-target) goes in `src/lib/shared/charts.ts` so it is unit-testable without a browser.
+- Dashboard (`src/lib/features/dashboard/`): `RiskDistribution.svelte` (donut from `securityData.severityDistribution` with `SEVERITY_COLORS`, centre = open findings, label "Open risks"; legend rows with swatch, severity, count, percent `1.0-0`, 6 px bar; rows keep Angular's pointer cursor and an `onselect` callback, wired to `/reports` by #31), `IncidentTrend.svelte` (series Detected `#3f6fb5`, Resolved `#2ec4b6`; "Net change over period: +16 findings", red when above 0, green otherwise), `DomainOverview.svelte` (arrow ▲ / ▼ / ▬ with titles Improving / Declining / Stable; score through #27's `scoreColor`; bar colour `SCORE_COLORS[scoreLevel(score)]`; "n open finding" / "findings"), `AssetCoverage.svelte` (thousands separators; percent `1.1-1`; below 0.95 gives class `below` and bar `var(--sev-high)`, else `var(--accent)`; the target note).
+- Page: `src/routes/dashboard/+page.svelte` adds the three rows inside `Panel` with Angular's titles and subtitles; incidents table (`table compact`) of incidents not Closed, title `truncate(…, 38)`, badge, status pill (Investigating blue, Contained green, otherwise red), opened date `dd MMM`.
+- Behaviour traps found: (1) Angular's `date` pipe reads a plain `2026-11-16` as a local date, so it shows "16 Nov" in every time zone, while `new Date('2026-11-16')` is UTC midnight and would show "15 Nov" west of UTC; the port parses the parts and formats a local date in `en-US` order `dd MMM`. (2) Percent with no decimals (`1.0-0`) via `Intl.NumberFormat('en-US', {style:'percent', maximumFractionDigits:0})`. (3) CSS copied verbatim, including the uppercase centre label (B7's "OPEN RISKS" is CSS).
+- Tests: browser acceptance tests in `tests/acceptance/card-28/`, opening the built app at `/dashboard` with #27's helpers (`openApp`, `closeApp` with its retry), reading text, classes and computed colours; unit tests for `charts.ts`.
+
+### Roadmap
+1. `charts.ts` and the four shared components.
+2. Risk distribution and findings trend panels (charts row).
+3. Domain overview and asset coverage panels.
+4. Page rows and the incidents table.
+
+### Proposed criteria (for the person; not on the card until agreed)
+- AC1 Risk Distribution: the donut's centre shows 21 and "OPEN RISKS"; its segments run red, orange, yellow, green in proportion 4 : 6 : 7 : 4; the legend reads Critical 4 19%, High 6 29%, Medium 7 33%, Low 4 19%, each with a swatch and bar in its colour.
+- AC2 Findings Trend: six groups Jun to Nov, two bars each (Detected, Resolved) showing 42/35, 38/40, 51/39, 46/44, 33/41, 29/24, heights in proportion to the largest; the legend names Detected and Resolved; "Net change over period: +16 findings" is red.
+- AC3 Security Domain Overview: six cards with name, trend arrow, score, progress bar, controls passing and open findings as in B9 ("1 open finding" for Cloud Security); score and bar are green at 80 and above, amber at 65-79, red below 65.
+- AC4 Asset Coverage: six categories with monitored / total and percent to one decimal; Applications 81 / 87 93.1% is orange in text and bar, the others green in text and teal in bar; Databases 64 / 64 100.0%; the 95% target note is shown.
+- AC5 Active Security Incidents: subtitle "5 incidents not closed"; five rows INC-2041, INC-2038, INC-2036, INC-2033, INC-2024 with title (cut to 38 characters), severity badge, status pill (Investigating blue, Contained green, Open red) and opened date (16 Nov, 12 Nov, 10 Nov, 07 Nov, 25 Oct) the same in every time zone.
+- AC6 The panels sit in Angular's three rows (charts; domains; assets and incidents) inside the shared panel with Angular's titles and subtitles, and no chart library is added.
+- AC7 The existing tests are unchanged and pass, the new tests pass, `npm run check` has no errors, the build succeeds, and the pipeline passes on the pull request.
+
+### Decisions taken
+- Branch on #27's branch (it is not merged; the store, panel and page are its). Rebase on main after #40 merges.
+- The legend rows call a callback and do not navigate; #31 wires them (C4), as #27 left the KPI clicks.
+- Not proposed as a criterion: the empty right-hand column of the domains row (see the question); a stopgap layout pinned by a test would block #29 (lesson of #35 and #36).
+- Tooling (SA-3): browser tests through #36's helper, as #27; no new dependency.
+
+### Read of the design against the Angular source (no fresh reader available)
+The brief lists no Specialists, so no helper with fresh context could read the design; the lead re-read it in a later turn against the Angular source at 9b6a76d. This exit criterion is therefore met only by the lead's own re-read (gap, as on #27, #35, #36). Findings:
+1. AC4 said "the others teal": Angular colours the percent text `--success` (green) and the bar `--accent` (teal). Resolved: AC4 reworded before asking.
+2. The donut's "OPEN RISKS" is `text-transform: uppercase` on "Open risks"; a test reading `textContent` sees "Open risks". Resolved: tests read the rendered text (`innerText`) or check both the text and the CSS.
+3. Legend percent comes from the store as a ratio (`count / total`), bar width `percent * 100`. Matches the design.
+4. E12 (numbers after a status change) needs the panels to read the store reactively, not a copy taken once as Angular's static `trends` and `activeIncidents` are. Resolved: the page reads `securityData` through `$derived`; static lists (trends, assets, incidents) stay plain.
+5. `Panel` already takes `title`, `subtitle`, `actions` and `children` (from #27): no change needed.
