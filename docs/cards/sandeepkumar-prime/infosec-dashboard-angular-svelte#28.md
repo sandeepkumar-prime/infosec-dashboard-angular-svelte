@@ -105,7 +105,7 @@ The brief lists no Specialists, so no helper with fresh context could read the d
 ### Fresh read of the design (a second card lead, who did not write it)
 This lead started with fresh context, read only this file, then the Angular source at 9b6a76d (dashboard page, the four panel components, donut, bar chart, progress bar) and #27's store on this branch. Findings, each resolved:
 1. Domain cards: Angular gives the open-findings text class `has-open` (orange `--sev-high`, bold) when above 0. The design did not name it. Resolved: ported with the CSS (design point 3, CSS verbatim); a test checks it on a domain with open findings.
-2. The design names #27's `scoreColor`; on this branch the helpers are `scoreLevel`, `SCORE_COLORS` and `scoreColorOf` in `src/lib/shared/score-color.ts`. Resolved: use those; no new colour code.
+2. The design names #27's `scoreColor`; `src/lib/shared/score-color.ts` has the `scoreColor` action (text) and `scoreColorOf` (the bar's colour, `SCORE_COLORS[scoreLevel(score)]`). Resolved: use those; no new colour code.
 3. The donut's centre number is the dashboard summary's `openFindings` passed in (Angular `[total]="summary.openFindings"`), not the sum of the segments. Same value today (21). Resolved: the port passes the summary's value, as Angular.
 4. Arithmetic checked against the mock data: net change 7-2+12+2-8+5 = +16; legend 4/21 19%, 6/21 29%, 7/21 33%, 4/21 19%; coverage 81/87 = 93.1% below 95%. Matches AC1, AC2, AC4.
 5. Progress bar clamps 0-100 and returns 0 when max is 0; bar chart returns 0 height when the max is 0; donut empty gives `var(--track)`. All in the design's `charts.ts`.
@@ -116,3 +116,28 @@ No finding is open.
 - Numbered criteria written by a person on the card: AC1-AC7, the person's "OK", in the card's description.
 - Design and roadmap committed on the card's branch: this file, sections Plan.
 - A helper with fresh context read the design, every finding resolved: the read above, by a second card lead with fresh context (no Specialists in the brief, so no separate helper agent).
+
+## Test design, the card lead, 2026-12-02
+
+### Tests
+`tests/acceptance/card-28/`, one file per criterion, every test named after its number; helper `panels.js` (opens the built app at `/dashboard` in headless Chrome with #36's and #27's helpers, finds a panel by its title).
+- AC1 `AC1-risk-distribution.test.js`: centre reads "21 OPEN RISKS" as rendered (innerText, so the CSS uppercase counts); the conic-gradient's colours in order and stops at 19.05/47.62/80.95%; legend rows' text, and a swatch and a bar in each colour with the bar at the severity's share.
+- AC2 `AC2-findings-trend.test.js`: months in order; bars found by their "Detected: 42" tooltips, values, colours, heights in proportion to 51; legend swatches; net change text and red.
+- AC3 `AC3-domain-overview.test.js`: six cards' text in order, arrow and its title, score colour and bar colour and fill by score.
+- AC4 `AC4-asset-coverage.test.js`: six rows' text with thousands separators, percent colour (orange below 95%, else green), bar colour (orange, else teal) and fill, the target note.
+- AC5 `AC5-active-incidents.test.js`: subtitle, rows (id, title cut as Angular's pipe cuts it, severity, status, date), badge and pill classes, dates in Los Angeles, Tokyo and Kiritimati (Chrome's time zone override).
+- AC6 `AC6-panel-layout.test.js`: the three rows' grid classes, panel titles and subtitles, after the KPI row; no canvas or svg; dependencies unchanged.
+- AC7 `AC7-builds-existing-tests-unchanged.test.js`: the 30 existing test files and helpers by git blob id at 37b6b3c; the pipeline runs `npm ci`, build, check, test. That they pass is read from the pipeline.
+
+### Before the build
+- Commit 86ce71c (tests only), then 992236e: AC5's badge check now ignores Svelte's scoping class (`svelte-xxxx`), which a local run against a draft build showed it would wrongly fail on. Test-only commit, before any build commit.
+- Draft pull request: https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/pull/43 (base main; #27's pull request #40 is merged, and this branch starts from its tip 37b6b3c, so no rebase was needed).
+- Pipeline on 992236e: https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/46797198552 - failure, as it should be: 23 failed (AC1-AC6, every one), 70 passed (the 68 existing and AC7's 2). The run on 86ce71c (46796927299) failed the same way.
+
+### Sensitivity check Build must run
+New behaviour, so the red run is the main proof. Build also removes, one at a time in a scratch copy: the `below` class on the asset percent (AC4.2 must fail), `toFixed`/the share in the donut gradient (AC1.2), the local-date parsing in `dayMonth` (AC5.4 must fail west of UTC), the `+` sign or red class on the net change (AC2.5), the singular "finding" (AC3.1).
+
+### Exit criteria
+- Every criterion has an acceptance test whose name starts with its number: AC1-AC7, above.
+- Tests committed before any build, draft pull request linked: 86ce71c and 992236e, pull request #43.
+- The pipeline on that commit shows the new tests failing: run 46797198552.
