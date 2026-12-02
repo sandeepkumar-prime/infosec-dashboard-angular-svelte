@@ -32,7 +32,8 @@ const EXISTING = {
   'tests/acceptance/card-28/AC3-domain-overview.test.js': 'e5b9aa6a4422a3a581c6fb8248fda75c185f3a52',
   'tests/acceptance/card-28/AC4-asset-coverage.test.js': '4dacd0279dcbff0fdf0aa79d85ca09f26e96155f',
   'tests/acceptance/card-28/AC5-active-incidents.test.js': '146892adffc3d78ae311382cda5d12ea12403f4b',
-  'tests/acceptance/card-28/AC6-panel-layout.test.js': '7d9024ad0fad755dffab22566bd6bc858b981a97',
+  // card-28/AC6-panel-layout.test.js is left out: the person's answer A on card #29 (2026-12-02) added the
+  // alerts panel to its domains row, as in Angular. AC6.3 below pins that it changed by that one panel only.
   'tests/acceptance/card-28/AC7-builds-existing-tests-unchanged.test.js': '091bb08e12c23468f4966b101238e358b576269d',
   'tests/acceptance/card-28/panels.js': '129619b2b76c0b25f7f4e4f5290bba2a79035cc8',
   'tests/acceptance/card-36/AC1-root-and-unknown-paths-go-to-dashboard.test.js': '9422bc8111b9dbc40490123dcfe252b8de8202c3',
@@ -56,6 +57,11 @@ describe('AC6 the build, the type check and the existing tests are unchanged and
       .filter(([file, id]) => !existsSync(resolve(root, file)) || blobId(readFileSync(resolve(root, file))) !== id)
       .map(([file]) => file);
     expect(changed).toEqual([]);
+  });
+
+  it("AC6.3 card 28's layout test differs from dbc0897 only by the alerts panel (the person's answer A)", () => {
+    const file = 'tests/acceptance/card-28/AC6-panel-layout.test.js';
+    expect(blobId(readFileSync(resolve(root, file)))).toBe('18678ada1b49e6fcf121d4d692c2c601fcead902');
   });
 
   it('AC6.2 the pipeline installs, builds, type-checks and runs every test', () => {
