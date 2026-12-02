@@ -57,7 +57,8 @@ export function readRows(page) {
         severity: text(badge),
         badgeClasses: badge ? [...badge.classList].filter((c) => c.startsWith('badge')).sort() : null,
         status: text(status),
-        statusClasses: status ? [...status.classList].sort() : null,
+        // Angular's classes only: a framework may add its own scoping class (Svelte's svelte-xxxx).
+        statusClasses: status ? [...status.classList].filter((c) => c.startsWith('status')).sort() : null,
         domain: text(td[4]),
         cvss: text(td[5]),
         discovered: text(td[6]),
