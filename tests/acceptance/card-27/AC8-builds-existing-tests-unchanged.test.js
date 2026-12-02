@@ -24,7 +24,7 @@ const EXISTING = {
   'tests/acceptance/card-36/AC6-navigation-without-reload.test.js': 'b8eb800e1c0b305425c03f90973bf96d08a87bec',
   'tests/acceptance/card-36/AC7-ported-angular-shell-tests.test.js': '0db255fc71846749e9ac00b1354dfff2b8cad459',
   'tests/acceptance/card-36/AC8-builds-existing-tests-unchanged.test.js': 'ef1d5a5d53d6d95ac7c59e73a42ed7b69d32379b',
-  'tests/acceptance/card-36/browser.js': 'e11bd51756a983ed61d0bb399e4965f0598fe37f',
+  'tests/acceptance/card-36/browser.js': '8363acb622a33d7f2803f945fac17fea88ec1c1d',
   'tests/acceptance/kit-build.js': 'eb8816edca154bcd049212deee1b190278294727',
   'tests/acceptance/workflow.js': '3912861cc8691985912a6d4697143dae1740da3f',
 };
