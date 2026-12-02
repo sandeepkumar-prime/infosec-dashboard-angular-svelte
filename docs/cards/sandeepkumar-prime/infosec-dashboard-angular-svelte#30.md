@@ -176,3 +176,19 @@ Verify (Tess SEND_BACK, Scully ACCEPT; combined SEND_BACK) asked for: main merge
 Acceptance tests: the earlier card-30 tests are unchanged except AC6.1's pin list (a pin moved to main's accepted version and eight pins added; nothing loosened). AC2.6, AC2.7, AC5.11 and AC5.12 are new, in new files, committed before the fix.
 
 Local on ddb2f08 (Node v24.22.3): `npm test` 49 files, 163 of 163; `npm run check` 0 errors 0 warnings; `npm run build` succeeds (logs `.prime/tmp/30/sendback-{red,sens,test,check,build}.log`).
+
+Pipeline on 73fe0b8 (merged onto main e735fd7): success, run https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/46918528401, 163 of 163.
+
+## Build after card #42 merged, Ripley (card lead), 2026-12-02
+
+The person moved the card back to Ready to build before Review (answer OK, 2026-12-02): card #42 merged to main as PR #45 (32f746b) and changed the shared browser helpers and the pin lines of cards #27, #28 and #29. Asked: merge main, refresh only the pins in AC6 that #42 moved, rerun the pipeline.
+
+| What | Done | Proof |
+|---|---|---|
+| Merge main | origin/main 32f746b merged (b5c3971), no conflicts | `git log` on the branch |
+| Pins #42 moved | AC6.1 now pins main 32f746b's blobs of exactly the five pinned files #42 changed: `card-36/browser.js` (e11bd51), `card-27/dashboard.js` (1613f3b), `card-27/AC8-...` (f04812a), `card-28/AC7-...` (ad030b0), `card-29/AC6-...` (0582fe6). No pin added or removed; card #42's own tests are not pinned (not asked) | `git diff 73fe0b8 be26440 -- tests/acceptance/card-30 src`: only the AC6 test, 5 ids and the comment |
+| Rest of card-30's tests and source | unchanged since 73fe0b8 | same diff |
+
+Local on be26440 (Node 24): `npm test` 53 files, 173 of 173 (`.prime/tmp/30/main42-test.json`); `npm run check` 0 errors 0 warnings. Pipeline: see the Build done comment for the run on the latest commit.
+
+Gap: the brief named the programme folder as code repository and asked for a worktree there; the code is the Svelte repository and Vite fails under a `#` path (facts.md), so the existing clone `.prime/tmp/30/work` was reused, as on earlier stages.
