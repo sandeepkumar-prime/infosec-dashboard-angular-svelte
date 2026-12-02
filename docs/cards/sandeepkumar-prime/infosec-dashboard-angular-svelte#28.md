@@ -96,3 +96,23 @@ The brief lists no Specialists, so no helper with fresh context could read the d
 3. Legend percent comes from the store as a ratio (`count / total`), bar width `percent * 100`. Matches the design.
 4. E12 (numbers after a status change) needs the panels to read the store reactively, not a copy taken once as Angular's static `trends` and `activeIncidents` are. Resolved: the page reads `securityData` through `$derived`; static lists (trends, assets, incidents) stay plain.
 5. `Panel` already takes `title`, `subtitle`, `actions` and `children` (from #27): no change needed.
+
+## Plan (continued), the card lead, 2026-12-02
+
+### The person's answer
+"OK" on the Plan question (issue comment, 2026-12-02): AC1-AC7 as drafted, and the domains row keeps Angular's two-column layout with its right column empty until #29. The criteria are now in the card's description, marked as the person's.
+
+### Fresh read of the design (a second card lead, who did not write it)
+This lead started with fresh context, read only this file, then the Angular source at 9b6a76d (dashboard page, the four panel components, donut, bar chart, progress bar) and #27's store on this branch. Findings, each resolved:
+1. Domain cards: Angular gives the open-findings text class `has-open` (orange `--sev-high`, bold) when above 0. The design did not name it. Resolved: ported with the CSS (design point 3, CSS verbatim); a test checks it on a domain with open findings.
+2. The design names #27's `scoreColor`; on this branch the helpers are `scoreLevel`, `SCORE_COLORS` and `scoreColorOf` in `src/lib/shared/score-color.ts`. Resolved: use those; no new colour code.
+3. The donut's centre number is the dashboard summary's `openFindings` passed in (Angular `[total]="summary.openFindings"`), not the sum of the segments. Same value today (21). Resolved: the port passes the summary's value, as Angular.
+4. Arithmetic checked against the mock data: net change 7-2+12+2-8+5 = +16; legend 4/21 19%, 6/21 29%, 7/21 33%, 4/21 19%; coverage 81/87 = 93.1% below 95%. Matches AC1, AC2, AC4.
+5. Progress bar clamps 0-100 and returns 0 when max is 0; bar chart returns 0 height when the max is 0; donut empty gives `var(--track)`. All in the design's `charts.ts`.
+6. #27's browser helpers exist (`tests/acceptance/card-36/browser.js` `openApp`, `tests/acceptance/card-27/dashboard.js` `closeApp`). Matches the test plan.
+No finding is open.
+
+### Exit criteria
+- Numbered criteria written by a person on the card: AC1-AC7, the person's "OK", in the card's description.
+- Design and roadmap committed on the card's branch: this file, sections Plan.
+- A helper with fresh context read the design, every finding resolved: the read above, by a second card lead with fresh context (no Specialists in the brief, so no separate helper agent).
