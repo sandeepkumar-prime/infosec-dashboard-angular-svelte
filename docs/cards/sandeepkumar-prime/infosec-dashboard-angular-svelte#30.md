@@ -189,6 +189,10 @@ The person moved the card back to Ready to build before Review (answer OK, 2026-
 | Pins #42 moved | AC6.1 now pins main 32f746b's blobs of exactly the five pinned files #42 changed: `card-36/browser.js` (e11bd51), `card-27/dashboard.js` (1613f3b), `card-27/AC8-...` (f04812a), `card-28/AC7-...` (ad030b0), `card-29/AC6-...` (0582fe6). No pin added or removed; card #42's own tests are not pinned (not asked) | `git diff 73fe0b8 be26440 -- tests/acceptance/card-30 src`: only the AC6 test, 5 ids and the comment |
 | Rest of card-30's tests and source | unchanged since 73fe0b8 | same diff |
 
-Local on be26440 (Node 24): `npm test` 53 files, 173 of 173 (`.prime/tmp/30/main42-test.json`); `npm run check` 0 errors 0 warnings. Pipeline: see the Build done comment for the run on the latest commit.
+Local on be26440 (Node 24): `npm test` 53 files, 173 of 173 (`.prime/tmp/30/main42-test.json`); `npm run check` 0 errors 0 warnings; `npm run build` succeeds. Card-30's own tests alone: 9 files, 36 of 36.
+
+Flake seen: four full local runs on the branch, two green (173 of 173) and two with one failure, each in card #42's AC2.1 (`card-42/AC2-profile-removal-retried.test.js`: its stub writer, which writes for only 1 s, made 20 and 30 entries of the 50 it waits for); that file passes alone. Main 32f746b in a scratch worktree (`.prime/tmp/30/main42`): three full runs, all green (135 of 135). Card #30 adds nine test files, most of them driving Chrome, so the full run is busier and the writer more often starved. Card-30 does not touch that test or its helper; SA-2 keeps existing tests unchanged, so it is left as it is. Raised as a Risk comment on the card.
+
+Gap, pipeline: no GitHub Actions run started for be26440, 69b4549 or an empty retrigger commit 77d9c76 (pushed 16:10-16:16 UTC; by 16:25 still none, no queued run, Actions enabled on the repository). The last pipeline run on the branch is 46918528401 on 73fe0b8 (green, 163 of 163). The exit criterion "pipeline on the latest commit passes" is therefore not shown; the reviewer or verifier should read the run on the PR head once Actions starts it.
 
 Gap: the brief named the programme folder as code repository and asked for a worktree there; the code is the Svelte repository and Vite fails under a `#` path (facts.md), so the existing clone `.prime/tmp/30/work` was reused, as on earlier stages.
