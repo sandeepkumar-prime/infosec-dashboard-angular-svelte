@@ -5,6 +5,7 @@
   import { DEFAULT_APP_CONFIG } from '$lib/core/config/app-config';
   import Header from '$lib/core/layout/Header.svelte';
   import Sidebar from '$lib/core/layout/Sidebar.svelte';
+  import Toast from '$lib/core/layout/Toast.svelte';
   import { createShellState } from '$lib/core/layout/shell-state.svelte';
   import { tabTitle } from '$lib/core/layout/title';
 
@@ -27,6 +28,7 @@
     </main>
   </div>
 </div>
+<Toast />
 
 <style>
   .shell { display: flex; flex-direction: column; height: 100vh; }
