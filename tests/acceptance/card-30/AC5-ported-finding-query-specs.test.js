@@ -75,4 +75,15 @@ describe('AC5 the seven Angular finding-query specs have Svelte counterparts wit
       ids([...all].filter((f) => f.severity === 'Critical').sort((a, b) => a.cvssScore - b.cvssScore || a.id.localeCompare(b.id))),
     );
   });
+
+  it('AC5.10 ties are broken by id ascending whatever order the findings come in', async () => {
+    const { sortFindings, DEFAULT_SORT } = await query();
+    // The mock data is in id order, so a stable sort alone would pass the specs above; reversed input shows the tie-break.
+    const reversed = [...all].reverse();
+    for (const sort of [DEFAULT_SORT, { column: 'severity', direction: 'asc' }, { column: 'status', direction: 'desc' }]) {
+      expect(ids(sortFindings(reversed, sort)), `${sort.column} ${sort.direction}`).toEqual(ids(sortFindings(all, sort)));
+    }
+    const critical = ids(sortFindings(reversed, DEFAULT_SORT)).slice(0, 5);
+    expect(critical).toEqual(['F-1001', 'F-1002', 'F-1003', 'F-1004', 'F-1005']);
+  });
 });
