@@ -133,3 +133,30 @@ Every criterion has a test; every test names its criterion. Helper: `reports.js`
 - Every criterion has an acceptance test whose name starts with its number: yes (table above).
 - Tests committed before any build (1ebcd51, f61e9a5, 195e48d; no source change yet), draft pull request #50 linked.
 - Pipeline on that commit shows the new tests failing: run 46879069002 above.
+
+## Build, the card lead, 2026-12-02
+
+### What was built (e49a7d3, 286 lines added in 7 files)
+- `src/lib/core/services/finding-query.ts`: Angular's `FindingQueryService` as pure functions (`matchesSearch`, `filterFindings`, `sortFindings`, `applyQuery`, `nextSort`, `DEFAULT_FILTER`, `DEFAULT_SORT`); overdue via `isOverdue(f, config)`.
+- `src/lib/shared/format/day-month-year.ts` (+ unit test): `dd MMM yyyy` from the date's parts, so no time zone moves the day.
+- `src/lib/shared/components/StatusBadge.svelte`: Angular's status badge and CSS.
+- `src/lib/features/reports/FindingsTable.svelte`: eight columns, ↕/▲/▼, `aria-sort`, `sorted`, `sev-row` with `data-severity`, odd rows, overdue class and tag, empty state; Angular's CSS less the `selected` row (drawer card).
+- `src/routes/reports/+page.svelte`: header and subtitle (no Export CSV, the person's answer), panel, "Showing N of M findings", table; sort in page state, filter fixed at default until #31.
+
+### Proof
+- Acceptance tests unchanged since 195e48d (`git diff 195e48d e49a7d3 -- tests` is empty).
+- Pipeline on e49a7d3: success, https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/46879820963 - 40 test files, 134 of 134 tests pass (100 before the card + 34 new), svelte-check 0 errors 0 warnings, build succeeds.
+- Local on e49a7d3 (Node v24.22.3): build succeeds, `npm test` 134 of 134, `npm run check` 0 errors (logs `.prime/tmp/30/build-*.log`).
+
+| Criterion | Evidence |
+|---|---|
+| AC1 | AC1.1-AC1.4 pass in the pipeline run above |
+| AC2 | AC2.1-AC2.5 pass (dates checked in three time zones) |
+| AC3 | AC3.1-AC3.3 pass; sensitivity: tag removed, AC3.1 fails |
+| AC4 | AC4.1-AC4.6 pass (real mouse clicks in Chrome) |
+| AC5 | AC5.1-AC5.10 pass; sensitivity: tie-break removed, AC5.10 fails |
+| AC6 | AC6.1-AC6.2 pass; pipeline run green |
+
+### Not covered, on purpose
+- No side-by-side run against the Angular app on this card: the expected values are MIGRATION_VALIDATION.md's D1-D3, D17-D21 recorded from Angular; Verify runs the side-by-side.
+- Rows are not clickable yet (drawer card); the filter controls are #31.
