@@ -9,6 +9,27 @@ import { buildInCopy, removeCopy, outputOf, serve, chromePath } from '../kit-bui
 
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
+// Removes Chrome's profile folder. Chrome's helper processes can still write into it for a moment after
+// the main process has gone, which makes a plain removal fail with ENOTEMPTY; Node's own retry (linear
+// back-off, about 5.5 s in all) waits them out. A real failure still throws after the last try.
+export function removeProfile(dir) {
+  rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+}
+
+// Stops Chrome and resolves once its process has exited (Node has reaped it). Resolves at once when it
+// never started or has already exited; rejects after `timeout` ms, so a hang fails loudly.
+export function stopChrome(child, timeout = 10000) {
+  if (child.pid === undefined || child.exitCode !== null || child.signalCode !== null) return Promise.resolve();
+  return new Promise((ok, fail) => {
+    const timer = setTimeout(() => fail(new Error(`Chrome (pid ${child.pid}) did not exit within ${timeout} ms`)), timeout);
+    child.once('exit', () => {
+      clearTimeout(timer);
+      ok();
+    });
+    child.kill('SIGKILL');
+  });
+}
+
 async function waitUntil(fn, timeout, what) {
   const end = Date.now() + timeout;
   let last;
@@ -80,7 +101,8 @@ class Page {
   }
 }
 
-// Builds the app in a copy, serves it and starts Chrome. Returns { url, page, close }.
+// Builds the app in a copy, serves it and starts Chrome. Returns { url, page, pid, profile, close }, where
+// pid is Chrome's and profile its folder; close() returns a promise that settles once both are gone.
 export async function openApp() {
   const copy = buildInCopy();
   const out = outputOf(copy);
@@ -99,11 +121,12 @@ export async function openApp() {
   ];
   if (process.platform === 'linux') args.unshift('--no-sandbox');
   const chrome = spawn(chromePath(), args, { stdio: 'ignore' });
-  const close = () => {
-    chrome.kill('SIGKILL');
+  // Waits for Chrome to exit before removing its profile, so its last writes cannot fail the removal.
+  const close = async () => {
     server.close();
     removeCopy(copy);
-    rmSync(profile, { recursive: true, force: true });
+    await stopChrome(chrome);
+    removeProfile(profile);
   };
   try {
     const portFile = join(profile, 'DevToolsActivePort');
@@ -123,13 +146,15 @@ export async function openApp() {
     return {
       url: server.url,
       page,
+      pid: chrome.pid,
+      profile,
       close: () => {
         ws.close();
-        close();
+        return close();
       },
     };
   } catch (e) {
-    close();
+    await close();
     throw e;
   }
 }
