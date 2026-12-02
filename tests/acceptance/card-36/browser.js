@@ -140,6 +140,7 @@ const SLOTS = join(tmpdir(), 'securescope-chrome-slots');
 const SLOT_COUNT = Math.max(1, availableParallelism());
 const START_WAIT = 30000;
 const START_TRIES = 2;
+const STOP_WAIT = 30000;
 
 // Settles as `promise` does, or rejects after `ms`.
 function within(promise, ms, what) {
@@ -267,9 +268,10 @@ export async function launchChrome() {
       page,
       pid: chrome.pid,
       profile,
+      // 30 s, not 10: many sessions closing at once on a loaded machine can take Chrome's group past 10 s to go.
       close: async () => {
         ws.close();
-        await stopChrome(chrome, 10000, { group });
+        await stopChrome(chrome, STOP_WAIT, { group });
         removeProfile(profile);
       },
     };
