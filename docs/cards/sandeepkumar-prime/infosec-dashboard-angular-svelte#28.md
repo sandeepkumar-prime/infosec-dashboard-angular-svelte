@@ -141,3 +141,25 @@ New behaviour, so the red run is the main proof. Build also removes, one at a ti
 - Every criterion has an acceptance test whose name starts with its number: AC1-AC7, above.
 - Tests committed before any build, draft pull request linked: 86ce71c and 992236e, pull request #43.
 - The pipeline on that commit shows the new tests failing: run 46797198552.
+
+## Build, the card lead, 2026-12-02
+
+### What was built (commit f48f1ee)
+As the design: `src/lib/shared/charts.ts` (gradient, bar height, progress percent, net change, coverage and the 95% target) with unit tests `charts.test.ts`; `DonutChart`, `BarChart`, `ProgressBar`, `SeverityBadge` in `src/lib/shared/components/`; `RiskDistribution`, `IncidentTrend`, `DomainOverview` (with Angular's `has-open`), `AssetCoverage` in `src/lib/features/dashboard/`; `formatPercent0` and `dayMonth` in `src/lib/shared/format/`; the three rows and the incidents table on `src/routes/dashboard/+page.svelte`. CSS copied from Angular. No new dependency. The acceptance tests are unchanged since 992236e.
+
+### Local runs (Node 24, before the pipeline)
+- `npm test`: 32 files, 100 of 100 pass (68 existing, 25 acceptance, 7 unit). `npm run check`: 235 files, 0 errors, 0 warnings. `npm run build`: succeeds. Logs: `.prime/tmp/28/build-{all,check,build,green}.log` in the programme folder.
+
+### Sensitivity check (prime-sensitivity, scratch copies, node_modules linked in; records `.prime/tmp/28/sens-ac*.json`)
+- AssetCoverage: drop `class:below=...` -> AC4.2 fails: KILLED.
+- day-month: skip the plain-date parsing (`if (m && false)`), so `new Date` reads UTC -> AC5.4 in America/Los_Angeles fails: KILLED.
+- DomainOverview: always "findings" -> AC3.1 fails: KILLED.
+- IncidentTrend: drop `class:text-bad` -> AC2.5 fails: KILLED.
+- charts.ts: equal donut segments -> AC1.2 fails: KILLED.
+
+### Exit criteria
+- The pipeline on the latest commit passes, acceptance tests unchanged: run linked in the Build done comment and on pull request #43.
+- The pull request is ready for review: #43, marked ready.
+
+### Checkpoint
+Card left at Ready for review with the claim released. Next: a blind reviewer, then Verify. Open: none. #29 adds the alerts panel to the domains row's empty right column.
