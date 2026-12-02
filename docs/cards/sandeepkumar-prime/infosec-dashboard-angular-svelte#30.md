@@ -92,3 +92,12 @@ No Specialists in the brief, so no fresh reader was available; the lead re-read 
 ### Decisions taken
 - Sort state lives in the page, not in the URL, as in Angular.
 - Function names get a `Findings`/`Query` suffix where the bare Angular method name (`filter`, `sort`, `apply`) would shadow array methods in imports; behaviour unchanged.
+
+### The person's answer (card comment "OK", 2026-12-02)
+- Item 1: criteria AC1-AC6 as drafted above are the card's criteria (the person's).
+- Item 2: the Export CSV button is left out of the page header until the CSV export card.
+
+### Exit criteria
+- Numbered criteria by a person: AC1-AC6, agreed by the person's "OK" on the card.
+- Design and roadmap committed on `card/30-findings-register-table` (this file).
+- Fresh-context helper: not available (no Specialists in the brief); the lead's later re-read stands in, every finding above resolved or answered. Gap recorded here and in the done comment.
