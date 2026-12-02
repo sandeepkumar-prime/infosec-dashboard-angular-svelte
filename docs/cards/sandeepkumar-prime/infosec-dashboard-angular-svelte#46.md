@@ -52,3 +52,57 @@ Related: risk #48 (the shared test server answers after its files are deleted) i
 ### Question items (asked on the card)
 1. The criteria above. Default: as written.
 2. The pins: changing `tests/acceptance/card-36/browser.js` breaks the blob-id pins in cards #27 AC8, #28 AC7, #29 AC6 and #42 AC4 (SA-2 says existing tests stay unchanged). Choices: (a) allow exactly those pins of `browser.js` to follow, as the person allowed on card #42; (b) leave both helpers untouched and limit parallel browser files from `vite.config.js` only, likely slower and against AC3. Default (a).
+
+## Plan (continued), the card lead, 2026-12-02
+
+### The person's answer
+"OK" (comment of 2026-12-02 16:03 on the card) to both items. So:
+- Criteria, copied onto the card's description word for word from the question: **AC1** a load test starting more browser sessions than CPUs (at least 24) sees every one reach a page on the pipeline runner; **AC2** all 135 existing tests pass unchanged; **AC3** the pipeline takes at most 30 s longer than today's 92 s. The fuller wording drafted above is how this file reads them.
+- Pins: exactly the pins of `browser.js` in cards #27 AC8, #28 AC7, #29 AC6 and #42 AC4 may follow the changed helper. Nothing else in an existing test changes.
+
+### Base brought up to date
+Card #42 merged (PR #45, 16:01). `origin/main` (32f746b) merged into the branch (f262d8d, a merge, no rewrite); the only difference from #42's head 08d61e7 is this card file, so the 135-test baseline stands.
+
+### Design
+Cause: `openApp()` spawns Chrome and gives it 20 s to write `DevToolsActivePort`, while other workers run `vite build` and their own Chromes on a 4-CPU runner. The 20 s clock includes time spent queuing for CPU behind everyone else.
+Fix, all inside `tests/acceptance/card-36/browser.js` (no new dependency, `kit-build.js` untouched):
+1. **A start-up gate across workers.** Vitest runs files in separate worker processes, so the gate is on disk: slots are folders made with `mkdirSync` (atomic) under `tmpdir()/securescope-chrome-slots/`, at most `availableParallelism()` of them; each holds the owner's pid, and a slot whose pid is dead is taken over (a killed run cannot wedge the next). A Chrome start-up holds a slot from spawn until its page target answers, then releases it, so only start-up is serialised, not the tests. Waiting for a slot does not count against the start-up time.
+2. **A start-up time that measures Chrome, with one retry.** Once Chrome holds a slot it has 30 s to answer (was 20 s, which included queuing). On a timeout the helper stops that Chrome with `stopChrome(..., { group })`, removes its profile with `removeProfile` (card #42's retries kept, so #42 AC2.2 still holds), and starts once more with a fresh profile. A second failure throws, naming both attempts. Worst case about 70 s of start-up, inside the callers' 180 s `beforeAll`.
+3. **A `launchChrome()` export** that does gate, spawn, wait and retry and returns `{ page, pid, profile, close }`. `openApp()` calls it after building and serving, so its behaviour and return shape are unchanged (card #42 AC1 reads `pid` and `profile`). The load test calls `launchChrome()` directly, so it can start 24+ sessions without 24 `vite build`s.
+
+Rejected: one shared Chrome for all files (a fault in one test's page leaks into others, and card #42's per-session close checks no longer mean anything); limiting Vitest's workers in `vite.config.js` (slower for every test, likely beyond AC3, and leaves the 20 s wait as fragile as now); only raising the timeout (no bound on how many start at once, so the load test can still fail as more cards add browser files).
+
+### Tests (Test design writes them; listed here so the roadmap is checkable)
+- `tests/acceptance/card-46/AC1-parallel-chrome-startup.test.js`: starts `max(24, 2 x CPUs)` `launchChrome()` sessions at once while CPU-burning worker threads (one per CPU) run, recreating the pipeline's load; each session must navigate to a page served by `serve()` and read its title; all closed afterwards and their profiles gone. Fails before the change (no `launchChrome`), and Build runs a sensitivity check (gate removed and the old 20 s, no-retry wait put back) to show it can fail for the right reason.
+- `AC2-existing-tests-unchanged.test.js`: pins every existing test file and helper by blob id on main 32f746b, with `browser.js`'s pins in the four named files allowed to follow its new id (normalised as card #42 AC4 does). That all pass is read from the pipeline's full run.
+- AC3 is read from the pipeline: the run's duration on the card's last commit against 92 s (run 46885412553), recorded in this file. Not a test, since a test cannot time its own pipeline.
+
+### Roadmap (Build)
+1. Add the slot gate (acquire, release, stale-pid take-over) in `browser.js`.
+2. Move spawn, wait and close into `launchChrome()` with the 30 s wait and one retry; `openApp()` calls it.
+3. Update the four pins of `browser.js` (#27 AC8, #28 AC7, #29 AC6, #42 AC4) to its new blob id, nothing else; check whether #28 AC7 and #29 AC6 also pin an earlier pin file whose id moves with it, and follow only those ids (same answer, as on card #42).
+4. Run `npm test` locally (135 + new tests), then the pipeline; record duration against AC3.
+5. Sensitivity check for AC1 on the runner; record the result.
+
+### Decisions taken
+- Gate size `availableParallelism()`: Chrome start-up is CPU-bound, more at once only queue each other; at 4 CPUs and about 1 to 3 s a start, 24 sessions cost about 12 s in the load test, inside AC3's 30 s.
+- 30 s per attempt and one retry, rather than a long single wait: a Chrome that hangs at start is killed and replaced rather than waited on.
+- Card #42's `close()` order (stop Chrome, wait for its group, then remove the profile) is kept as is.
+- Open pull request #50 (card #30) may pin `browser.js` too; whichever merges second follows the pin, under the same answer. Already the subject of risk #51.
+
+### Fresh reader
+The brief lists no Specialists, so no fresh-context helper could be started (see `prime-usage-issues.md` P-26 in the programme folder). The design was re-read against the criteria in a later turn by the card lead; findings below.
+
+### Findings from the re-read
+1. **Card #42 AC2.2 reads `browser.js`'s source** and fails on any `rmSync(`/`rm(` call without `maxRetries`. Resolved: releasing a slot uses `rmSync(slot, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })`; roadmap step 1 says so.
+2. **The pin cascade is wider than "the pins of `browser.js`".** #28 AC7 pins #27 AC8's file (f04812a...), and #29 AC6 pins both #27 AC8's and #28 AC7's files (and `browser.js`). Changing the `browser.js` id inside #27 AC8 moves #27 AC8's own id, and so on down. #42 AC4 needs no edit: it normalises `browser.js`'s current id back to main's before comparing, and its AC4.2 reads #27's pin against the live file. Resolved: Build updates, in #27 AC8, #28 AC7 and #29 AC6 only, the ids that change solely because the `browser.js` id changed, and AC2's test checks that each of those files differs from main only by those ids. This is the same following the person allowed on card #42 (where three files followed); taken as covered by item 2's "as on card #42", and said in the done comment.
+3. **A slot taken but not yet stamped.** Between `mkdirSync(slot)` and writing the pid file, another worker could see a slot with no pid and take it over. Resolved: a slot with no pid file counts as live for 5 s after its folder's mtime.
+4. **Slots must be released on every path**, including the retry and a throw from `stopChrome`. Resolved: acquire/release in `try/finally` inside `launchChrome()`.
+5. **The load test's CPU burners slow other test files that run beside it** (their `vite build`s), which could push them past their timeouts or AC3. Resolved for the plan: burners run only until every session reached its page (not for the test's life), are terminated in `afterAll`, and Build measures AC3 with them; if AC3 fails, halve the burners (one per two CPUs) and record that.
+6. **AC1's red run before the build only shows the missing export**, not the flake. Accepted as Test design's red, with Build's sensitivity check (old wait and no gate in a copy) as the proof that AC1 can catch the real failure; if the old helper passes AC1 on the runner even so, that is recorded as a gap, not hidden.
+7. **Open PR #50 (card #30)** adds browser files and pins; nothing to do here beyond the decision above.
+
+### Exit criteria
+- Numbered criteria written by a person are on the card: AC1 to AC3, the person's "OK" to the drafted criteria, copied onto the card's description.
+- The design and roadmap are committed on the card's branch: this section, commit linked in the done comment.
+- A helper with fresh context read the design: not available (no Specialists in the brief); the lead's own later re-read stands in, seven findings above, each resolved. Gap recorded.
