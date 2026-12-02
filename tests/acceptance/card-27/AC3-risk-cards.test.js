@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { openApp, openDashboard, readCard } from './dashboard.js';
+import { openApp, closeApp, openDashboard, readCard } from './dashboard.js';
 
 // Scenario B3: open findings (status Open or In Progress) by severity in the mock data.
 describe('AC3 the Critical, High, Medium and Low Risks cards show 4, 6, 7 and 4 open findings', () => {
@@ -14,7 +14,7 @@ describe('AC3 the Critical, High, Medium and Low Risks cards show 4, 6, 7 and 4 
     }
   }, 180000);
 
-  afterAll(() => app?.close());
+  afterAll(() => closeApp(app));
 
   it('AC3.1 Critical Risks 4, High Risks 6, Medium Risks 7, Low Risks 4, each captioned "Open findings"', async () => {
     await openDashboard(app, setupError);

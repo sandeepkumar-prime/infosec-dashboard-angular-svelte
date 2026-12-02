@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { openApp, openDashboard, readCard } from './dashboard.js';
+import { openApp, closeApp, openDashboard, readCard } from './dashboard.js';
 
 // Scenarios B4 and B5.
 describe('AC4 the Open Incidents card shows 5 and the Resolved Issues card shows 6', () => {
@@ -14,7 +14,7 @@ describe('AC4 the Open Incidents card shows 5 and the Resolved Issues card shows
     }
   }, 180000);
 
-  afterAll(() => app?.close());
+  afterAll(() => closeApp(app));
 
   it('AC4.1 the Open Incidents card reads 5', async () => {
     await openDashboard(app, setupError);

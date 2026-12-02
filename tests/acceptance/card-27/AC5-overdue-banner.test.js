@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { openApp, openDashboard } from './dashboard.js';
+import { openApp, closeApp, openDashboard } from './dashboard.js';
 
 // Scenario B6: open findings past their due date at the reference date 2026-11-18.
 describe('AC5 the banner reads "4 open findings are past their remediation due date."', () => {
@@ -14,7 +14,7 @@ describe('AC5 the banner reads "4 open findings are past their remediation due d
     }
   }, 180000);
 
-  afterAll(() => app?.close());
+  afterAll(() => closeApp(app));
 
   it('AC5.1 the overdue banner reads "4 open findings are past their remediation due date."', async () => {
     await openDashboard(app, setupError);

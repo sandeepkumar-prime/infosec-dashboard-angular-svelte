@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { openApp, openDashboard, normalised } from './dashboard.js';
+import { openApp, closeApp, openDashboard, normalised } from './dashboard.js';
 
 // Scenario B1. Amber is Angular's SCORE_COLORS.fair, #e09b00 (scores 65-79), set as the score's text colour.
 describe('AC1 the Dashboard shows "Security Posture Score" 75/100, the 75 in amber', () => {
@@ -14,7 +14,7 @@ describe('AC1 the Dashboard shows "Security Posture Score" 75/100, the 75 in amb
     }
   }, 180000);
 
-  afterAll(() => app?.close());
+  afterAll(() => closeApp(app));
 
   it('AC1.1 the posture block reads "Security Posture Score" and "75/100"', async () => {
     await openDashboard(app, setupError);

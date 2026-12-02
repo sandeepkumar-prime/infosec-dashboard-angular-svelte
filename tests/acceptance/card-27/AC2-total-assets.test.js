@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { openApp, openDashboard, readCard } from './dashboard.js';
+import { openApp, closeApp, openDashboard, readCard } from './dashboard.js';
 
 // Scenario B2: Angular's `number` and `percent:'1.1-1'` formats in en-US.
 describe('AC2 the Total Assets Monitored card shows 3,309 with the caption "96.6% of 3,427 assets"', () => {
@@ -14,7 +14,7 @@ describe('AC2 the Total Assets Monitored card shows 3,309 with the caption "96.6
     }
   }, 180000);
 
-  afterAll(() => app?.close());
+  afterAll(() => closeApp(app));
 
   it('AC2.1 the Total Assets Monitored card reads 3,309 and "96.6% of 3,427 assets"', async () => {
     await openDashboard(app, setupError);

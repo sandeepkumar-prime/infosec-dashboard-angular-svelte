@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { openApp, openDashboard, cardByLabel } from './dashboard.js';
+import { openApp, closeApp, openDashboard, cardByLabel } from './dashboard.js';
 
 // Scenario C9. The mouse is moved over each card in headless Chrome (a real hover); after the 0.15 s
 // transition the card's computed transform is read. A lift is a negative vertical translation.
@@ -35,7 +35,7 @@ describe('AC6 hovering a clickable KPI card lifts it; Total Assets Monitored and
     }
   }, 180000);
 
-  afterAll(() => app?.close());
+  afterAll(() => closeApp(app));
 
   it('AC6.1 the four risk cards and Resolved Issues lift when hovered', async () => {
     await openDashboard(app, setupError);
