@@ -138,3 +138,33 @@ The context budget passed half during Test design, so this lead stops at Ready t
 - **Decisions:** as in Plan; AC1 load from busy processes, one per two CPUs.
 - **Open:** (1) whether Actions runs again (no run for 83d147c); (2) the pins: after the helper is final, set the new `browser.js` id in #27 AC8, #28 AC7, #29 AC6, then follow #27 AC8's new id into #28 AC7 and #29 AC6, and #28 AC7's into #29 AC6 (`git hash-object` each in that order); #42 AC4 needs no edit; (3) the sensitivity check above; (4) AC3 from the run's duration; (5) 19 orphaned local Chromes (see above) make local timing unreliable.
 - **Next step:** Build: move the card Ready to build to Build, apply the patch, run `npx vitest run tests/acceptance/card-46 tests/acceptance/card-42`, update the pins, run `npm test`, commit, push, read the pipeline.
+
+## Build, the card lead, 2026-12-02
+
+### What changed (b3710bc, 8fa26ad)
+- `tests/acceptance/card-36/browser.js`: the checkpoint's patch, as designed: an on-disk start-up gate of `availableParallelism()` slots (stale-pid and unstamped-slot take-over), `launchChrome()` with a 30 s wait, every start-up step bounded, one retry with a fresh profile, slots released in `finally`; `openApp()` calls it and returns the same shape. 8fa26ad: a session's `close()` now waits up to 30 s for Chrome's group (was 10 s), because in the local stand-in one of 24 sessions closing at once took longer under load (AC1.3 failed once on b3710bc). The start-up failure path keeps 10 s so start-up stays bounded.
+- Pins followed, as the person allowed: `browser.js` id (now 0b40197) in #27 AC8, #28 AC7, #29 AC6; #27 AC8's new id (d66ac90) in #28 AC7 and #29 AC6; #28 AC7's new id (4c80908) in #29 AC6. #42 AC4 untouched. No other existing test changed; the card's own acceptance tests are unchanged since 83d147c (`git diff 83d147c -- tests/acceptance/card-46` is empty).
+
+### Proof
+- Red before the build: run 46930480066 on 83d147c (pipeline, also answers Test design's open item): only AC1.1 to AC1.3 fail, everything else passes.
+- **Pipeline: no run started** for b3710bc or 8fa26ad. GitHub Actions has started no run in the repository since 16:59Z (pushes at about 17:20Z and 17:50Z; PR #53 closed and reopened at about 17:28Z; Actions is enabled, the repository is public). A cause outside the card. Stand-in for the pipeline, below.
+- Stand-in (fresh clone, `npm ci`, `npm run build`, `npm run check`, `npm test`, macOS 8 CPUs, Node 24.22.3), logs in the programme folder's `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-46/`:
+  - 8fa26ad (`standin-2.log`): build and check clean (0 errors); 139 of 140 tests pass. The one failure is card #27 AC7.1 (store test, `beforeEach` 10 s hook timeout on the first import).
+  - Same commit without card 46's load test (`standin-noload.log`): card #27 AC7.1 fails the same way. So it is not caused by the load test or the helper (that test does not use a browser); it shows on a cold local run on this machine, which also carries about 130 orphaned Chrome processes from earlier probe runs. It passed in a warm local run of b3710bc (`build-local-3.log`: 140 of 140, 101 s) and in every earlier pipeline run.
+  - Card 46 and the pin tests on 8fa26ad (`build-local-4.log`): 22 of 22.
+- Sensitivity check for AC1 (throwaway branch `sens/46-old-startup`, draft PR #56, closed; no pipeline ran, so run locally, `sensitivity-local.log`): with the gate and retry removed and the old single 20 s wait put back, AC1.2 fails: 2 of 24 sessions "Timed out waiting for Chrome" (the card's failure) and 8 more stalled at start. With the fix, AC1 passes (24 of 24). AC1 can see the failure.
+
+### Criteria
+| Criterion | Test | Result |
+|---|---|---|
+| AC1 load test, 24+ sessions all reach a page | card-46 AC1.1-AC1.3 | pass locally (stand-in); red on runner before the build (46930480066); sensitivity shown locally. Runner pass not yet shown (no pipeline). |
+| AC2 135 existing tests pass unchanged | card-46 AC2.1, AC2.2 plus the full run | pins pass; 139 of 140 in the cold stand-in, the one failure independent of this change (above); 140 of 140 warm. |
+| AC3 pipeline at most 30 s over 92 s | observed | **not measurable**: no pipeline run. Local `npm test` 101 s warm on 8 CPUs, not comparable. |
+
+### Exit criteria
+- Pipeline on the latest commit passes, acceptance tests unchanged: tests unchanged, yes. Pipeline: **gap**, GitHub Actions starts no runs (outside the card); stand-in above. Review or Verify must read the pipeline once Actions runs again (closing and reopening PR #53 retriggers it, as at 16:55Z).
+- Pull request ready for review: PR #53 marked ready.
+
+### Decisions taken
+- `close()` 30 s rather than 10 s (above). The rare race between two workers both taking over the same stale slot can admit one start-up too many; it cannot block, so left as is.
+- Did not wait longer than about 50 minutes for Actions: the gap is outside the card and the charter says record it and go on.
