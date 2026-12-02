@@ -160,3 +160,19 @@ Every criterion has a test; every test names its criterion. Helper: `reports.js`
 ### Not covered, on purpose
 - No side-by-side run against the Angular app on this card: the expected values are MIGRATION_VALIDATION.md's D1-D3, D17-D21 recorded from Angular; Verify runs the side-by-side.
 - Rows are not clickable yet (drawer card); the filter controls are #31.
+
+## Build after Verify's send-back, the card lead, 2026-12-02
+
+Verify (Tess SEND_BACK, Scully ACCEPT; combined SEND_BACK) asked for: main merged and the AC6 pin updated, a fresh pipeline run; the row tooltip and the space before the Overdue tag; tests for domain search and the 18 Nov overdue day. Each is done:
+
+| Finding | What was done | Proof |
+|---|---|---|
+| Green run was on old main dbc0897; AC6.1 fails on main e735fd7 | main e735fd7 merged (9ad9263). AC6.1 pins card-28's `AC6-panel-layout.test.js` at main's blob 18678ad (card #29 changed it with the person's answer) and now pins card #29's eight test files too | AC6.1 passes locally on the merged tree; pipeline below |
+| Row tooltip missing | `title="<Severity> severity"` on each row (Angular's severity-highlight directive) | new AC2.6, red before the fix (adc6c50), green after (ddb2f08) |
+| No space before Overdue | a space before the tag, so the cell reads "11 Nov 2026 Overdue" | new AC2.7, red before, green after |
+| Search without domain survived | new AC5.11: "endpoint security" matches only the domain field | mutant (domain dropped) KILLED |
+| Overdue counting the due day survived | new AC5.12: F-1017 (due 18 Nov) left out, in when due 17 Nov, out when 19 Nov | mutant (`<=`) KILLED |
+
+Acceptance tests: the earlier card-30 tests are unchanged except AC6.1's pin list (a pin moved to main's accepted version and eight pins added; nothing loosened). AC2.6, AC2.7, AC5.11 and AC5.12 are new, in new files, committed before the fix.
+
+Local on ddb2f08 (Node v24.22.3): `npm test` 49 files, 163 of 163; `npm run check` 0 errors 0 warnings; `npm run build` succeeds (logs `.prime/tmp/30/sendback-{red,sens,test,check,build}.log`).
