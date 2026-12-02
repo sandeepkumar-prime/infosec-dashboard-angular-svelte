@@ -2,19 +2,23 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Worker } from 'node:worker_threads';
+import { spawn } from 'node:child_process';
 import * as browser from '../card-36/browser.js';
 import { serve } from '../kit-build.js';
 
 // Card #46, AC1: a load test starting more browser sessions than CPUs (at least 24) sees every one reach a
 // page on the pipeline runner. The sessions are started all at once through the browser helper's own
-// launcher while one busy thread per CPU keeps the machine loaded, as parallel builds do in the pipeline.
+// launcher while busy processes (one per two CPUs) keep the machine loaded, as the other test files'
+// builds do in the pipeline. Processes, not worker threads: a spinning worker thread stalled this test's
+// own event loop on macOS.
 const CPUS = availableParallelism();
 const SESSIONS = Math.max(24, 2 * CPUS);
+const BURNERS = Math.max(1, Math.floor(CPUS / 2));
 const TITLE = 'card 46 load test';
 
-// One thread that spins until terminated.
-const burner = () => new Worker('for (;;) {}', { eval: true });
+// One process that spins until killed.
+const burner = () => spawn(process.execPath, ['-e', 'for (;;) {}'], { stdio: 'ignore' });
+const stopBurners = (list) => list.forEach((b) => b.exitCode === null && b.kill('SIGKILL'));
 
 describe(`AC1 ${SESSIONS} browser sessions started at once on ${CPUS} CPUs all reach a page`, () => {
   let site;
@@ -29,7 +33,7 @@ describe(`AC1 ${SESSIONS} browser sessions started at once on ${CPUS} CPUs all r
   });
 
   afterAll(async () => {
-    for (const b of burners) await b.terminate();
+    stopBurners(burners);
     await Promise.allSettled(sessions.map((s) => s.close()));
     server?.close();
     if (site) rmSync(site, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
@@ -41,18 +45,22 @@ describe(`AC1 ${SESSIONS} browser sessions started at once on ${CPUS} CPUs all r
 
   it(`AC1.2 every one of ${SESSIONS} sessions started at once under CPU load opens a served page and reads its title`, async () => {
     expect(browser.launchChrome).toBeTypeOf('function');
-    burners = Array.from({ length: CPUS }, burner);
-    const started = await Promise.allSettled(Array.from({ length: SESSIONS }, () => browser.launchChrome()));
-    for (const r of started) if (r.status === 'fulfilled') sessions.push(r.value);
-
-    const reached = await Promise.allSettled(
-      sessions.map(async (s) => {
-        await s.page.goto(`${server.url}/`);
-        return s.page.eval('document.title');
-      }),
-    );
-    for (const b of burners) await b.terminate();
-    burners = [];
+    burners = Array.from({ length: BURNERS }, burner);
+    let started;
+    let reached;
+    try {
+      started = await Promise.allSettled(Array.from({ length: SESSIONS }, () => browser.launchChrome()));
+      for (const r of started) if (r.status === 'fulfilled') sessions.push(r.value);
+      reached = await Promise.allSettled(
+        sessions.map(async (s) => {
+          await s.page.goto(`${server.url}/`);
+          return s.page.eval('document.title');
+        }),
+      );
+    } finally {
+      stopBurners(burners);
+      burners = [];
+    }
 
     const failures = [
       ...started.filter((r) => r.status === 'rejected').map((r) => `start: ${r.reason?.message ?? r.reason}`),
