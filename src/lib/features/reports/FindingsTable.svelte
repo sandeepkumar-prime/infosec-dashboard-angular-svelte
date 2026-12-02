@@ -61,7 +61,7 @@
     <tbody>
       {#each findings as finding, i (finding.id)}
         {@const overdue = securityData.isOverdue(finding)}
-        <tr class="sev-row" data-severity={finding.severity.toLowerCase()} class:odd={i % 2 === 1}>
+        <tr class="sev-row" data-severity={finding.severity.toLowerCase()} title="{finding.severity} severity" class:odd={i % 2 === 1}>
           <td class="col-id mono">{finding.id}</td>
           <td class="col-title">
             <div class="title">{truncate(finding.title, 48)}</div>
@@ -72,7 +72,7 @@
           <td>{finding.domain}</td>
           <td class="col-num">{oneDecimal(finding.cvssScore)}</td>
           <td>{dayMonthYear(finding.discoveredOn)}</td>
-          <td class:overdue>{dayMonthYear(finding.dueDate)}{#if overdue} <span class="overdue-tag">Overdue</span>{/if}</td>
+          <td class:overdue>{dayMonthYear(finding.dueDate)}{#if overdue}{' '}<span class="overdue-tag">Overdue</span>{/if}</td>
         </tr>
       {/each}
       {#if !findings.length}
