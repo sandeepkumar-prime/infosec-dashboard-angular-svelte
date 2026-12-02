@@ -6,20 +6,10 @@ import { openApp } from '../card-36/browser.js';
 
 export { openApp };
 
-// Closes the app. Card #36's close() kills Chrome and at once removes its profile folder; Chrome, still
-// writing as it dies, can make that removal fail with ENOTEMPTY (seen in the pipeline). Chrome is dead by the
-// next try, so close() is called again after a short wait. A real failure still throws after three tries.
-export async function closeApp(app) {
-  if (!app) return;
-  for (let attempt = 1; ; attempt++) {
-    try {
-      app.close();
-      return;
-    } catch (e) {
-      if (e?.code !== 'ENOTEMPTY' || attempt === 3) throw e;
-      await new Promise((ok) => setTimeout(ok, 500));
-    }
-  }
+// Closes the app (nothing when setup failed). Card #36's close() now waits for Chrome to exit before it
+// removes the profile (card #42), so no retry is needed here; the name stays for the tests that import it.
+export function closeApp(app) {
+  return app?.close();
 }
 
 // Opens /dashboard and waits until the KPI cards are drawn (or 10 s pass; the assertions then say what is missing).
