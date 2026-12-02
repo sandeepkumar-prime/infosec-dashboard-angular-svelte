@@ -101,3 +101,35 @@ No Specialists in the brief, so no fresh reader was available; the lead re-read 
 - Numbered criteria by a person: AC1-AC6, agreed by the person's "OK" on the card.
 - Design and roadmap committed on `card/30-findings-register-table` (this file).
 - Fresh-context helper: not available (no Specialists in the brief); the lead's later re-read stands in, every finding above resolved or answered. Gap recorded here and in the done comment.
+
+## Test design, the card lead, 2026-12-02
+
+### Acceptance tests (`tests/acceptance/card-30/`)
+| Criterion | Test file | Tests |
+|---|---|---|
+| AC1 | `AC1-count-and-default-order.test.js` (Chrome) | AC1.1 heading and subtitle; AC1.2 "Showing 30 of 30 findings", 30 rows; AC1.3 order F-1001 ... F-1030, severity then ID; AC1.4 headers, Severity ▼ "descending", others ↕ "none" |
+| AC2 | `AC2-row-contents.test.js` (Chrome) | AC2.1 ID, title cut to 48, "asset · owner", domain, CVSS one decimal for all 30; AC2.2 severity and status badges with Angular's classes; AC2.3 F-1001 exactly; AC2.4 dates `dd MMM yyyy` in Los Angeles, Tokyo, Kiritimati; AC2.5 4px left border in the severity colour |
+| AC3 | `AC3-overdue-rows.test.js` (Chrome) | AC3.1 exactly F-1001, F-1006, F-1013, F-1020 tagged; AC3.2 only those red with `overdue`; AC3.3 F-1017 neither |
+| AC4 | `AC4-header-sorting.test.js` (Chrome, real mouse clicks) | AC4.1 CVSS ▲ F-1028, F-1030; AC4.2 CVSS ▼ F-1001, F-1005, F-1002; AC4.3 Finding F-1029, F-1011 ... F-1008; AC4.4 Due Date F-1014, F-1018, F-1004; AC4.5 ID twice F-1030 first; AC4.6 Severity (active) toggles to ▲ |
+| AC5 | `AC5-ported-finding-query-specs.test.js`, `AC5-empty-state.dom.test.js` (jsdom) | AC5.1-AC5.7 the seven Angular specs, same values; AC5.8 applyQuery and a new array; AC5.10 tie-break by ID on reversed input; AC5.9 empty table message across 8 columns |
+| AC6 | `AC6-builds-existing-tests-unchanged.test.js` | AC6.1 39 existing test files and helpers unchanged (blob ids at dbc0897); AC6.2 pipeline runs `npm ci`, build, check, test. The rest of AC6 is read from the pipeline on the pull request |
+
+Every criterion has a test; every test names its criterion. Helper: `reports.js` (uses card #36's browser and card #27's `closeApp`).
+
+### Before the build
+- Local, tests only (1ebcd51): card-30 node project 28 failed, 2 passed (AC6); jsdom AC5.9 failed. Every failure is the missing page, module or component (log `.prime/tmp/30/td-red.log`, `td-red-dom.log`).
+- Test fix f61e9a5 (still in Test design, before any build commit): AC2.2 compared the status badge's whole class list, so Svelte's scoping class `svelte-xxxx` failed it; it now reads only `status*` classes, as AC2.2 already did for `badge*`.
+- Test added 195e48d after a sensitivity check: removing the ID tie-break survived AC5.1-AC5.8 (the mock data is in ID order and the sort is stable). AC5.10 sorts reversed input; with the tie-break removed it fails (KILLED).
+- Draft pull request: https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/pull/50
+
+### Sensitivity checks (`prime-sensitivity`, records beside the scratch logs)
+- ID tie-break removed in `finding-query.ts`: KILLED by AC5.10 (`.prime/tmp/30/sens-tiebreak.json`).
+- Overdue tag removed in `FindingsTable.svelte`: KILLED by AC3.1 (`.prime/tmp/30/sens-overdue-tag.json`).
+
+### Pipeline on the tests commit
+- 195e48d, run https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/46879069002: failure. Test files 6 failed, 33 passed; the six failed files are exactly card-30's AC1-AC5 files (AC6 passes, as it should before the build). Runs on 1ebcd51 and f61e9a5 were cancelled by the workflow's concurrency rule when the next commit was pushed.
+
+### Exit criteria
+- Every criterion has an acceptance test whose name starts with its number: yes (table above).
+- Tests committed before any build (1ebcd51, f61e9a5, 195e48d; no source change yet), draft pull request #50 linked.
+- Pipeline on that commit shows the new tests failing: run 46879069002 above.
