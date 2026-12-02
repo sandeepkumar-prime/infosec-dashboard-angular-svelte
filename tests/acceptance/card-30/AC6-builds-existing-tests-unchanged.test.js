@@ -5,7 +5,8 @@ import { resolve } from 'node:path';
 import { root, readWorkflow, allSteps } from '../workflow.js';
 
 // The existing tests and their helpers as they were before this card (git blob ids at dbc0897, main when
-// the card's branch was made). That the build, type-check and tests pass is read from the pipeline on the
+// the card's branch was made, brought up to main e735fd7 after card #29 merged: card #29 changed card-28's
+// AC6 test with the person's answer and added its own tests, pinned here as well). That the build, type-check and tests pass is read from the pipeline on the
 // pull request; this test pins what the pipeline runs and that the earlier tests are untouched.
 const EXISTING = {
   'src/lib/core/config/app-config.test.ts': 'def43674cd22db10fc9b738963c6789ba2a795a9',
@@ -33,9 +34,17 @@ const EXISTING = {
   'tests/acceptance/card-28/AC3-domain-overview.test.js': 'e5b9aa6a4422a3a581c6fb8248fda75c185f3a52',
   'tests/acceptance/card-28/AC4-asset-coverage.test.js': '4dacd0279dcbff0fdf0aa79d85ca09f26e96155f',
   'tests/acceptance/card-28/AC5-active-incidents.test.js': '146892adffc3d78ae311382cda5d12ea12403f4b',
-  'tests/acceptance/card-28/AC6-panel-layout.test.js': '7d9024ad0fad755dffab22566bd6bc858b981a97',
+  'tests/acceptance/card-28/AC6-panel-layout.test.js': '18678ada1b49e6fcf121d4d692c2c601fcead902',
   'tests/acceptance/card-28/AC7-builds-existing-tests-unchanged.test.js': '091bb08e12c23468f4966b101238e358b576269d',
   'tests/acceptance/card-28/panels.js': '129619b2b76c0b25f7f4e4f5290bba2a79035cc8',
+  'tests/acceptance/card-29/AC1-recent-alerts-list.test.js': '5c009d937151cf5a424ef44e6ca506469e6d7ea8',
+  'tests/acceptance/card-29/AC2-acknowledge.test.js': 'ee38ff51034ae2367773599c5ab85313ed453e4e',
+  'tests/acceptance/card-29/AC3-unacknowledged-only.test.js': 'c0d12ba9add59d0c79306aea2bc1f846a6d265b9',
+  'tests/acceptance/card-29/AC4-empty-state.test.js': 'da9cfd026e7e379ceeeb35d9eeca1c5d6b1e360f',
+  'tests/acceptance/card-29/AC5-toast-store.test.js': '77a26403773a442aeb7908b7664629e26ec8bfe2',
+  'tests/acceptance/card-29/AC5-toasts.test.js': '4cdb48f1a6833168c0c48028e92054ae8da6a114',
+  'tests/acceptance/card-29/AC6-builds-existing-tests-unchanged.test.js': 'f12b4f259c91fbed92df7957a9f3d11b93177b63',
+  'tests/acceptance/card-29/alerts.js': 'a1f67a346ceacec2d6f6a1fec06063bb7cc5be75',
   'tests/acceptance/card-36/AC1-root-and-unknown-paths-go-to-dashboard.test.js': '9422bc8111b9dbc40490123dcfe252b8de8202c3',
   'tests/acceptance/card-36/AC2-header.test.js': '96b21174c2e721b3be239f9c90037b3ae17a7251',
   'tests/acceptance/card-36/AC3-sidebar-links-and-highlight.test.js': 'ba4e8590e0476e4ee1b5c5692c4a057d8e04f252',
