@@ -9,6 +9,58 @@ import { buildInCopy, removeCopy, outputOf, serve, chromePath } from '../kit-bui
 
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
+// Removes Chrome's profile folder. Chrome's helper processes can still write into it for a moment after
+// the main process has gone, which makes a plain removal fail with ENOTEMPTY; Node's own retry (linear
+// back-off, about 5.5 s in all) waits them out. A real failure still throws after the last try.
+export function removeProfile(dir) {
+  rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+}
+
+// True while any process of the group led by `pid` is alive (signal 0 sends nothing).
+function groupAlive(pid) {
+  try {
+    process.kill(-pid, 0);
+    return true;
+  } catch (e) {
+    return e.code !== 'ESRCH';
+  }
+}
+
+// Stops Chrome and resolves once its process has exited (Node has reaped it) and, where Chrome leads its
+// own process group (`group: true`: started detached, not on Windows), once every helper of that group
+// has gone too: a helper that outlives the main process can write into the profile after it is removed.
+// Resolves at once when Chrome never started or has already gone; rejects after `timeout` ms, so a hang
+// fails loudly.
+export function stopChrome(child, timeout = 10000, { group = false } = {}) {
+  if (child.pid === undefined) return Promise.resolve();
+  const end = Date.now() + timeout;
+  const exited = child.exitCode !== null || child.signalCode !== null;
+  const mainGone = exited
+    ? Promise.resolve()
+    : new Promise((ok, fail) => {
+        const timer = setTimeout(() => fail(new Error(`Chrome (pid ${child.pid}) did not exit within ${timeout} ms`)), timeout);
+        child.once('exit', () => {
+          clearTimeout(timer);
+          ok();
+        });
+      });
+  if (group) {
+    try {
+      process.kill(-child.pid, 'SIGKILL');
+    } catch (e) {
+      if (e.code !== 'ESRCH') throw e;
+    }
+  } else if (!exited) {
+    child.kill('SIGKILL');
+  }
+  return mainGone.then(async () => {
+    while (group && groupAlive(child.pid)) {
+      if (Date.now() > end) throw new Error(`Chrome's helpers (group ${child.pid}) did not exit within ${timeout} ms`);
+      await sleep(50);
+    }
+  });
+}
+
 async function waitUntil(fn, timeout, what) {
   const end = Date.now() + timeout;
   let last;
@@ -80,7 +132,8 @@ class Page {
   }
 }
 
-// Builds the app in a copy, serves it and starts Chrome. Returns { url, page, close }.
+// Builds the app in a copy, serves it and starts Chrome. Returns { url, page, pid, profile, close }, where
+// pid is Chrome's and profile its folder; close() returns a promise that settles once both are gone.
 export async function openApp() {
   const copy = buildInCopy();
   const out = outputOf(copy);
@@ -98,12 +151,16 @@ export async function openApp() {
     'about:blank',
   ];
   if (process.platform === 'linux') args.unshift('--no-sandbox');
-  const chrome = spawn(chromePath(), args, { stdio: 'ignore' });
-  const close = () => {
-    chrome.kill('SIGKILL');
+  // Chrome leads its own process group, so close() can stop its helpers with it.
+  const group = process.platform !== 'win32';
+  const chrome = spawn(chromePath(), args, { stdio: 'ignore', detached: group });
+  // Waits for Chrome and its helpers to exit before removing its profile, so their last writes can
+  // neither fail the removal nor put the folder back after it.
+  const close = async () => {
     server.close();
     removeCopy(copy);
-    rmSync(profile, { recursive: true, force: true });
+    await stopChrome(chrome, 10000, { group });
+    removeProfile(profile);
   };
   try {
     const portFile = join(profile, 'DevToolsActivePort');
@@ -123,13 +180,20 @@ export async function openApp() {
     return {
       url: server.url,
       page,
+      pid: chrome.pid,
+      profile,
       close: () => {
         ws.close();
-        close();
+        return close();
       },
     };
   } catch (e) {
-    close();
+    // A failing close() must not hide why opening the app failed: report both.
+    try {
+      await close();
+    } catch (closeError) {
+      throw new AggregateError([e, closeError], `${e.message}; then closing Chrome failed: ${closeError.message}`);
+    }
     throw e;
   }
 }

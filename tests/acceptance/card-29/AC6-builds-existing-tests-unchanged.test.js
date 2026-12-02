@@ -25,8 +25,8 @@ const EXISTING = {
   'tests/acceptance/card-27/AC7-pipes.test.js': '4ac469a70351ffead6f2cf71cb43c7f322f53a70',
   'tests/acceptance/card-27/AC7-stat-card.dom.test.js': '95aab3f365cd4e00b17faea36b4dc78c482655e5',
   'tests/acceptance/card-27/AC7-store.test.js': 'd4a61722df16b91d212fcb7c21d9ff7ea36bc526',
-  'tests/acceptance/card-27/AC8-builds-existing-tests-unchanged.test.js': '0dfb666ef9a983a8bb928cfe7d52d632ad9f98d1',
-  'tests/acceptance/card-27/dashboard.js': '529a77f61e8d06a7d256b6c3ad26b343a07dbedf',
+  'tests/acceptance/card-27/AC8-builds-existing-tests-unchanged.test.js': 'f04812a5e4522c4757297cfde5c0c7ea5bfc2997',
+  'tests/acceptance/card-27/dashboard.js': '1613f3b507f7a2b62e1ac1aa515680282ad67056',
   'tests/acceptance/card-28/AC1-risk-distribution.test.js': 'e22874d5ebe992a67d4f416dcf86e808e6df40b3',
   'tests/acceptance/card-28/AC2-findings-trend.test.js': 'c8042964a89056bb6f27cceca412b95da9b60d96',
   'tests/acceptance/card-28/AC3-domain-overview.test.js': 'e5b9aa6a4422a3a581c6fb8248fda75c185f3a52',
@@ -34,7 +34,7 @@ const EXISTING = {
   'tests/acceptance/card-28/AC5-active-incidents.test.js': '146892adffc3d78ae311382cda5d12ea12403f4b',
   // card-28/AC6-panel-layout.test.js is left out: the person's answer A on card #29 (2026-12-02) added the
   // alerts panel to its domains row, as in Angular. AC6.3 below pins that it changed by that one panel only.
-  'tests/acceptance/card-28/AC7-builds-existing-tests-unchanged.test.js': '091bb08e12c23468f4966b101238e358b576269d',
+  'tests/acceptance/card-28/AC7-builds-existing-tests-unchanged.test.js': 'ad030b0606cab52b238510fd0c9dd0963c3b4ba4',
   'tests/acceptance/card-28/panels.js': '129619b2b76c0b25f7f4e4f5290bba2a79035cc8',
   'tests/acceptance/card-36/AC1-root-and-unknown-paths-go-to-dashboard.test.js': '9422bc8111b9dbc40490123dcfe252b8de8202c3',
   'tests/acceptance/card-36/AC2-header.test.js': '96b21174c2e721b3be239f9c90037b3ae17a7251',
@@ -44,7 +44,7 @@ const EXISTING = {
   'tests/acceptance/card-36/AC6-navigation-without-reload.test.js': 'b8eb800e1c0b305425c03f90973bf96d08a87bec',
   'tests/acceptance/card-36/AC7-ported-angular-shell-tests.test.js': '0db255fc71846749e9ac00b1354dfff2b8cad459',
   'tests/acceptance/card-36/AC8-builds-existing-tests-unchanged.test.js': 'ef1d5a5d53d6d95ac7c59e73a42ed7b69d32379b',
-  'tests/acceptance/card-36/browser.js': '72b2df4a1afb806fc60e3996b786a19c817b9426',
+  'tests/acceptance/card-36/browser.js': 'e11bd51756a983ed61d0bb399e4965f0598fe37f',
   'tests/acceptance/kit-build.js': 'eb8816edca154bcd049212deee1b190278294727',
   'tests/acceptance/workflow.js': '3912861cc8691985912a6d4697143dae1740da3f',
 };
