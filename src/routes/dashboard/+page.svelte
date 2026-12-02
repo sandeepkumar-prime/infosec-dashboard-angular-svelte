@@ -1,12 +1,15 @@
 <script lang="ts">
   // The Angular dashboard (dashboard.component.html): page header, KPI row and overdue banner (card #27), then
-  // the charts row, the domains row and the assets and incidents row (card #28). The domains row's second
-  // panel, the recent alerts, comes with card #29. The KPI cards', banner's and legend's click-through to
+  // the charts row, the domains row and the assets and incidents row (card #28), and the domains row's
+  // second panel, the recent alerts (card #29). The KPI cards', banner's and legend's click-through to
   // /reports is wired by card #31.
+  import type { SecurityAlert } from '$lib/core/models/security.models';
+  import { notifications } from '$lib/core/services/notifications.svelte';
   import { securityData } from '$lib/core/services/security-data.svelte';
   import AssetCoverage from '$lib/features/dashboard/AssetCoverage.svelte';
   import DomainOverview from '$lib/features/dashboard/DomainOverview.svelte';
   import IncidentTrend from '$lib/features/dashboard/IncidentTrend.svelte';
+  import RecentAlerts from '$lib/features/dashboard/RecentAlerts.svelte';
   import RiskDistribution from '$lib/features/dashboard/RiskDistribution.svelte';
   import Panel from '$lib/shared/components/Panel.svelte';
   import SeverityBadge from '$lib/shared/components/SeverityBadge.svelte';
@@ -21,6 +24,14 @@
   const trends = securityData.getMonthlyTrends();
   const assetCategories = securityData.getAssetCategories();
   const activeIncidents = securityData.getIncidents().filter((i) => i.status !== 'Closed');
+
+  const RECENT_ALERT_LIMIT = 6;
+  const alerts = $derived(securityData.recentAlerts(RECENT_ALERT_LIMIT));
+
+  function onAcknowledge(alert: SecurityAlert): void {
+    securityData.acknowledgeAlert(alert.id);
+    notifications.show(`Alert ${alert.id} acknowledged`, 'info');
+  }
 </script>
 
 <section class="page">
@@ -68,10 +79,16 @@
     </Panel>
   </div>
 
-  <!-- Domains + alerts (the alerts panel comes with card #29) -->
+  <!-- Domains + alerts -->
   <div class="grid grid-wide">
     <Panel title="Security Domain Overview" subtitle="Control compliance score by domain">
       <DomainOverview {domains} />
+    </Panel>
+    <Panel title="Recent Security Alerts" subtitle="Latest events from monitoring sources">
+      {#snippet actions()}
+        <a href="/reports" class="btn btn-link small">All findings →</a>
+      {/snippet}
+      <RecentAlerts {alerts} {onAcknowledge} />
     </Panel>
   </div>
 
