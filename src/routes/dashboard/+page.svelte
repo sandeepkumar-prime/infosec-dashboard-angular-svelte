@@ -1,12 +1,26 @@
 <script lang="ts">
-  // The Angular dashboard's page header, KPI row and overdue banner (dashboard.component.html lines 1-43).
-  // The KPI cards' click-through and the banner's button are wired by card #31.
+  // The Angular dashboard (dashboard.component.html): page header, KPI row and overdue banner (card #27), then
+  // the charts row, the domains row and the assets and incidents row (card #28). The domains row's second
+  // panel, the recent alerts, comes with card #29. The KPI cards', banner's and legend's click-through to
+  // /reports is wired by card #31.
   import { securityData } from '$lib/core/services/security-data.svelte';
+  import AssetCoverage from '$lib/features/dashboard/AssetCoverage.svelte';
+  import DomainOverview from '$lib/features/dashboard/DomainOverview.svelte';
+  import IncidentTrend from '$lib/features/dashboard/IncidentTrend.svelte';
+  import RiskDistribution from '$lib/features/dashboard/RiskDistribution.svelte';
+  import Panel from '$lib/shared/components/Panel.svelte';
+  import SeverityBadge from '$lib/shared/components/SeverityBadge.svelte';
   import StatCard from '$lib/shared/components/StatCard.svelte';
-  import { formatNumber, formatPercent1 } from '$lib/shared/format';
+  import { dayMonth, formatNumber, formatPercent1, truncate } from '$lib/shared/format';
   import { scoreColor } from '$lib/shared/score-color';
 
   const summary = $derived(securityData.summary);
+  const distribution = $derived(securityData.severityDistribution);
+  const domains = $derived(securityData.domainSummaries);
+  // Static mock lists, read once as Angular's container does.
+  const trends = securityData.getMonthlyTrends();
+  const assetCategories = securityData.getAssetCategories();
+  const activeIncidents = securityData.getIncidents().filter((i) => i.status !== 'Closed');
 </script>
 
 <section class="page">
@@ -43,6 +57,58 @@
       <button type="button" class="btn btn-link">Review overdue findings →</button>
     </div>
   {/if}
+
+  <!-- Charts row -->
+  <div class="grid grid-2">
+    <Panel title="Risk Distribution" subtitle="Open findings by severity">
+      <RiskDistribution {distribution} total={summary.openFindings} />
+    </Panel>
+    <Panel title="Findings Trend" subtitle="Detected vs. resolved, last 6 months">
+      <IncidentTrend {trends} />
+    </Panel>
+  </div>
+
+  <!-- Domains + alerts (the alerts panel comes with card #29) -->
+  <div class="grid grid-wide">
+    <Panel title="Security Domain Overview" subtitle="Control compliance score by domain">
+      <DomainOverview {domains} />
+    </Panel>
+  </div>
+
+  <!-- Assets + incidents -->
+  <div class="grid grid-2">
+    <Panel title="Asset Coverage" subtitle="Monitored assets by category">
+      <AssetCoverage categories={assetCategories} />
+    </Panel>
+    <Panel title="Active Security Incidents" subtitle="{activeIncidents.length} incidents not closed">
+      <table class="table compact">
+        <thead>
+          <tr><th>ID</th><th>Incident</th><th>Severity</th><th>Status</th><th>Opened</th></tr>
+        </thead>
+        <tbody>
+          {#each activeIncidents as incident (incident.id)}
+            <tr>
+              <td class="mono">{incident.id}</td>
+              <td>{truncate(incident.title, 38)}</td>
+              <td><SeverityBadge severity={incident.severity} /></td>
+              <td>
+                <span class="incident-status">
+                  {#if incident.status === 'Investigating'}
+                    <span class="pill pill-blue">Investigating</span>
+                  {:else if incident.status === 'Contained'}
+                    <span class="pill pill-green">Contained</span>
+                  {:else}
+                    <span class="pill pill-red">{incident.status}</span>
+                  {/if}
+                </span>
+              </td>
+              <td>{dayMonth(incident.openedOn)}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </Panel>
+  </div>
 </section>
 
 <style>
@@ -78,4 +144,5 @@
     margin-bottom: 16px;
     font-size: 13px;
   }
+  .incident-status { white-space: nowrap; }
 </style>
