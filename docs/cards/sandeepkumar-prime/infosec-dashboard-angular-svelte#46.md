@@ -41,3 +41,14 @@ Related: risk #48 (the shared test server answers after its files are deleted) i
 
 ### Gaps
 - None for Assess. Reproducing the flake on demand (for the red run in Test design) needs load; Plan decides how (for example running the browser files with more workers than CPUs, or a lowered start-up wait in a test-only copy).
+
+## Plan, the card lead, 2026-12-02 (waiting on the person's criteria)
+
+### Proposed criteria (the person's to write or accept)
+- AC1 No browser test fails because Chrome is slow to start: a load test that starts more browser sessions at once than the machine has CPUs (at least as many as the 24 browser test files) sees every one reach a page, on the pipeline's runner.
+- AC2 Every existing test keeps its expected results: the same test files and tests as before the change all pass (135 of 135 on 08d61e7), none edited apart from the pins in item 2 of the question.
+- AC3 The pipeline stays about as fast: the full pipeline run on the card's last commit takes at most 30 s longer than card #42's green run 46885412553 on 08d61e7 (92 s).
+
+### Question items (asked on the card)
+1. The criteria above. Default: as written.
+2. The pins: changing `tests/acceptance/card-36/browser.js` breaks the blob-id pins in cards #27 AC8, #28 AC7, #29 AC6 and #42 AC4 (SA-2 says existing tests stay unchanged). Choices: (a) allow exactly those pins of `browser.js` to follow, as the person allowed on card #42; (b) leave both helpers untouched and limit parallel browser files from `vite.config.js` only, likely slower and against AC3. Default (a).
