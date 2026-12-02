@@ -106,3 +106,35 @@ The brief lists no Specialists, so no fresh-context helper could be started (see
 - Numbered criteria written by a person are on the card: AC1 to AC3, the person's "OK" to the drafted criteria, copied onto the card's description.
 - The design and roadmap are committed on the card's branch: this section, commit linked in the done comment.
 - A helper with fresh context read the design: not available (no Specialists in the brief); the lead's own later re-read stands in, seven findings above, each resolved. Gap recorded.
+
+## Test design, the card lead, 2026-12-02
+
+### Tests (in `tests/acceptance/card-46/`)
+- `AC1-parallel-chrome-startup.test.js`: AC1.1 the helper exports `launchChrome`; AC1.2 `max(24, 2 x CPUs)` sessions started at once through `launchChrome()`, with busy processes (one per two CPUs) loading the machine, each open a page served by `serve()` and read its title; AC1.3 every session closes and leaves no profile.
+- `AC2-existing-tests-unchanged.test.js`: AC2.1 every existing test file, shared helper, `vite.config.js` and `ci.yml` is byte for byte as on main 32f746b, apart from ids that follow the browser helper (checked in pin order: #27 AC8, #28 AC7, #29 AC6, #42 AC4, then the rest); AC2.2 the pins of `browser.js` in #27 AC8, #28 AC7 and #29 AC6 name the live helper. That all existing tests pass is read from the pipeline's full run.
+- AC3 is observed, not tested: the pipeline's duration on the last commit against 92 s (run 46885412553).
+
+### Red runs (tests committed before any build)
+- 8e4c9ec (first version, PR #53 draft): run 46926789333 failed on AC1.1 to AC1.3 only ("expected undefined to be type of 'function'"), 44 other files passed, AC2 passed. Runner has 4 CPUs.
+- 83d147c: AC1's load changed from worker threads to busy processes, one per two CPUs, still before any build. Reason: locally (8 CPUs) a worker-thread burner per CPU stalled the test's own event loop (no timer fired for minutes), so the test hung rather than measured. Pipeline result on 83d147c: see "Checkpoint".
+
+### Sensitivity check Build must run
+On a throwaway branch (closed after), replace `launchChrome()`'s gate and retry by the old path (spawn at once, one 20 s wait, no retry) and run the pipeline: AC1.2 should fail with "Timed out waiting for Chrome". If it passes, the load test cannot see the old failure on this runner: record that as a gap and consider more sessions or burners (a change to the test needs the person, since tests are then frozen).
+
+### Local findings while starting the build
+- With all three changes in `browser.js` (gate, `launchChrome`, bounded steps) uncommitted, local runs were unreliable: killed probe runs left 19 orphaned headless Chromes (`card36-chrome-*` profiles, parent pid 1) that this session was not allowed to kill; they load the machine. A person may want to kill them: `pkill -9 -P 1 -f "card36-chrome-"`.
+- Without load, the gated `launchChrome()` started 24 sessions on 8 CPUs in 18 s (8 at a time, about 6 s a batch) and closed them in 3 s.
+- Card #42 AC2.1 failed once locally under the old burners ("the stub writer started writing: expected 14 to be >= 50", a 5 s timing check): the load test can slow time-sensitive tests running beside it. Watch for it on the runner.
+- Pipeline on 83d147c: **no run started** in 25 minutes (push at 16:47Z, PR closed and reopened at about 16:55Z to retrigger; `gh run list --commit` stayed empty, the last run in the repository was 16:36Z). A cause outside the card. Stand-in: the same tests locally on 83d147c (`npx vitest run tests/acceptance/card-46`): AC1.1 to AC1.3 fail ("expected undefined to be type of 'function'"), AC2.1 and AC2.2 pass; log `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-46/td-local-83d147c.log` in the programme folder. Build's first pipeline run will show whether Actions recovered.
+
+### Exit criteria
+- Every criterion has an acceptance test named with its number: AC1 and AC2 tests; AC3 observed from the pipeline, said above.
+- Tests committed before any build, draft pull request linked: 8e4c9ec and 83d147c, PR #53 (draft). No helper change is committed.
+- Pipeline shows the new tests failing: yes on 8e4c9ec (run 46926789333); on 83d147c no run started (gap above, with the local stand-in).
+
+## Checkpoint, the card lead, 2026-12-02
+The context budget passed half during Test design, so this lead stops at Ready to build and releases the card.
+- **Learned:** the gated `launchChrome()` works without load (24 sessions in 18 s on 8 CPUs). The draft of the whole helper change (slot gate, `launchChrome()` with 30 s wait and one retry, every start-up step bounded: fetch with `AbortSignal.timeout(2000)`, socket open and `Page.enable`/`Runtime.enable` within 10 s, `openApp()` calling `launchChrome()`) is saved, uncommitted, as `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-46/browser-wip.patch` in the programme folder. Apply it with `git apply` in the clone `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-46/work`.
+- **Decisions:** as in Plan; AC1 load from busy processes, one per two CPUs.
+- **Open:** (1) whether Actions runs again (no run for 83d147c); (2) the pins: after the helper is final, set the new `browser.js` id in #27 AC8, #28 AC7, #29 AC6, then follow #27 AC8's new id into #28 AC7 and #29 AC6, and #28 AC7's into #29 AC6 (`git hash-object` each in that order); #42 AC4 needs no edit; (3) the sensitivity check above; (4) AC3 from the run's duration; (5) 19 orphaned local Chromes (see above) make local timing unreliable.
+- **Next step:** Build: move the card Ready to build to Build, apply the patch, run `npx vitest run tests/acceptance/card-46 tests/acceptance/card-42`, update the pins, run `npm test`, commit, push, read the pipeline.
