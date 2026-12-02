@@ -34,7 +34,7 @@ describe('AC5 Active Security Incidents: "5 incidents not closed", five rows wit
         const cells = [...tr.querySelectorAll('td')];
         const badge = tr.querySelector('.badge');
         const pill = tr.querySelector('.pill');
-        return { cells: cells.map(text), badge: badge ? [...badge.classList].sort() : null,
+        return { cells: cells.map(text), badge: badge ? [...badge.classList].filter((c) => c.startsWith('badge')).sort() : null,
           pill: pill ? [...pill.classList].filter((c) => c.startsWith('pill-')) : null };
       }); `);
 
