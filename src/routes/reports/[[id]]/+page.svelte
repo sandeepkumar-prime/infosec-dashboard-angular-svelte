@@ -4,12 +4,16 @@
   // severity, status and overdue parameters fully define the filter (Angular's queryParamMap subscription);
   // changing a control does not write the address, and Reset removes the parameters (the person's answer on
   // card #31: as Angular). The sort lives in the page, not in the address. The Export CSV button (the person's
-  // answer on card #30) and the finding detail drawer come with their own cards.
+  // answer on card #30) comes with its own card.
+  // Card #32: `/reports/<id>` (Angular's child route `:id`) opens the finding detail drawer over this page. A row
+  // click opens it and closing returns to `/reports`, both keeping the query string (Angular's
+  // queryParamsHandling: 'preserve'); the selected row is highlighted.
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
-  import type { FindingFilter, SortColumn, SortState } from '$lib/core/models/security.models';
+  import type { Finding, FindingFilter, SortColumn, SortState } from '$lib/core/models/security.models';
   import { applyQuery, DEFAULT_FILTER, DEFAULT_SORT, filterFromParams, nextSort } from '$lib/core/services/finding-query';
   import { securityData } from '$lib/core/services/security-data.svelte';
+  import FindingDetail from '$lib/features/reports/FindingDetail.svelte';
   import FindingsFilter from '$lib/features/reports/FindingsFilter.svelte';
   import FindingsTable from '$lib/features/reports/FindingsTable.svelte';
   import Panel from '$lib/shared/components/Panel.svelte';
@@ -20,6 +24,7 @@
   let sort: SortState = $state(DEFAULT_SORT);
   const total = $derived(securityData.findings.length);
   const rows = $derived(applyQuery(securityData.findings, filter, sort));
+  const selectedId = $derived(page.params.id ?? null);
 
   // Each new address (a drill-down, Back, Reset) defines the filter again. Reading `search` makes the effect
   // depend on the query string only, so it does not re-run, and wipe the person's choices, for anything else.
@@ -44,6 +49,16 @@
   function onSortChange(column: SortColumn) {
     sort = nextSort(sort, column);
   }
+
+  // Angular onSelect: navigate([finding.id], { relativeTo: route, queryParamsHandling: 'preserve' }).
+  function onRowSelect(finding: Finding) {
+    goto(`/reports/${encodeURIComponent(finding.id)}${page.url.search}`, { keepFocus: true, noScroll: true });
+  }
+
+  // Angular close(): navigate(['../'], { relativeTo: route, queryParamsHandling: 'preserve' }).
+  function onClose() {
+    goto(`/reports${page.url.search}`, { noScroll: true });
+  }
 </script>
 
 <section class="page">
@@ -61,9 +76,13 @@
       Showing <strong>{rows.length}</strong> of {total} findings
     </div>
 
-    <FindingsTable findings={rows} {sort} {onSortChange} />
+    <FindingsTable findings={rows} {sort} {onSortChange} {selectedId} {onRowSelect} />
   </Panel>
 </section>
+
+{#if selectedId}
+  <FindingDetail id={selectedId} {onClose} />
+{/if}
 
 <style>
   .result-count {
