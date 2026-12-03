@@ -1,9 +1,10 @@
 <script lang="ts">
   // The Angular dashboard (dashboard.component.html): page header, KPI row and overdue banner (card #27), then
   // the charts row, the domains row and the assets and incidents row (card #28), and the domains row's
-  // second panel, the recent alerts (card #29). The KPI cards', banner's and legend's click-through to
-  // /reports is wired by card #31.
-  import type { SecurityAlert } from '$lib/core/models/security.models';
+  // second panel, the recent alerts (card #29). The KPI cards, the banner and the legend open /reports with a
+  // filter in the address (card #31), in place, as Angular's router.navigate does.
+  import { goto } from '$app/navigation';
+  import type { SecurityAlert, Severity } from '$lib/core/models/security.models';
   import { notifications } from '$lib/core/services/notifications.svelte';
   import { securityData } from '$lib/core/services/security-data.svelte';
   import AssetCoverage from '$lib/features/dashboard/AssetCoverage.svelte';
@@ -27,6 +28,18 @@
 
   const RECENT_ALERT_LIMIT = 6;
   const alerts = $derived(securityData.recentAlerts(RECENT_ALERT_LIMIT));
+
+  function viewSeverity(severity: Severity): void {
+    goto(`/reports?severity=${encodeURIComponent(severity)}`);
+  }
+
+  function viewResolved(): void {
+    goto('/reports?status=Resolved');
+  }
+
+  function viewOverdue(): void {
+    goto('/reports?overdue=true');
+  }
 
   function onAcknowledge(alert: SecurityAlert): void {
     securityData.acknowledgeAlert(alert.id);
@@ -54,25 +67,25 @@
       value={formatNumber(summary.monitoredAssets)}
       caption="{formatPercent1(summary.coverage)} of {formatNumber(summary.totalAssets)} assets"
     />
-    <StatCard label="Critical Risks" variant="critical" clickable value={summary.openBySeverity.Critical} caption="Open findings" />
-    <StatCard label="High Risks" variant="high" clickable value={summary.openBySeverity.High} caption="Open findings" />
-    <StatCard label="Medium Risks" variant="medium" clickable value={summary.openBySeverity.Medium} caption="Open findings" />
-    <StatCard label="Low Risks" variant="low" clickable value={summary.openBySeverity.Low} caption="Open findings" />
+    <StatCard label="Critical Risks" variant="critical" clickable value={summary.openBySeverity.Critical} caption="Open findings" onclick={() => viewSeverity('Critical')} />
+    <StatCard label="High Risks" variant="high" clickable value={summary.openBySeverity.High} caption="Open findings" onclick={() => viewSeverity('High')} />
+    <StatCard label="Medium Risks" variant="medium" clickable value={summary.openBySeverity.Medium} caption="Open findings" onclick={() => viewSeverity('Medium')} />
+    <StatCard label="Low Risks" variant="low" clickable value={summary.openBySeverity.Low} caption="Open findings" onclick={() => viewSeverity('Low')} />
     <StatCard label="Open Incidents" icon="⚠" variant="high" value={summary.openIncidents} caption="Not yet closed" />
-    <StatCard label="Resolved Issues" icon="✔" variant="success" clickable value={summary.resolvedIssues} caption="Findings resolved" />
+    <StatCard label="Resolved Issues" icon="✔" variant="success" clickable value={summary.resolvedIssues} caption="Findings resolved" onclick={viewResolved} />
   </div>
 
   {#if summary.overdueFindings > 0}
     <div class="overdue-banner">
       <span><strong>{summary.overdueFindings}</strong> open findings are past their remediation due date.</span>
-      <button type="button" class="btn btn-link">Review overdue findings →</button>
+      <button type="button" class="btn btn-link" onclick={viewOverdue}>Review overdue findings →</button>
     </div>
   {/if}
 
   <!-- Charts row -->
   <div class="grid grid-2">
     <Panel title="Risk Distribution" subtitle="Open findings by severity">
-      <RiskDistribution {distribution} total={summary.openFindings} />
+      <RiskDistribution {distribution} total={summary.openFindings} onselect={viewSeverity} />
     </Panel>
     <Panel title="Findings Trend" subtitle="Detected vs. resolved, last 6 months">
       <IncidentTrend {trends} />
