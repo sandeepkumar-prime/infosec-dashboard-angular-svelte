@@ -197,3 +197,23 @@ No other acceptance test changed since 4488678.
 
 ### Pipeline
 Read from pull request #62 on the commit that carries this section; the result is in the done comment.
+
+## Verify, two verifiers, 2026-12-03
+
+Combined verdict: SEND_BACK (Tess's send-back holds the card).
+
+Tess (opus): SEND_BACK, The pipeline on head 7fff9c05 is green (265/265; red run 47112046465), and Angular against head differed on nothing real in three environments. Send back: merged with today's main (d41b506), the card's own test AC7.1 fails on five test files card #46 changed. Main does not require branches to be up to date. Build should merge main, refresh AC7.1 (person's word), and rerun the pipeline.
+
+Scully (sonnet): ACCEPT, PR #62 head 7fff9c0 CI green. My fresh-clone run passed 265/265. No existing tests changed. Two mutants (comment minimum loosened, Esc disabled) were caught by AC5 and AC4. I did not run Angular-against-Svelte side by side.
+
+### Per criterion (Tess, pipeline run 47138263533; red run 47112046465)
+| Criterion | Test | Result |
+|---|---|---|
+| AC1 to AC6 | card-32 AC1 to AC6 | pass on head; red before the build |
+| AC7 | card-32 AC7 | pass on head with old base c5f0239; FAILS on today's main d41b506 merged with head (AC7.1: card-27/AC8, card-28/AC7, card-29/AC6, card-30/AC6, card-31/AC8 changed by card #46) |
+
+Side-by-side Angular vs head: 0 differences in default and fa-IR environments; 1 in ar-EG judged a probe timing artefact. Main vs head on existing pages: 0 of 14.
+
+### Action
+Sent back to Build: merge main, refresh AC7.1's snapshot (edits the card's own test, so needs the person's word; asked on the card), rerun the pipeline. Full sensitivity check owed on the new head.
+Builder's note carried: "Only the two tests you named changed; the app keeps Angular's capital headings and backdrop."
