@@ -110,7 +110,31 @@ Decisions:
 - Tests committed before any build: b2a2a50, corrected in b6053b4; no fix commit yet. Draft PR https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/pull/60, linked in the done comment.
 - Pipeline shows the new tests failing: run https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47035700599 on b2a2a50: 5 failed (exactly card 49's AC1-close-order AC1.1, AC1.2; AC1-server-close AC1.1; AC2.1; AC2.2), 184 passed, 59 files (`run-47035700599.log` in the scratch folder). Run https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47036192595 on b6053b4 (the corrected tests): the same 5 failed, 184 passed (`run-47036192595.log`).
 
-## Checkpoint, the card lead, 2026-12-03 (context past half its budget)
+## Build, the card lead, 2026-12-03
+
+Fix commit 36ffed5 (the checkpoint's patch, unchanged): `kit-build.js` `serve()` (handler in try/catch, 400 for a bad path, 404 for a missing file; `close()` a promise that never rejects: `server.close`, `closeIdleConnections`, 5 s `closeAllConnections` timer, `unref`ed), `card-36/browser.js` `openApp().close()` (`await browser.close()`, then in `finally` `await server.close()` and `removeCopy`; the start-failure path awaits `server.close()`), and only the allowed pin lines in cards 27, 28, 29, 30, 36, 42, 46 (`follow-pins.mjs`: nothing left to change). Acceptance tests in `tests/acceptance/card-49` unchanged since b6053b4 (`git diff --stat b6053b4 HEAD -- tests/acceptance/card-49` empty).
+
+### Proof
+- Pipeline on 36ffed5: run https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47051455640, success; 59 of 59 files, 189 of 189 tests; Test step 06:37:41 to 06:39:09, 88 s (AC3 limit 94 s). Log `run-47051455640.log` in the scratch folder.
+- Local: pin test files and card 49, 11 files, 25 of 25 (`build-pins-final.log`). Full suite locally: 189 of 189 tests passed in run 2 (`build-full-2.log`), with 2 files failing an `afterAll` 10 s hook timeout; run 1 had 1 test timeout and 1 hook timeout (`build-full-1.log`), and those files pass when run alone (`build-rerun-2files.log`). See "Local hook timeouts" below.
+- Sensitivity (each alone, restored after):
+  - Old close order back in `openApp().close()`: AC1-close-order AC1.1 and AC1.2 fail (`sens-order.log`, 2 failed, 8 passed).
+  - Handler try/catch removed: AC2.1 and AC2.2 fail (`sens-handler.log`).
+  - A line appended to `card-27/dashboard.js` (not an allowed file): AC3.1 fails naming that file (`sens-pins.log`).
+
+### Local hook timeouts (not caused by this card)
+Timed each part of `close()` over a full local run (temporary instrumentation, not committed; `build-timing.log`): server close 0-1 ms, copy removal 0.2-1.2 s, Chrome's close 0.3-16.4 s. The slow part is Chrome's group exit under load, unchanged by this card (it was already awaited in the same hook before). The browser tests' `afterAll` hooks use vitest's default 10 s while Chrome's stop wait is 30 s (card #42), so a loaded Mac can time out there; the pipeline does not. Raised as a risk comment on the card.
+
+### Build exit criteria
+- Pipeline on the latest commit passes, acceptance tests unchanged: run 47051455640 on 36ffed5 (the card-file commit after it changes only this file).
+- Pull request ready for review: PR #60 marked ready.
+
+### Decisions taken
+- Worked again in the clone at `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-49/work`, not the brief's `#49/work` worktree of the programme folder (no remote, no app; `#` breaks Vite).
+- PR #60 targets main and still shows card #46's commits until PR #53 merges; then this branch is rebased on main.
+- Gap kept from Test design: no test for `openApp`'s Chrome-failed-to-start path.
+
+## Checkpoint, the card lead, 2026-12-03 (context past half its budget; superseded by Build above)
 - Where: Test design done; card moved to Ready to build and released. Next: Build.
 - Clone: `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-49/work` on `card/49-test-server-late-requests` (not the brief's `#` worktree).
 - The fix is ready as a patch, tried locally, not committed: `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-49/build-fix.patch` (`git -C <clone> apply <patch>`). It holds `kit-build.js` (`serve`: try/catch, 400/404, `close()` promise with `closeIdleConnections`, 5 s `closeAllConnections` timer, never rejects, idempotent), `card-36/browser.js` (`openApp().close()`: `await browser.close()` then, in `finally`, `await server.close()` and `removeCopy`; error path awaits `server.close()`), and the pin lines of cards 27, 28, 29, 30, 36, 42, 46 following the new ids.
