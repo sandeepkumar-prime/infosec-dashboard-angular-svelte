@@ -147,6 +147,10 @@ The person answered "OK" (2026-12-03 12:05Z) to the Build question: AC3's Test s
 - Gaps kept: no test for `openApp`'s Chrome-failed-to-start path; PR #60 still shows card #46's commits until PR #53 merges (then rebase on main). Local `afterAll` hook timeouts are risk #61, not this card's.
 - Worked in a fresh clone at `.prime/tmp/#49/work` (the programme folder has no remote); no tests were run from it, so the `#` in the path did not matter.
 
+### Parked again: card #31's pins (main moved)
+The pipeline on 57be9e1 (run https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47104182512, a pull-request run on the merge with main) failed: 67 of 68 files passed; the one failure is card #31's `AC8.1 the existing test files are unchanged` (`tests/acceptance/card-31/AC8-builds-existing-tests-unchanged.test.js:77`). Card #31 (PR #59, merged to main as c5f0239 after this card's last green run) pins the blob ids of every earlier test file, including the pin files of cards 27, 28, 29, 30, 36 and 42 that this card's exception lets update. Its own pin lines are outside the exception, and SA-2 keeps existing tests unchanged, so the lead does not touch them. Log: `.prime/tmp/#49/run-47104182512-failed.log` in the programme folder. Card #46 (PR #53, same exception pattern) will meet the same check once rebased.
+Question to the person: extend the exception to card #31's six pin lines for those files (default), or wait for card #52 (pins that stop following helper fixes), now in Ready.
+
 ## Checkpoint, the card lead, 2026-12-03 (context past half its budget; superseded by Build above)
 - Where: Test design done; card moved to Ready to build and released. Next: Build.
 - Clone: `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-49/work` on `card/49-test-server-late-requests` (not the brief's `#` worktree).
