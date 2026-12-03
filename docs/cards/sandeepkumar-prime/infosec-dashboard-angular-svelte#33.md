@@ -172,3 +172,7 @@ Helper `export.js` reuses cards #29, #30, #31 and #36's helpers unchanged. Downl
 - Every criterion has an acceptance test whose name starts with its number: the table above.
 - Tests committed before any build, draft pull request linked: see the done comment and the commit below.
 - Pipeline on that commit shows the new tests failing: see "Pipeline on the test commit" below.
+
+### Pipeline on the test commit
+
+- Commit `dde842f`, draft pull request https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/pull/63, run https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47159104867: failed as expected. 6 test files failed, 65 passed (71); the 16 failed tests are exactly card #33's AC1-AC6 cases, each for the missing button (10, plus 3 more on the button's absence) or the missing `csv-export.ts` (3). AC7 and every existing test passed.
