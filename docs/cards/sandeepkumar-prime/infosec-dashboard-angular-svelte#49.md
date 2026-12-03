@@ -37,7 +37,15 @@ One slice: one test-kit fix a person can try by running `npm test` (and the pipe
 
 ## Plan, the card lead, 2026-12-03
 
-### Criteria proposed to the person (draft until answered)
+### Criteria (the person's, answer "OK" of 2026-12-03 to the Plan question; copied word for word onto the card's description)
+- AC1 on closing, Chrome exits first, then the test server stops taking requests and finishes open ones, and only then is the build copy deleted.
+- AC2 a request for a missing file gets an error response and never fails the run.
+- AC3 existing tests unchanged and pass, new tests pass, pipeline Test step at most 94 s (78 s today).
+- Exception taken (item 2, default): only the pin lines for `kit-build.js` and `card-36/browser.js` in cards 27, 28, 29, 30, 36, 42 and 46, and the pin files that follow them, may update. Not waiting for #52.
+
+The longer draft wording below was the lead's draft; the criteria above are the ones that count.
+
+### Draft criteria (superseded by the answer above)
 - AC1 When a browser test closes the app, Chrome has exited first, then the test web server has stopped taking requests and finished every open one, and only then is the built copy deleted.
 - AC2 A request the test web server cannot answer from its files (for example a file deleted underneath it) gets an error response and never fails the test run.
 - AC3 The existing tests' expected results are unchanged and pass (only the pin lines allowed in the question's item 2 change), the new tests pass, and the pipeline's Test step on the pull request takes at most 94 s (card #46's head took 78 s, run 47030151946; 20% margin).
@@ -45,7 +53,7 @@ One slice: one test-kit fix a person can try by running `npm test` (and the pipe
 ### Design
 1. `serve(dir)` in `tests/acceptance/kit-build.js`: `close()` returns a promise. It calls `server.close()` (stops taking new connections), then `server.closeIdleConnections()` so kept-alive sockets Chrome holds do not keep it open, and resolves on the server's `close` event, which Node fires only after every open request has finished. A safety timer (5 s) calls `closeAllConnections()` so a stuck socket cannot hang a test; existing callers that ignore the promise keep working.
 2. The request handler wraps its file read in try/catch: a missing or unreadable file answers 404 (or 500) instead of throwing, so a request racing a deletion can never become an uncaught exception in the test worker (AC2).
-3. `openApp().close()` in `tests/acceptance/card-36/browser.js`: new order `await browser.close()` (Chrome and its helpers gone, profile removed), then `await server.close()`, then `removeCopy(copy)`. The error path in `openApp` (Chrome failed to start) also awaits `server.close()` before `removeCopy`.
+3. `openApp().close()` in `tests/acceptance/card-36/browser.js`: new order `await browser.close()` (Chrome and its helpers gone, profile removed), then `await server.close()`, then `removeCopy(copy)`; the last two run in a `finally`, so a failed Chrome close still stops the server and removes the copy, and its error is rethrown (F4). The error path in `openApp` (Chrome failed to start) also awaits `server.close()` before `removeCopy`.
 4. No change to any test's expected results; no new dependency.
 
 ### Roadmap
@@ -59,5 +67,20 @@ No Specialists in the brief, so no fresh reader was available; the lead re-read 
 - F2: Chrome closing first means no late request can come from this session; AC2 still guards other callers and races. Kept.
 - F3: AC3's time limit depends on runner noise; 20% over 78 s is the default, the person may change it.
 
+Second read, by a fresh card lead (new context, read the design, the answer and both files at 0fa1273), 2026-12-03. Each finding resolved in the design:
+- F4: with Chrome closed first, a `browser.close()` that rejects (Chrome's group not gone within 30 s) would skip the server close and copy removal, leaking both and keeping the worker alive. Resolved: `openApp().close()` closes the server and removes the copy in a `finally` after `await browser.close()`, then rethrows Chrome's error. Card #42's AC1.2 is unaffected (it checks only Chrome's pid and profile).
+- F5: card #46's AC1 test calls `server?.close()` without awaiting. Resolved: the new `close()` promise never rejects (an already-closed server resolves at once), so no unhandled rejection can fail a run; non-awaiting callers behave as today.
+- F6: `decodeURIComponent` on a malformed path throws today, outside any handler. Resolved: the whole handler body sits in the try/catch of design 2; a bad path answers 400, a missing or unreadable file (including `index.html` gone) 404. The single-page-app fallback is kept for a missing file while `index.html` exists, so expected results do not change.
+- F7: AC3's time limit: the 5 s safety timer must not run on every close. Resolved: `closeIdleConnections()` normally ends the close in milliseconds; the timer is cleared on `close` and `unref()`ed.
+- F8: `closeIdleConnections`/`closeAllConnections` need Node 18.2 or later; the app runs on Node 24 (`.nvmrc`, local rule). No action.
+- F9: the error path in `openApp` (Chrome failed to start) has no Chrome, so `await server.close()` then `removeCopy` is right; kept as design 3.
+No finding left open.
+
+### Plan exit criteria
+- Numbered criteria written by a person on the card: AC1-AC3 above, on the card's description (answer "OK", 2026-12-03).
+- Design and roadmap committed on the card's branch: this section.
+- Fresh reader: no Specialists in the brief, so no separate helper could be started; a new card lead with fresh context re-read the design (F4-F9), every finding resolved above.
+
 ### Decisions taken
+- Worked again in the clone at `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-49/work`, not the brief's worktree (same reasons as Assess: the programme folder has no remote and no app; `#` in a path breaks Vite).
 - Pins: SA-2 says existing tests stay unchanged; the person has allowed pin refreshes for cards #27, #28, #29, #42 and #46 one card at a time, so this is asked, not assumed (question item 2).
