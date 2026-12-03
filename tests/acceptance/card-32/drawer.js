@@ -53,7 +53,8 @@ export function readDrawer(page) {
     const facts = {};
     for (const div of d.querySelectorAll('dl.facts > div')) facts[text(div.querySelector('dt'))] = text(div.querySelector('dd'));
     const section = (title) => {
-      const h = [...d.querySelectorAll('h3')].find((x) => text(x) === title);
+      // Capitals ignored: Angular's CSS shows the headings in upper case (the person's answer, 2026-12-03).
+      const h = [...d.querySelectorAll('h3')].find((x) => text(x)?.toLowerCase() === title.toLowerCase());
       return h ? text(h.parentElement.querySelector('p')) : null;
     };
     const due = q('.drawer-badges .due');

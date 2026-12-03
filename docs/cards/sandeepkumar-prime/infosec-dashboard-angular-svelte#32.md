@@ -180,3 +180,20 @@ Roadmap steps 1 to 4, in one commit:
 
 ### Not yet done (after the answer)
 Sensitivity check (Test design's: one byte of a pinned file -> AC7.1 fails), pipeline on the latest commit, pull request #62 ready.
+
+## Build closed, the card lead (Ripley), 2026-12-03
+
+### The person's answer
+Question of 13:42, answered at 13:59: "OK. The drawer must behave exactly as the Angular app: keep the capital heading and the backdrop over the sidebar, and fix the two tests (1: ignore capitals; 2: close the drawer before clicking the sidebar)." The app is unchanged; only these two test edits, made on the person's word:
+1. `drawer.js` `section(title)`: the heading is matched with capitals ignored (`toLowerCase()` on both sides). The section text is still required as before.
+2. `AC6-submit-and-effects.test.js` AC6.3: clicks the drawer's × and waits for `/reports` with no drawer, then clicks the sidebar's Dashboard link. The numbers asserted are unchanged.
+No other acceptance test changed since 4488678.
+
+### Runs (local, Node 24, macOS)
+- `npm test -- tests/acceptance/card-32`: 34 of 34 pass (log `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-32/green-card32.log` in the programme folder).
+- `npm test`: 70 files, **265 of 265 pass** (`.../test-final.log`).
+- `npm run check`: 251 files, 0 errors, 0 warnings (`.../check-final.log`). `npm run build`: succeeds (`.../build-final.log`).
+- Sensitivity: one newline appended to `tests/acceptance/card-31/AC1-search.test.js` -> AC7.1 fails and names that file; restored (`.../sens-ac7.log`).
+
+### Pipeline
+Read from pull request #62 on the commit that carries this section; the result is in the done comment.

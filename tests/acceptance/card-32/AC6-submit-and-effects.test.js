@@ -17,6 +17,8 @@ import {
   sameWindow,
   address,
   UPDATE_BUTTON,
+  CLOSE_BUTTON,
+  DRAWER,
 } from './drawer.js';
 
 // Scenarios E11-E13, one person's session in order: resolve F-1001 from the drawer, look at the table, go to
@@ -112,6 +114,9 @@ describe('AC6 submitting Resolved on F-1001: green toast, badge, history, reset 
 
   it('AC6.3 the Dashboard, reached by the sidebar, reads Critical 3, Resolved Issues 7, banner 3, donut 20, Application Security 4 open findings', async () => {
     expect(setupError).toBeUndefined();
+    // Close the drawer first: its backdrop covers the sidebar, as in Angular (the person's answer, 2026-12-03).
+    await clickAt(app.page, CLOSE_BUTTON);
+    await app.page.waitFor(`!document.querySelector('${DRAWER}') && location.pathname === '/reports'`, 5000).catch(() => {});
     await clickAt(app.page, `document.querySelector('a[href="/dashboard"]')`);
     await app.page.waitFor(`location.pathname === '/dashboard'`, 5000).catch(() => {});
     await app.page.waitFor(`document.querySelectorAll('.panel').length >= 5`, 5000).catch(() => {});
