@@ -8,8 +8,7 @@ import { root, readWorkflow, allSteps } from '../workflow.js';
 // the card's branch was made, brought up to main e735fd7 after card #29 merged: card #29 changed card-28's
 // AC6 test with the person's answer and added its own tests, pinned here as well; then to main 32f746b after
 // card #42 merged: its fix of the shared browser helpers moved card-36/browser.js, card-27/dashboard.js and the
-// pin tests of cards #27, #28 and #29, the person's answer of 2026-12-02; then card #46's fix of card-36/browser.js and the pin tests of cards #27, #28 and
-// #29 that follow it, the person's answer of 2026-12-03). That the build, type-check and tests pass is read from the pipeline on the
+// pin tests of cards #27, #28 and #29, the person's answer of 2026-12-02). That the build, type-check and tests pass is read from the pipeline on the
 // pull request; this test pins what the pipeline runs and that the earlier tests are untouched.
 const EXISTING = {
   'src/lib/core/config/app-config.test.ts': 'def43674cd22db10fc9b738963c6789ba2a795a9',
