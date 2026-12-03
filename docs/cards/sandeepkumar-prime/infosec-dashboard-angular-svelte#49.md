@@ -151,6 +151,18 @@ The person answered "OK" (2026-12-03 12:05Z) to the Build question: AC3's Test s
 The pipeline on 57be9e1 (run https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47104182512, a pull-request run on the merge with main) failed: 67 of 68 files passed; the one failure is card #31's `AC8.1 the existing test files are unchanged` (`tests/acceptance/card-31/AC8-builds-existing-tests-unchanged.test.js:77`). Card #31 (PR #59, merged to main as c5f0239 after this card's last green run) pins the blob ids of every earlier test file, including the pin files of cards 27, 28, 29, 30, 36 and 42 that this card's exception lets update. Its own pin lines are outside the exception, and SA-2 keeps existing tests unchanged, so the lead does not touch them. Log: `.prime/tmp/#49/run-47104182512-failed.log` in the programme folder. Card #46 (PR #53, same exception pattern) will meet the same check once rebased.
 Question to the person: extend the exception to card #31's six pin lines for those files (default), or wait for card #52 (pins that stop following helper fixes), now in Ready.
 
+## Build (after the person's answer on card #31's pins), the card lead, 2026-12-03
+
+The person answered "OK" (2026-12-03 12:32Z): extend the exception to card #31's six pin lines for the pin files of cards 27, 28, 29, 30, 36 and 42, bring the branch up to main and send to review.
+- Merged main c5f0239 (card #31) into the branch (merge commit, no force push; clean). Then `follow-pins-2.mjs` (the earlier script with card #31's pin file added to the plain pin files) changed exactly those six lines in `tests/acceptance/card-31/AC8-builds-existing-tests-unchanged.test.js` and nothing else (commit 9e7058e). No code change.
+- Not merged: card #46's newer commits (6d8a982..9568453, its send-back and its own answer on card #31). They change card #46's pin file and card #30's pin file beyond pin lines, so this card's AC3.1, which compares with 0fa1273 (card #46's head when this card began), would fail on them; a trial merge showed exactly those two files. The acceptance tests stay unchanged, so the branch follows main only, as the answer said. When card #46 merges, this branch meets its changes and AC3.1's baseline: noted for the person (see "Gaps").
+- Local, Node 24: pin tests and card 49, 12 files, 27 of 27 (`build3-pins.log`); full suite 237 of 237 tests, 3 files failing the known local `afterAll` 10 s hook timeout (risk #61; `build3-full.log`). Logs in `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-49/`.
+- Pipeline on 9e7058e: linked in the done comment; the Test step is read there against AC3's 140 s.
+
+### Gaps
+- Card #46 (PR #53) and this card both change `card-36/browser.js` pins; whichever merges second needs the other's pin lines followed, and this card's AC3.1 baseline (0fa1273) does not hold once card #46's later commits land. Card #52 would end this.
+- Kept: no test for `openApp`'s Chrome-failed-to-start path.
+
 ## Checkpoint, the card lead, 2026-12-03 (context past half its budget; superseded by Build above)
 - Where: Test design done; card moved to Ready to build and released. Next: Build.
 - Clone: `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-49/work` on `card/49-test-server-late-requests` (not the brief's `#` worktree).
