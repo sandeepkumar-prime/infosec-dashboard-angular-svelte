@@ -34,3 +34,30 @@ One slice: one test-kit fix a person can try by running `npm test` (and the pipe
 ### Decisions taken
 - Worked in a clone of the Svelte repository at `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-49/work`, not the brief's worktree: the brief's code repository is the programme folder (no app), and Vite cannot load test files from a path containing `#` (all 55 files failed "Cannot find module" there). Branch named by the local rule `card/<n>-<slug>`.
 - Based on card #46's head rather than main (see top).
+
+## Plan, the card lead, 2026-12-03
+
+### Criteria proposed to the person (draft until answered)
+- AC1 When a browser test closes the app, Chrome has exited first, then the test web server has stopped taking requests and finished every open one, and only then is the built copy deleted.
+- AC2 A request the test web server cannot answer from its files (for example a file deleted underneath it) gets an error response and never fails the test run.
+- AC3 The existing tests' expected results are unchanged and pass (only the pin lines allowed in the question's item 2 change), the new tests pass, and the pipeline's Test step on the pull request takes at most 94 s (card #46's head took 78 s, run 47030151946; 20% margin).
+
+### Design
+1. `serve(dir)` in `tests/acceptance/kit-build.js`: `close()` returns a promise. It calls `server.close()` (stops taking new connections), then `server.closeIdleConnections()` so kept-alive sockets Chrome holds do not keep it open, and resolves on the server's `close` event, which Node fires only after every open request has finished. A safety timer (5 s) calls `closeAllConnections()` so a stuck socket cannot hang a test; existing callers that ignore the promise keep working.
+2. The request handler wraps its file read in try/catch: a missing or unreadable file answers 404 (or 500) instead of throwing, so a request racing a deletion can never become an uncaught exception in the test worker (AC2).
+3. `openApp().close()` in `tests/acceptance/card-36/browser.js`: new order `await browser.close()` (Chrome and its helpers gone, profile removed), then `await server.close()`, then `removeCopy(copy)`. The error path in `openApp` (Chrome failed to start) also awaits `server.close()` before `removeCopy`.
+4. No change to any test's expected results; no new dependency.
+
+### Roadmap
+1. Test design: `tests/acceptance/card-49/` with AC1 tests (ordering through `openApp`: a request held open across `close()` completes, the copy exists until the server has closed, port refuses afterwards; and `serve().close()` waits for an in-flight request and kept-alive sockets), AC2 tests (request after the folder is removed gets an error status; no uncaught exception), AC3 test (existing-tests-unchanged pin test in the style of card #46's AC2, plus the step-time check recorded from the pipeline). Commit, open the draft PR, see them fail on the pipeline.
+2. Build: change `serve()` (steps 1-2), then `openApp()` (step 3); refresh only the pin lines the person allows; run locally, push, pipeline green.
+3. Sensitivity: revert step 3's order alone and show AC1 fails; revert step 2 alone and show AC2 fails.
+
+### Fresh reader
+No Specialists in the brief, so no fresh reader was available; the lead re-read the design against AC1-AC3 in a later turn. Findings:
+- F1: `server.close()` alone waits for kept-alive sockets indefinitely (Node keeps them until timeout); resolved by `closeIdleConnections()` plus the 5 s safety timer (design 1).
+- F2: Chrome closing first means no late request can come from this session; AC2 still guards other callers and races. Kept.
+- F3: AC3's time limit depends on runner noise; 20% over 78 s is the default, the person may change it.
+
+### Decisions taken
+- Pins: SA-2 says existing tests stay unchanged; the person has allowed pin refreshes for cards #27, #28, #29, #42 and #46 one card at a time, so this is asked, not assumed (question item 2).
