@@ -1,17 +1,45 @@
 <script lang="ts">
-  // The Angular reports page (reports.component.html): page header, then a panel with the result count and
-  // the findings table. The filter is fixed at its default until card #31 adds the filter controls and their
-  // URL parameters; the Export CSV button (the person's answer on card #30) and the finding detail drawer
-  // come with their own cards. The sort lives in the page, not in the URL, as in Angular.
-  import type { SortColumn, SortState } from '$lib/core/models/security.models';
-  import { applyQuery, DEFAULT_FILTER, DEFAULT_SORT, nextSort } from '$lib/core/services/finding-query';
+  // The Angular reports page (reports.component.html): page header, then a panel with the filter bar (card #31),
+  // the result count and the findings table. The address presets the filter: each time it changes, its
+  // severity, status and overdue parameters fully define the filter (Angular's queryParamMap subscription);
+  // changing a control does not write the address, and Reset removes the parameters (the person's answer on
+  // card #31: as Angular). The sort lives in the page, not in the address. The Export CSV button (the person's
+  // answer on card #30) and the finding detail drawer come with their own cards.
+  import { goto } from '$app/navigation';
+  import { page } from '$app/state';
+  import type { FindingFilter, SortColumn, SortState } from '$lib/core/models/security.models';
+  import { applyQuery, DEFAULT_FILTER, DEFAULT_SORT, filterFromParams, nextSort } from '$lib/core/services/finding-query';
   import { securityData } from '$lib/core/services/security-data.svelte';
+  import FindingsFilter from '$lib/features/reports/FindingsFilter.svelte';
   import FindingsTable from '$lib/features/reports/FindingsTable.svelte';
   import Panel from '$lib/shared/components/Panel.svelte';
 
+  // Taken from the address before the first render (the app is client only), so a drill-down never shows
+  // the unfiltered rows for a frame.
+  let filter: FindingFilter = $state(filterFromParams(page.url.searchParams));
   let sort: SortState = $state(DEFAULT_SORT);
   const total = $derived(securityData.findings.length);
-  const rows = $derived(applyQuery(securityData.findings, DEFAULT_FILTER, sort));
+  const rows = $derived(applyQuery(securityData.findings, filter, sort));
+
+  // Each new address (a drill-down, Back, Reset) defines the filter again. Reading `search` makes the effect
+  // depend on the query string only, so it does not re-run, and wipe the person's choices, for anything else.
+  let lastSearch = page.url.search;
+  $effect.pre(() => {
+    const search = page.url.search;
+    if (search === lastSearch) return;
+    lastSearch = search;
+    filter = filterFromParams(page.url.searchParams);
+  });
+
+  function onFilterChange(next: FindingFilter) {
+    filter = { ...next };
+  }
+
+  function onReset() {
+    filter = { ...DEFAULT_FILTER };
+    // Angular navigate([], { queryParams: {} }): drop the drill-down parameters, adding a history entry.
+    if (page.url.search) goto('/reports', { keepFocus: true, noScroll: true });
+  }
 
   function onSortChange(column: SortColumn) {
     sort = nextSort(sort, column);
@@ -27,6 +55,8 @@
   </div>
 
   <Panel>
+    <FindingsFilter {filter} {onFilterChange} {onReset} />
+
     <div class="result-count">
       Showing <strong>{rows.length}</strong> of {total} findings
     </div>
