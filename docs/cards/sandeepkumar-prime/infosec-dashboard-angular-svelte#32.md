@@ -154,3 +154,29 @@ Context passed half its budget at the end of Test design, so this lead stops at 
 - Decisions: criteria AC1-AC7 taken by the person; contained; design in "Plan" holds after card #31 merged (see "Plan closed").
 - Open items: none waiting on a person.
 - Next step (Build, roadmap in "Plan"): 1. `git mv src/routes/reports/+page.svelte` (and `+page.ts` if any) into `src/routes/reports/[[id]]/`; `FindingsTable` gets `selectedId` and `onRowSelect`, `.selected` background #e3f2fd. 2. `FindingDetail.svelte` from Angular's `finding-detail` (`.prime/tmp/30/angular/src/app/features/reports/components/finding-detail/`), CSS copied. 3. Form rules as Angular's (comment error after edit or blur; status error after the select is blurred or the comment edited). 4. Submit via `securityData.updateFindingStatus` and `notifications`. Then run the sensitivity check above, the full `npm test`, `npm run check`, build, and read the pipeline on the pull request; acceptance tests unchanged.
+
+## Build, the card lead (Ripley), 2026-12-03
+
+### What was built (commit 5f96996)
+Roadmap steps 1 to 4, in one commit:
+- `src/routes/reports/+page.{svelte,ts}` moved to `src/routes/reports/[[id]]/` (one page for `/reports` and `/reports/<id>`). Row click -> `goto('/reports/<id>' + search)`; close -> `goto('/reports' + search)`.
+- `FindingsTable.svelte`: `selectedId`, `onRowSelect`, `tr.selected` #e3f2fd (Angular's CSS).
+- `FindingDetail.svelte`: Angular's markup and CSS as is; Esc on the document; history newest first, its time in UTC.
+- `finding-form.ts` (comment 10 to 300, status must differ, `historyDate`) and `finding-form.test.ts` (7 unit tests, pass).
+- `aside role="dialog"` kept as Angular's markup; svelte-check's one accessibility warning on it is silenced in place (SA-3).
+
+### Runs on 5f96996 (local, Node 24, macOS)
+- `npm run check`: 251 files, 0 errors, 0 warnings (log `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-32/check-build.log`).
+- `npm test`: 259 of 265 pass; every earlier test passes; card 32: AC1, AC3, AC4, AC5, AC7, AC2.2 to AC2.4 and AC6.0 to AC6.2 pass (log `.../test-build.log`).
+- 6 fail, both from faults in the acceptance tests, not the build (below). The tests are not edited (Build rule); the person is asked.
+
+### Two acceptance tests that cannot pass as written (asked on the card)
+1. **AC2.1** (4 tests, one per time zone): `drawer.js` `section(title)` finds the heading by `innerText === 'Description'`. Angular's CSS (`h3 { text-transform: uppercase }`, copied as is) makes Chrome's `innerText` read `DESCRIPTION`. Probe on 5f96996: `h3` innerText `["DESCRIPTION", "RECOMMENDED REMEDIATION", ...]`, textContent `["Description", ...]`. Description and remediation therefore read `null`. Angular's own app would fail this test the same way.
+   - Proposed fix (default): in `drawer.js`, compare the heading's `textContent` (the words written, not their case on screen). No assertion is weakened: the same text is still required.
+   - Other choice: drop `text-transform: uppercase` from the drawer's headings, which breaks likeness with Angular.
+2. **AC6.3** (and AC6.4 after it): with the drawer open, the test clicks the centre of the sidebar's Dashboard link with a real mouse. The backdrop covers the whole window (fixed, inset 0, z-index 40, Angular's CSS), so the click lands on it and closes the drawer; the page stays on `/reports` and AC6.4's reload then waits for the Dashboard in vain. Probe on 5f96996: `document.elementFromPoint` at the link's centre is `div.backdrop`. Angular behaves the same.
+   - Proposed fix (default): in AC6.3, close the drawer first (the ×, which AC4 already proves), then click the sidebar link. The criterion (the Dashboard, reached without a reload, shows the new numbers) is unchanged.
+   - Other choice: raise the sidebar above the backdrop, which differs from Angular.
+
+### Not yet done (after the answer)
+Sensitivity check (Test design's: one byte of a pinned file -> AC7.1 fails), pipeline on the latest commit, pull request #62 ready.
