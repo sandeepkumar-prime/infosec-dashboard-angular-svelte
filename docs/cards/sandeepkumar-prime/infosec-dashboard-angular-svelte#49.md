@@ -163,6 +163,14 @@ The person answered "OK" (2026-12-03 12:32Z): extend the exception to card #31's
 - Card #46 (PR #53) and this card both change `card-36/browser.js` pins; whichever merges second needs the other's pin lines followed, and this card's AC3.1 baseline (0fa1273) does not hold once card #46's later commits land. Card #52 would end this.
 - Kept: no test for `openApp`'s Chrome-failed-to-start path.
 
+## Build (after Verify's send-back: PR #60 conflicted with main), the card lead, 2026-12-03
+
+Tess and Scully sent the card back: card #46 (PR #53) merged to main as d41b506 after this card's last green run, and PR #60 conflicted in card #31's and card #46's pin files. Both verifiers said Build can resolve it within the person's exceptions; no question asked.
+- Merged origin/main d41b506 (merge commit 485dcc8, no force push). The two conflicted files were taken as on main, then `follow-pins-2.mjs` set the allowed pin lines: card #31's six pin-file lines, and in card #46's AC2 the PINS ids (27, 28, 29, 42, 30, 31) and the EXISTING lines for `kit-build.js` and card #36's pin file. Card #46's BROWSER stays at main's id, as its test substitutes it.
+- Check: every changed line in the pin files of cards 27, 28, 29, 30, 31, 36, 42 and 46 against main d41b506 is an id-only pin line naming `kit-build.js`, `card-36/browser.js` or a pin file (72 of 72 lines; `pins-vs-main.diff` in the scratch clone folder).
+- Card #49 AC3: recorded ids re-derived on main d41b506 (Scully's finding: the 0fa1273 baseline no longer matched main), now 76 files, card #31's tests and `finding-query.test.ts` included, and card #31's pin file added to PIN_FILES. The assertions are unchanged. The title and comment now say 140 s (the person's answer at 12:05Z), as Scully noted.
+- Local, Node 24: 9 pin test files, 19 of 19; build OK; full suite 68 files, 240 of 240 in 141 s (`test-full.log` in `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte#49/`, programme folder). Not proof: the pipeline run is linked in the done comment.
+
 ## Checkpoint, the card lead, 2026-12-03 (context past half its budget; superseded by Build above)
 - Where: Test design done; card moved to Ready to build and released. Next: Build.
 - Clone: `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-49/work` on `card/49-test-server-late-requests` (not the brief's `#` worktree).

@@ -6,18 +6,19 @@ import { removeCopy, serve } from '../kit-build.js';
 import { root } from '../workflow.js';
 import { INDEX, SCRIPT, makeSite } from './site.js';
 
-// Card #49, AC3: existing tests unchanged and pass, new tests pass, pipeline Test step at most 94 s (78 s today).
+// Card #49, AC3: existing tests unchanged and pass, new tests pass, pipeline Test step at most 140 s (the
+// person's answer of 2026-12-03 12:05Z; the card first said 94 s).
 // That they pass, and the Test step's time, are read from the pipeline's run on the pull request (card file).
 // This file pins that they are unchanged, and that the test server still serves what the existing tests expect.
 //
-// Every existing test file, shared helper and the test configuration, as git blob ids at 0fa1273 (card #46's
-// head, which this card's branch starts from). The pipeline checks out one commit only, so recorded ids are
-// used, not a diff.
+// Every existing test file, shared helper and the test configuration, as git blob ids on main d41b506 (after
+// card #46 merged; re-derived at Verify's send-back of 2026-12-03). The pipeline checks out one commit only,
+// so recorded ids are used, not a diff.
 //
 // The person's answer of 2026-12-03 (card #49, item 2) lets the two helpers this card fixes change, and lets
 // the earlier cards' pin lines for them, and the pin files that follow those lines, take new ids. So a pin
 // file may differ only in the id on a pin line naming a helper or a pin file: with those ids blanked, its
-// blob id must be the one recorded in PIN_FILES (blanked the same way at 0fa1273). Card #42's HELPERS and
+// blob id must be the one recorded in PIN_FILES (blanked the same way on main d41b506). Card #42's HELPERS and
 // card #46's BROWSER (the helpers' ids before those cards) are not pins and are not blanked. Whether each pin
 // line's new id is right is checked by the pin file's own test. Every other file is unchanged.
 const HELPERS = ['tests/acceptance/kit-build.js', 'tests/acceptance/card-36/browser.js'];
@@ -26,10 +27,11 @@ const PIN_FILES = {
   'tests/acceptance/card-27/AC8-builds-existing-tests-unchanged.test.js': '991309589c808b15fac6535882cad55952bfb268',
   'tests/acceptance/card-28/AC7-builds-existing-tests-unchanged.test.js': 'c36b04643382e7fbbc35e4993984f860519309dc',
   'tests/acceptance/card-29/AC6-builds-existing-tests-unchanged.test.js': 'b052ab785a812d1fc3c5671e2dd791965318e361',
-  'tests/acceptance/card-30/AC6-builds-existing-tests-unchanged.test.js': '96e8b6b7ae27765b5e3b90735cb8e266ca728a45',
+  'tests/acceptance/card-30/AC6-builds-existing-tests-unchanged.test.js': 'fabf8f78269cf59b0582f2f68cd8b2e9d573606f',
+  'tests/acceptance/card-31/AC8-builds-existing-tests-unchanged.test.js': '6d8e388ad7475bae30b49233dc6b2a670f8d2b5e',
   'tests/acceptance/card-36/AC8-builds-existing-tests-unchanged.test.js': 'f16be1a5070e83c69e2275a0cf3d782250b5684b',
   'tests/acceptance/card-42/AC4-existing-tests-unchanged.test.js': '65d8c6cb7357df6629520751971523aebfda208f',
-  'tests/acceptance/card-46/AC2-existing-tests-unchanged.test.js': 'a2f595f8c0d52b625d9528292891f8f29dbac998',
+  'tests/acceptance/card-46/AC2-existing-tests-unchanged.test.js': '1e80e34ab2d513f0af679b500e419502a13c596f',
 };
 const FOLLOWING = new Set([...HELPERS, ...Object.keys(PIN_FILES)]);
 
@@ -46,6 +48,7 @@ const RECORDED = {
   '.github/workflows/ci.yml': '3f3dc251bb5171a292cb092d799f07a1ffb90570',
   'src/lib/core/config/app-config.test.ts': 'def43674cd22db10fc9b738963c6789ba2a795a9',
   'src/lib/core/layout/layout.test.ts': '7a3c5e16af97b69bc0873850375ec409b82b098a',
+  'src/lib/core/services/finding-query.test.ts': 'd72dd4682da3fd56eca059071a6f5890f3197690',
   'src/lib/shared/charts.test.ts': 'fd70c4b698ea873b910d2295d7fdb36c6b8e4236',
   'src/lib/shared/format/day-month-year.test.ts': 'a9b5c7682caf6e04d056e6d31198ca4bb014d090',
   'tests/acceptance/AC1-sveltekit-static-spa.test.js': 'c1790283f0c854c5d5e35cc0bd65b2fb08b9e1e5',
@@ -89,8 +92,17 @@ const RECORDED = {
   'tests/acceptance/card-30/AC5-empty-state.dom.test.js': 'b123ab442326a853403f7bf4f9c118cf1f7f7338',
   'tests/acceptance/card-30/AC5-ported-finding-query-specs.test.js': 'dc62882905312d7876879e8e1eaf89f1385e0d68',
   'tests/acceptance/card-30/AC5-search-domain-and-overdue-day.test.js': '2dcca72666eaea43d74bc13bfd5b164134d6118a',
-  'tests/acceptance/card-30/AC6-builds-existing-tests-unchanged.test.js': 'a8a6b90731d5fa881f3eed712802c89b96ffbfa6',
+  'tests/acceptance/card-30/AC6-builds-existing-tests-unchanged.test.js': 'f53a7ed61e832f0c2c20c0a0b9e0a38aab910f05',
   'tests/acceptance/card-30/reports.js': '8097100c6d0be3de024017226dae8967d28bc393',
+  'tests/acceptance/card-31/AC1-search.test.js': '754530b11cd850801f3525682bdbd2f1753cf7b1',
+  'tests/acceptance/card-31/AC2-clear-and-slash-key.test.js': 'bcb862ae849d42b6b999b61753647e25074c8c21',
+  'tests/acceptance/card-31/AC3-severity-status-overdue.test.js': '8ef8c096a0b370db90dbe151d8e968ecd3395129',
+  'tests/acceptance/card-31/AC4-reset-filters.test.js': '15c3059ddef570dc08f35c9f97c7ee0f01951bd6',
+  'tests/acceptance/card-31/AC5-sort-with-filters.test.js': 'fa357eefb557bfbe605db8292827813812b4bdfd',
+  'tests/acceptance/card-31/AC6-address-presets-filters.test.js': 'a5f07cb461ae8e2c2b72852786831f5850a8a9f1',
+  'tests/acceptance/card-31/AC7-dashboard-links.test.js': '080f67269a9d326bcade4061565ed1d590b95f9b',
+  'tests/acceptance/card-31/AC8-builds-existing-tests-unchanged.test.js': 'b38b0db74c87dda3bdb2f561db852e9d71205e02',
+  'tests/acceptance/card-31/filters.js': '194ed4fffc468f8eaf5c2f44b9000007f8f4e08a',
   'tests/acceptance/card-36/AC1-root-and-unknown-paths-go-to-dashboard.test.js': '9422bc8111b9dbc40490123dcfe252b8de8202c3',
   'tests/acceptance/card-36/AC2-header.test.js': '96b21174c2e721b3be239f9c90037b3ae17a7251',
   'tests/acceptance/card-36/AC3-sidebar-links-and-highlight.test.js': 'ba4e8590e0476e4ee1b5c5692c4a057d8e04f252',
@@ -105,7 +117,7 @@ const RECORDED = {
   'tests/acceptance/card-42/AC3-workaround-gone.test.js': 'c7b0a747254fb8b130b68b3f23afe99a8de02a63',
   'tests/acceptance/card-42/AC4-existing-tests-unchanged.test.js': 'e64c0ecfcc25aefea71adab19d330545aa3f6d11',
   'tests/acceptance/card-46/AC1-parallel-chrome-startup.test.js': '233f13f9bd8c3a4b5a3cbef599ae5b539c2811e0',
-  'tests/acceptance/card-46/AC2-existing-tests-unchanged.test.js': '8d7cef9dc16828cb6a2a4e45171cff6366b3bde2',
+  'tests/acceptance/card-46/AC2-existing-tests-unchanged.test.js': '9cd6bbdee9aa240f7e07555297c2c2a844d42c08',
   'tests/acceptance/kit-build.js': 'eb8816edca154bcd049212deee1b190278294727',
   'tests/acceptance/workflow.js': '3912861cc8691985912a6d4697143dae1740da3f',
   'vite.config.js': '753e109e68a2303a057f80810c42bee72a9b9fb3',
@@ -114,7 +126,7 @@ const RECORDED = {
 const blobId = (buf) => createHash('sha1').update(`blob ${buf.length}\0`).update(buf).digest('hex');
 const read = (file) => readFileSync(resolve(root, file));
 
-describe('AC3 existing tests unchanged and pass, new tests pass, pipeline Test step at most 94 s', () => {
+describe('AC3 existing tests unchanged and pass, new tests pass, pipeline Test step at most 140 s', () => {
   it('AC3.1 every existing test file, shared helper and the test configuration is unchanged, apart from the allowed pin lines', () => {
     const changed = [];
     for (const file of Object.keys(RECORDED).filter((f) => !HELPERS.includes(f))) {
