@@ -176,3 +176,31 @@ Helper `export.js` reuses cards #29, #30, #31 and #36's helpers unchanged. Downl
 ### Pipeline on the test commit
 
 - Commit `dde842f`, draft pull request https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/pull/63, run https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47159104867: failed as expected. 6 test files failed, 65 passed (71); the 16 failed tests are exactly card #33's AC1-AC6 cases, each for the missing button (10, plus 3 more on the button's absence) or the missing `csv-export.ts` (3). AC7 and every existing test passed.
+
+## Build, the card lead, 2026-12-03
+
+Commit `eab7d0a`: `src/lib/core/services/csv-export.ts` (Angular `CsvExportService` as pure functions, same bodies, revoke right after the click as Angular) and, in `src/routes/reports/+page.svelte`, the `<button type="button" class="btn btn-primary">⭳ Export CSV</button>` in `.page-header` and `exportCsv()` as Angular `reports.component.ts:107-114`; the header comment updated. No CSS change (`.page-header` is already flex, space-between).
+
+### Proof
+
+- Pipeline on `eab7d0a`: https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47159998419 - success: build, `svelte-check found 0 errors and 0 warnings`, 71 of 71 test files, **249 of 249 tests** (224 at baseline + 6 card #46 tests from main + 19 new). Log: programme folder `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-33/plan/pipeline-green.log`.
+- Acceptance tests unchanged since the test commit: `git diff dde842f eab7d0a -- tests` is empty.
+- Locally on the same source, Node 24: card #33's 19 of 19 pass (`plan/green-run.json`); `npm run check` 0 errors; `npm run build` done. Full local suite 244 of 246: two unrelated browser tests timed out under load (card #27 AC6.2 hover, card #31 AC3.4 page load); both pass when rerun alone (`plan/rerun-two.json`), and both pass in the pipeline. The known slow-machine timing risk, not this change.
+- Side-by-side with the Svelte writer now in place (`sbs/sbs2.test.ts`, `sbs/sbs2-result.txt`): Angular `apply` + `toCsv` against Svelte `applyQuery` + Svelte `toCsv`, 120 filter x sort inputs, **0 differences**; sensitivity (one owner changed to `Priya, Sharma`) gives 100.
+- Browser tests on the Angular reference: 13 of 13 (Test design above).
+
+| Criterion | Proof |
+|---|---|
+| AC1 | AC1.1, AC1.2 pass in run 47159998419 |
+| AC2 | AC2.1-AC2.4 pass |
+| AC3 | AC3.1-AC3.3 pass |
+| AC4 | AC4.1 passes |
+| AC5 | AC5.1-AC5.3 pass |
+| AC6 | AC6.1-AC6.3 pass |
+| AC7 | the run itself (build, check, all tests on Node 24 via `.nvmrc`) and AC7.1-AC7.3 |
+
+### Notes
+
+- The stray `downloads.html` seen once against Angular did not show in the Svelte runs (the helper would have ignored it anyway; AC1 checks there is exactly one CSV).
+- Card #32 also edits `src/routes/reports/+page.svelte`; whichever merges second merges main into its branch.
+- The brief's worktree path (with `#`, in the programme folder) was not used: that repository has no remote and Vite fails on `#` paths; the clone `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-33/work` was used, as in Assess.
