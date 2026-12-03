@@ -104,3 +104,16 @@ Correction before any build commit (second test commit): a trial of the fix, kep
 Decisions:
 - AC2 is tested in a child process: in a vitest worker the uncaught exception would fail the whole run rather than one test.
 - No test for the error path of `openApp` (Chrome fails to start): forcing it needs a fake Chrome and a long start timeout; covered by design and review, noted as a gap.
+
+### Test design exit criteria
+- Every criterion has a test whose name starts with its number: AC1 (two files), AC2, AC3 above; AC3's pipeline time is read in Build.
+- Tests committed before any build: b2a2a50, corrected in b6053b4; no fix commit yet. Draft PR https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/pull/60, linked in the done comment.
+- Pipeline shows the new tests failing: run https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47035700599 on b2a2a50: 5 failed (exactly card 49's AC1-close-order AC1.1, AC1.2; AC1-server-close AC1.1; AC2.1; AC2.2), 184 passed, 59 files (`run-47035700599.log` in the scratch folder). Run https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47036192595 on b6053b4 (the corrected tests): the same 5 failed, 184 passed (`run-47036192595.log`).
+
+## Checkpoint, the card lead, 2026-12-03 (context past half its budget)
+- Where: Test design done; card moved to Ready to build and released. Next: Build.
+- Clone: `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-49/work` on `card/49-test-server-late-requests` (not the brief's `#` worktree).
+- The fix is ready as a patch, tried locally, not committed: `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-49/build-fix.patch` (`git -C <clone> apply <patch>`). It holds `kit-build.js` (`serve`: try/catch, 400/404, `close()` promise with `closeIdleConnections`, 5 s `closeAllConnections` timer, never rejects, idempotent), `card-36/browser.js` (`openApp().close()`: `await browser.close()` then, in `finally`, `await server.close()` and `removeCopy`; error path awaits `server.close()`), and the pin lines of cards 27, 28, 29, 30, 36, 42, 46 following the new ids.
+- Pins: `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-49/scripts/follow-pins.mjs <clone>` recomputes every allowed pin line after any change to either helper (follows each pin test's own comparison; idempotent). Rerun it after any edit to the helpers, then run `vitest run existing-tests-unchanged tests/acceptance/card-49`.
+- With the patch: 25 of 25 in the 8 pin test files and card 49 locally. Full suite not yet run with the fix.
+- Build to do: apply the patch, run the full suite, commit, push; pipeline green with Test step at most 94 s (AC3); sensitivity: revert the order in `openApp().close()` alone (AC1 fails), remove the handler's try/catch alone (AC2 fails), edit one pinned file (AC3.1 fails); mark PR #60 ready; move to Ready for review with `--release`. PR #60 targets main and shows card #46's commits until #53 merges.
