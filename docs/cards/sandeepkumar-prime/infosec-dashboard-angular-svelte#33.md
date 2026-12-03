@@ -45,6 +45,13 @@ One slice a person can try: open `/reports`, click Export CSV, open the file; fi
 3. Toast texts: `Exported N findings to security-findings-<today>.csv` (green) and `No findings to export` (red, no download). Default: as Angular, word for word.
 4. Button: label `⭳ Export CSV`, primary style, right of the page title, always enabled (an empty result gives the red toast rather than a disabled button). Default: as Angular.
 
+## Checkpoint (the card lead, 2026-12-03)
+
+- Learned: see Assess above; the change is the port of one Angular service and one button, rows already match the reference (0 of 120 differences).
+- Decided: one slice; base is main `c5f0239`; clone at `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-33/work` on `card/33-csv-export`.
+- Open: Plan is full (card #32, limit 1), so the card waits in Ready to plan; the claim is released so another lead can take it.
+- Next step: when Plan has room, move the card to Plan and ask one question: the four "Decisions for Plan" above folded into the as-Angular default, the numbered criteria (F1-F6, the 3 ported unit tests, `npm run check` and the build as the reference's type check, existing tests unchanged and passing), and the consequence mark (default `contained`: browser-only download of mock data, no data, security, money or other teams' code).
+
 ### Notes and risks
 
 - Open pull requests #53 (card #46) and #60 (card #49) change the shared browser helper; if they merge first, this card's tests use the new helper. Per the pin cascade seen before (usage note P-46), this card's "existing tests unchanged" test should pin test files only, not shared helpers.
