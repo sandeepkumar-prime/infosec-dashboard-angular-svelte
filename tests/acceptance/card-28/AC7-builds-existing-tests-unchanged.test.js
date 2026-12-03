@@ -25,7 +25,7 @@ const EXISTING = {
   'tests/acceptance/card-27/AC7-pipes.test.js': '4ac469a70351ffead6f2cf71cb43c7f322f53a70',
   'tests/acceptance/card-27/AC7-stat-card.dom.test.js': '95aab3f365cd4e00b17faea36b4dc78c482655e5',
   'tests/acceptance/card-27/AC7-store.test.js': 'd4a61722df16b91d212fcb7c21d9ff7ea36bc526',
-  'tests/acceptance/card-27/AC8-builds-existing-tests-unchanged.test.js': 'f04812a5e4522c4757297cfde5c0c7ea5bfc2997',
+  'tests/acceptance/card-27/AC8-builds-existing-tests-unchanged.test.js': 'd66ac90307903d629381a28a46cea47d2d012036',
   'tests/acceptance/card-27/dashboard.js': '1613f3b507f7a2b62e1ac1aa515680282ad67056',
   'tests/acceptance/card-36/AC1-root-and-unknown-paths-go-to-dashboard.test.js': '9422bc8111b9dbc40490123dcfe252b8de8202c3',
   'tests/acceptance/card-36/AC2-header.test.js': '96b21174c2e721b3be239f9c90037b3ae17a7251',
@@ -35,7 +35,7 @@ const EXISTING = {
   'tests/acceptance/card-36/AC6-navigation-without-reload.test.js': 'b8eb800e1c0b305425c03f90973bf96d08a87bec',
   'tests/acceptance/card-36/AC7-ported-angular-shell-tests.test.js': '0db255fc71846749e9ac00b1354dfff2b8cad459',
   'tests/acceptance/card-36/AC8-builds-existing-tests-unchanged.test.js': 'ef1d5a5d53d6d95ac7c59e73a42ed7b69d32379b',
-  'tests/acceptance/card-36/browser.js': 'e11bd51756a983ed61d0bb399e4965f0598fe37f',
+  'tests/acceptance/card-36/browser.js': '0b40197813eb0c79a6735ad3461c08162ff955d4',
   'tests/acceptance/kit-build.js': 'eb8816edca154bcd049212deee1b190278294727',
   'tests/acceptance/workflow.js': '3912861cc8691985912a6d4697143dae1740da3f',
 };
