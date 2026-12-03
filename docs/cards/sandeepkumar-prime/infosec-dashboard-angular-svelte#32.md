@@ -114,3 +114,43 @@ Proposed: contained (in-memory mock data in the browser, no persistence, no secu
 - Numbered criteria written by a person on the card: AC1-AC7, taken by the person's "OK".
 - Design and roadmap committed on the branch: 339a63d, and this section.
 - Fresh read: gap, recorded above.
+
+## Test design, the card lead (Ripley), 2026-12-03
+
+### Tests (commit 4488678, before any build)
+Under `tests/acceptance/card-32/`, driving the built app in headless Chrome through the shared helpers (card #36's `browser.js`, via cards #30 and #31). Helpers: `drawer.js` reads the drawer by Angular's markup names (`aside.drawer`, `.backdrop`, `.drawer-id`, `.drawer-title`, `.drawer-badges`, `dl.facts`, `#status-select`, `#comment`, `.error`, `.counter`, `ol.timeline`).
+
+| Criterion | Test file | What it shows |
+|---|---|---|
+| AC1 | `AC1-open-by-row-or-address.test.js` | Row click on `/reports?severity=Critical` -> `/reports/F-1001?severity=Critical`, no reload; drawer `role=dialog` "Finding details", fixed, 480 px at the right edge, over a fixed full-window backdrop rgba(11, 37, 69, 0.35); table rows unchanged; only F-1001 `selected` (#e3f2fd); direct load shows 30 rows plus the drawer (E1, E4) |
+| AC2 | `AC2-details-due-text-history.test.js` | F-1001 header, facts, description, remediation, one history entry, in UTC, Los Angeles, Tokyo and Kiritimati; overdue due text red; × "Close"; due texts of F-1003, F-1017, F-1002; F-1002's two entries newest first in two zones (E2, E3) |
+| AC3 | `AC3-not-found.test.js` | `/reports/F-9999`: "Finding not found", "No finding exists with ID F-9999.", the address kept, table of 30 behind, none highlighted (E5) |
+| AC4 | `AC4-three-ways-to-close.test.js` | With severity from the address, a typed search and a CVSS sort: ×, a backdrop click and Esc each return to `/reports?severity=Critical`, no reload, drawer and backdrop gone, filter bar, rows and order unchanged, no row highlighted; × with no query string -> `/reports` (E6) |
+| AC5 | `AC5-form-validation.test.js` | Initial: Open, four options, empty, 0/300, no error, disabled; Resolved + "fix"; type then clear; Open + valid comment; 9 vs 10 characters; 310 pasted keep 300; back to the current status (E7-E10) |
+| AC6 | `AC6-submit-and-effects.test.js` | One session in order: Dashboard before (4, 6, 4, 21, 5); submit Resolved -> green toast, badge Resolved, no overdue class, new top entry by Security Analyst, form reset; table row Resolved, not overdue; Dashboard by the sidebar, no reload: 3, 7, 3, 20, 4; reload restores (E11-E13) |
+| AC7 | `AC7-builds-existing-tests-unchanged.test.js` | Every existing test file pinned by git blob id at main c5f0239 (64 files, card #31's included); the pipeline runs `npm ci`, build, check, test. Pipeline green is read from the pull request |
+
+### Red run
+- Local (Node 24, macOS), `npm test -- tests/acceptance/card-32`: 31 failed, 3 passed of 34 (log `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-32/red.log` in the programme folder). The failures are the missing feature (no drawer, `/reports/<id>` redirects to `/dashboard`, no `#status-select`), not test faults.
+- Passing before the build, by design (kept behaviour): AC6.0 (the Dashboard before the change; it checks the helpers read the right numbers) and AC7.1-AC7.2 (the pins and pipeline steps).
+- Sensitivity check for Build: change one byte of any pinned file (e.g. a comment in `tests/acceptance/card-31/AC1-search.test.js`): AC7.1 must fail and name it; restore. For AC6.0, nothing to remove: AC6.3 fails on the same helpers if the numbers do not move.
+- Pipeline on 4488678 (pull request #62): failure, as expected. 31 failed, 227 passed of 258; 6 test files failed, all `card-32` (AC1 4, AC2 10, AC3 2, AC4 4, AC5 7, AC6 4); every earlier test passed. https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47112046465 (log `.../infosec-dashboard-angular-svelte-32/red-ci.log`).
+- Draft pull request: https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/pull/62
+
+### Exit criteria
+- Every criterion has an acceptance test named with its number: AC1-AC7, table above.
+- Tests committed before any build (4488678, tests only), draft pull request #62 linked.
+- Pipeline on that commit shows the new tests failing: run 47112046465.
+
+### Decisions (SA-3)
+- Tests key on Angular's class names, as cards #30 and #31 do, so the Svelte markup follows Angular's.
+- No slide-in animation is asserted: Angular's CSS has none; "slides in from the right" is the drawer's place at the right edge.
+- E12 is reached by the sidebar link, not a reload, because a reload restores the mock data (E13).
+- The design's `finding-form.ts` unit tests are left to Build; the criteria are shown in the browser.
+
+## Checkpoint, the card lead (Ripley), 2026-12-03
+Context passed half its budget at the end of Test design, so this lead stops at Ready to build and releases the card; a fresh lead carries on with Build.
+- Learned: the worktree is `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-32/work` in the programme folder (not the brief's `#32/work`; Vite fails in a path with `#`). Node 24, `npm ci` done after merging main. A full red run of `tests/acceptance/card-32` takes about 6 minutes locally (missing elements wait out their timeouts); it is faster once the drawer exists.
+- Decisions: criteria AC1-AC7 taken by the person; contained; design in "Plan" holds after card #31 merged (see "Plan closed").
+- Open items: none waiting on a person.
+- Next step (Build, roadmap in "Plan"): 1. `git mv src/routes/reports/+page.svelte` (and `+page.ts` if any) into `src/routes/reports/[[id]]/`; `FindingsTable` gets `selectedId` and `onRowSelect`, `.selected` background #e3f2fd. 2. `FindingDetail.svelte` from Angular's `finding-detail` (`.prime/tmp/30/angular/src/app/features/reports/components/finding-detail/`), CSS copied. 3. Form rules as Angular's (comment error after edit or blur; status error after the select is blurred or the comment edited). 4. Submit via `securityData.updateFindingStatus` and `notifications`. Then run the sensitivity check above, the full `npm test`, `npm run check`, build, and read the pipeline on the pull request; acceptance tests unchanged.
