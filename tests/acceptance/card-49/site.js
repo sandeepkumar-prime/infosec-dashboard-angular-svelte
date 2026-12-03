@@ -20,6 +20,18 @@ export function makeSite() {
 
 const portOf = (url) => Number(new URL(url).port);
 
+// The body of a chunked HTTP/1.1 answer, joined (ASCII bodies only, as in these tests).
+function unchunk(body) {
+  let out = '';
+  for (let at = 0; ; ) {
+    const end = body.indexOf('\r\n', at);
+    const size = parseInt(body.slice(at, end), 16);
+    if (!(size > 0)) return out;
+    out += body.slice(end + 2, end + 2 + size);
+    at = end + 2 + size + 2;
+  }
+}
+
 // Opens a TCP connection to the server and sends a request's first header lines only, so the server has an
 // open request it cannot answer yet. finish() sends the rest. response resolves to { status, body, raw }
 // once the server ends the connection (the request asks for Connection: close).
@@ -36,7 +48,10 @@ export function heldRequest(url, path) {
     socket.once('close', () => {
       const raw = Buffer.concat(chunks).toString('utf8');
       const status = Number(raw.match(/^HTTP\/1\.1 (\d{3})/)?.[1] ?? NaN);
-      ok({ status, body: raw.split('\r\n\r\n').slice(1).join('\r\n\r\n'), raw });
+      const head = raw.indexOf('\r\n\r\n');
+      let body = head < 0 ? '' : raw.slice(head + 4);
+      if (/transfer-encoding: chunked/i.test(raw.slice(0, head))) body = unchunk(body);
+      ok({ status, body, raw });
     });
   });
   connected.then(() => socket.write(`GET ${path} HTTP/1.1\r\nHost: 127.0.0.1\r\n`)).catch(() => {});

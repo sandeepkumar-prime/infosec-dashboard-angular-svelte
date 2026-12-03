@@ -99,6 +99,8 @@ Tests in `tests/acceptance/card-49/` (helpers `site.js`, `serve-child.js`; no ne
 
 Local run on the unfixed code (Node 24, `npx vitest run tests/acceptance/card-49`): 6 failed, 4 passed, as in the table (`.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-49/td-card49-before.log`, `td-card49-before-2.log`). All 8 existing pin test files still pass with the new files added (`td-pins.log`, 17 of 17).
 
+Correction before any build commit (second test commit): a trial of the fix, kept out of the branch, showed two test faults, fixed in the tests only: (1) `site.js` read a chunked answer's body raw (`17\r\n...`), now joins the chunks; (2) AC3.1's "only ids differ" check put ids back to recorded values, which cannot match card #42's pin of card #27's file (recorded there as a substituted id). AC3.1 now blanks the id on each pin line naming a helper or a pin file and compares with the same blanking at 0fa1273 (card #42's `HELPERS` and card #46's `BROWSER` are not blanked); whether each new id is right is the pin file's own test. Rerun on the unfixed code: 5 failed (AC1.1 and AC1.2 order, AC1.1 server close, AC2.1, AC2.2), 5 passed (`td-card49-before-3.log`). With the trial fix and the pins followed: 25 of 25 in the 8 pin test files and card 49 (`build-pins-card49-2.log`).
+
 Decisions:
 - AC2 is tested in a child process: in a vitest worker the uncaught exception would fail the whole run rather than one test.
 - No test for the error path of `openApp` (Chrome fails to start): forcing it needs a fake Chrome and a long start timeout; covered by design and review, noted as a gap.

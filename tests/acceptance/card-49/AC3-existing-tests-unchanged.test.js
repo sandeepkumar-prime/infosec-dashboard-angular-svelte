@@ -15,20 +15,32 @@ import { INDEX, SCRIPT, makeSite } from './site.js';
 // used, not a diff.
 //
 // The person's answer of 2026-12-03 (card #49, item 2) lets the two helpers this card fixes change, and lets
-// the earlier cards' pin lines for them, and the pin files that follow those lines, take the new ids. So a pin
-// file may differ from its recorded id only where an id of a changed helper or pin file appears: with each
-// such id put back to its recorded value, its id must be the recorded one. Every other file is unchanged.
+// the earlier cards' pin lines for them, and the pin files that follow those lines, take new ids. So a pin
+// file may differ only in the id on a pin line naming a helper or a pin file: with those ids blanked, its
+// blob id must be the one recorded in PIN_FILES (blanked the same way at 0fa1273). Card #42's HELPERS and
+// card #46's BROWSER (the helpers' ids before those cards) are not pins and are not blanked. Whether each pin
+// line's new id is right is checked by the pin file's own test. Every other file is unchanged.
 const HELPERS = ['tests/acceptance/kit-build.js', 'tests/acceptance/card-36/browser.js'];
 
-const PIN_FILES = new Set([
-  'tests/acceptance/card-27/AC8-builds-existing-tests-unchanged.test.js',
-  'tests/acceptance/card-28/AC7-builds-existing-tests-unchanged.test.js',
-  'tests/acceptance/card-29/AC6-builds-existing-tests-unchanged.test.js',
-  'tests/acceptance/card-30/AC6-builds-existing-tests-unchanged.test.js',
-  'tests/acceptance/card-36/AC8-builds-existing-tests-unchanged.test.js',
-  'tests/acceptance/card-42/AC4-existing-tests-unchanged.test.js',
-  'tests/acceptance/card-46/AC2-existing-tests-unchanged.test.js',
-]);
+const PIN_FILES = {
+  'tests/acceptance/card-27/AC8-builds-existing-tests-unchanged.test.js': '991309589c808b15fac6535882cad55952bfb268',
+  'tests/acceptance/card-28/AC7-builds-existing-tests-unchanged.test.js': 'c36b04643382e7fbbc35e4993984f860519309dc',
+  'tests/acceptance/card-29/AC6-builds-existing-tests-unchanged.test.js': 'b052ab785a812d1fc3c5671e2dd791965318e361',
+  'tests/acceptance/card-30/AC6-builds-existing-tests-unchanged.test.js': '96e8b6b7ae27765b5e3b90735cb8e266ca728a45',
+  'tests/acceptance/card-36/AC8-builds-existing-tests-unchanged.test.js': 'f16be1a5070e83c69e2275a0cf3d782250b5684b',
+  'tests/acceptance/card-42/AC4-existing-tests-unchanged.test.js': '65d8c6cb7357df6629520751971523aebfda208f',
+  'tests/acceptance/card-46/AC2-existing-tests-unchanged.test.js': 'a2f595f8c0d52b625d9528292891f8f29dbac998',
+};
+const FOLLOWING = new Set([...HELPERS, ...Object.keys(PIN_FILES)]);
+
+// The text with the id on each pin line naming a helper or a pin file blanked.
+const KEPT = /const (HELPERS = \{[^}]*\}|BROWSER = \[[^\]]*\]);/g;
+function blank(text) {
+  const kept = [...text.matchAll(KEPT)].map((m) => [m.index, m.index + m[0].length]);
+  return text.replace(/'([^']+)'(: |, )'([0-9a-f]{40})'/g, (all, p, sep, _id, at) =>
+    FOLLOWING.has(p) && !kept.some(([a, b]) => at >= a && at < b) ? `'${p}'${sep}'${'x'.repeat(40)}'` : all,
+  );
+}
 
 const RECORDED = {
   '.github/workflows/ci.yml': '3f3dc251bb5171a292cb092d799f07a1ffb90570',
@@ -105,31 +117,12 @@ const read = (file) => readFileSync(resolve(root, file));
 describe('AC3 existing tests unchanged and pass, new tests pass, pipeline Test step at most 94 s', () => {
   it('AC3.1 every existing test file, shared helper and the test configuration is unchanged, apart from the allowed pin lines', () => {
     const changed = [];
-    const others = Object.keys(RECORDED).filter((f) => !HELPERS.includes(f) && !PIN_FILES.has(f));
-    for (const file of others) {
+    for (const file of Object.keys(RECORDED).filter((f) => !HELPERS.includes(f))) {
       if (!existsSync(resolve(root, file))) changed.push(`${file} (missing)`);
-      else if (blobId(read(file)) !== RECORDED[file]) changed.push(file);
+      else if (file in PIN_FILES) {
+        if (blobId(Buffer.from(blank(read(file).toString('utf8')), 'utf8')) !== PIN_FILES[file]) changed.push(file);
+      } else if (blobId(read(file)) !== RECORDED[file]) changed.push(file);
     }
-
-    // Ids now -> recorded, for the helpers and for each pin file found to differ only in such ids. Pin files
-    // pin one another, so this is repeated until no more pin files can be explained.
-    const followed = new Map(HELPERS.map((f) => [blobId(read(f)), RECORDED[f]]));
-    const pending = new Set(PIN_FILES);
-    for (let progress = true; progress; ) {
-      progress = false;
-      for (const file of pending) {
-        if (!existsSync(resolve(root, file))) continue;
-        const now = read(file);
-        let text = now.toString('utf8');
-        for (const [id, recorded] of followed) text = text.replaceAll(id, recorded);
-        if (blobId(Buffer.from(text, 'utf8')) === RECORDED[file]) {
-          followed.set(blobId(now), RECORDED[file]);
-          pending.delete(file);
-          progress = true;
-        }
-      }
-    }
-    for (const file of pending) changed.push(existsSync(resolve(root, file)) ? file : `${file} (missing)`);
     expect(changed).toEqual([]);
   });
 
