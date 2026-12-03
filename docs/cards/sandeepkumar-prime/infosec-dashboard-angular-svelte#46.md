@@ -274,3 +274,34 @@ Measured as the baseline was (run created to run updated; card #42's run 4688541
 Earlier: 0fa1273 103 s, d78d0a4 116 s. All pass (179 of 179). Limit 122 s; three samples on the final commit are 140 to 159 s (median of the four on this code 141 s).
 Where the time goes (attempt 3 against main attempt 2): `card-46/AC1-parallel-chrome-startup.test.js` takes 60.7 s (24 sessions, AC1.4's injected 3 s slowdown per Chrome beyond 4), and browser files that run beside it slow down while they queue at the start-up gate (card-30 AC2-row-contents 12.2 -> 28.5 s, card-29 AC5-toasts 18.4 -> 31.5 s, card-28 AC2-findings-trend 3.8 -> 25.0 s).
 The extra time is mostly the proof itself (AC1's load test), not the fix. Build cannot change the tests (charter, SA-2), so AC3 needs the person: one question asked on the card. Logs: programme folder `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-46/run-47093775585-a3.log`, `run-main-a2.log`.
+
+## Build (after the person's answer on AC3), Ripley, 2026-12-03
+
+### The answer
+"OK" to AC3: the pipeline may take up to 75 s longer than main's run on the same day.
+
+### AC3 on the latest commit: met
+Run https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47095616326 on 8117206: success, 135 s (11:24:25Z to 11:26:40Z). Main the same day: 47011201300 attempt 2 on 6b1396a 89 s, 47099446646 on c5f0239 120 s. 135 s is at most 46 s over either, within 75 s.
+
+### New blocker: card #31 merged to main after that run
+Main moved 6b1396a -> c5f0239 (PR #59, card #31, 11:48Z). Merging is clean (`git merge-tree` writes tree 9d0b677, no conflict), but card #31's `tests/acceptance/card-31/AC8-builds-existing-tests-unchanged.test.js` pins by blob id the four pin files this card changes to follow the helper:
+
+| File | Card #31 pins | Merged tree has |
+|---|---|---|
+| card-27/AC8-builds-existing-tests-unchanged.test.js | f04812a | d66ac90 |
+| card-28/AC7-builds-existing-tests-unchanged.test.js | ad030b0 | 4c80908 |
+| card-29/AC6-builds-existing-tests-unchanged.test.js | 0582fe6 | 7f33ce7 |
+| card-30/AC6-builds-existing-tests-unchanged.test.js | bfa812b | f53a7ed |
+
+So card #31's AC8.1 fails on the merge of this PR with main, and the pipeline cannot pass on main's merge without an exception to SA-2. Card #31 does not pin `browser.js` itself, so only these four ids. This card's AC2 would also need card #31's test files pinned (the reviewer's earlier finding, applied again), which is a strengthening only.
+
+### Question asked (one item)
+Allow exactly those four ids in card #31's AC8 to follow, as allowed for cards #27 to #30; or wait for fix card #52. Default: allow.
+
+### Next step (for the lead after the answer)
+Merge origin/main; set the four ids in card #31's AC8 (nothing else in it); add card #31's test files and `filters.js` at c5f0239 to this card's AC2 EXISTING and card #31's AC8 to PINS and AC2.2; push; check the pipeline passes and AC3 against main's same-day run; move to Ready for review with `--release`.
+
+### Exit criteria
+- Pipeline passes on the latest commit: yes on its merge with 6b1396a (47095616326); would fail on merge with today's main (above).
+- Acceptance tests unchanged: AC1 yes; AC2 extended only.
+- PR #53 ready for review: yes (not draft).
