@@ -122,3 +122,16 @@ No Specialists in the brief, so no helper with fresh context could be started (u
 - Design, roadmap and fresh read: committed on `card/33-csv-export`.
 - Open: the person's answer on the Plan question (the four as-Angular choices of Assess, criteria AC1-AC7 as drafted above, consequence `contained`). The card is parked in Plan, labelled `blocked`, and its Owning agent cleared so the next run can take it (usage note P-59).
 - Next step on the answer: copy the criteria word for word onto the card's description, write the `Consequence:` line here, commit, `prime-done` Plan -> Ready for test design, then Test design from roadmap step 1.
+
+### Plan close-out (the card lead, 2026-12-03)
+
+- The person answered "OK" (all defaults): CSV export behaves exactly as the Angular app (file name from the machine's clock, UTC day; bytes with no BOM, CR LF, none after the last line; toast texts; always-enabled button); criteria AC1-AC7 as drafted; consequence contained, one verifier.
+- AC1-AC7 copied word for word onto the card's description, with the line `Consequence: contained`.
+
+Consequence: contained
+
+Exit criteria:
+- Numbered criteria written by a person are on the card: AC1-AC7, agreed by the person's answer, on the card's description.
+- The design and roadmap are committed on the card's branch: sections Design and Roadmap above.
+- A helper with fresh context read the design: not possible (no specialists can be started from this run, usage note P-26); the lead's own later re-read is recorded under "Fresh read of the design", every finding resolved. Gap recorded here and in the done comment.
+- Main `d41b506` (card #46's helper change to `tests/acceptance/card-36/browser.js`, which this card's tests reuse) merged into the branch before Test design; no conflict.
