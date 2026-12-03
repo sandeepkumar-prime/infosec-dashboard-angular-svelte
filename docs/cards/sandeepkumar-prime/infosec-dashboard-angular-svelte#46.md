@@ -227,3 +227,101 @@ The person replied "OK" (2026-12-03 03:29Z) to the one item: card #30's AC6 pins
 ### Exit criteria
 - Pipeline passes on the latest code commit, acceptance tests unchanged: yes (47029826686). This card-file commit is checked by its own run before the move.
 - PR #53 ready for review: yes (not draft).
+
+## Build (after the blind reviewer's send-back), the card lead, 2026-12-03
+
+### The send-back
+Review (comment IC_kwDOV0iuN88AAAABt5mTTw): AC2's existing-tests list stopped at main 32f746b; card #30's test files and pin file, merged since, were unpinned, and AC2.2 did not check card #30's pin names the new helper. Asked: pin them at main 6b1396a.
+
+### What changed (5f57e97)
+- `tests/acceptance/card-46/AC2-existing-tests-unchanged.test.js` (strengthened only, at the reviewer's request; nothing removed): EXISTING adds card #30's nine test files and helper (`card-30/AC1..AC5`, `reports.js`) and `src/lib/shared/format/day-month-year.test.ts` (also new on main since 32f746b, found while checking), ids at main 6b1396a. PINS adds card #30's AC6 pin file (bfa812b on main), after the pin files it pins. AC2.2 now checks every pin that follows the helper (cards #27, #28, #29, #30; card #42's AC4 pins the pre-#42 helper and is unchanged), and that there are four.
+- `tests/acceptance/card-30/AC6-builds-existing-tests-unchanged.test.js`: the comment lines added in d78d0a4 are taken out, so the file differs from main only in the four ids the person allowed (03:29Z answer). AC2.1 needs this: it checks the file equals main once the followed ids are put back.
+- Every other id in EXISTING was checked against `git ls-tree -r 6b1396a`: unchanged.
+- AC1.1 to AC1.4 and the helper: unchanged since 0fa1273.
+
+### Sensitivity (scratch worktree on 5f57e97, removed after)
+- Appending a line to `card-30/reports.js`, `day-month-year.test.ts` and card #30's pin file: AC2.1 fails naming all three.
+- Card #30's pin file put back to main (pins the old helper): AC2.2 fails on card-30's pin (e11bd51 instead of 0b40197).
+
+### Proof
+- Pipeline run https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47093351846 on 5f57e97: **success**, 55 of 55 files, 179 of 179 tests, AC1.4 passes (24 sessions), card-46 AC2 passes. Job 109 s (11:10:41Z to 11:12:30Z), `npm test` 90.4 s.
+- Local on 5f57e97: card-46 AC2, card-30 AC6, card-42 AC4 pass (6 of 6).
+
+### Criteria
+| Criterion | Test | Result |
+|---|---|---|
+| AC1 | AC1.1 to AC1.4 | pass on the runner (47093351846) |
+| AC2 | AC2.1, AC2.2, full run | 179 of 179 on the runner |
+| AC3 | observed | 109 s against 122 s allowed |
+
+### Exit criteria
+- Pipeline passes on the latest code commit: yes (47093351846). This card-file commit gets its own run, checked before the move.
+- Acceptance tests unchanged: AC1 yes; AC2 was extended at the reviewer's request (more files pinned, nothing loosened).
+- PR #53 ready for review: yes.
+
+### AC3 on the final commit: not met (correction to the exit criteria above)
+Measured as the baseline was (run created to run updated; card #42's run 46885412553 = 92 s):
+
+| Run | Commit | Seconds | `npm test` |
+|---|---|---|---|
+| main 47011201300 attempt 1 | 6b1396a | 94 | |
+| main 47011201300 attempt 2 (11:18Z, same hour as below) | 6b1396a | 89 | 65.8 s |
+| 47093351846 | 5f57e97 (code) | 114 | 90.4 s |
+| 47093775585 attempt 1 | 5d176af (card file only) | 140 | 114.5 s |
+| 47093775585 attempt 2 | 5d176af | 142 | |
+| 47093775585 attempt 3 | 5d176af | 159 | 125.3 s |
+
+Earlier: 0fa1273 103 s, d78d0a4 116 s. All pass (179 of 179). Limit 122 s; three samples on the final commit are 140 to 159 s (median of the four on this code 141 s).
+Where the time goes (attempt 3 against main attempt 2): `card-46/AC1-parallel-chrome-startup.test.js` takes 60.7 s (24 sessions, AC1.4's injected 3 s slowdown per Chrome beyond 4), and browser files that run beside it slow down while they queue at the start-up gate (card-30 AC2-row-contents 12.2 -> 28.5 s, card-29 AC5-toasts 18.4 -> 31.5 s, card-28 AC2-findings-trend 3.8 -> 25.0 s).
+The extra time is mostly the proof itself (AC1's load test), not the fix. Build cannot change the tests (charter, SA-2), so AC3 needs the person: one question asked on the card. Logs: programme folder `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-46/run-47093775585-a3.log`, `run-main-a2.log`.
+
+## Build (after the person's answer on AC3), Ripley, 2026-12-03
+
+### The answer
+"OK" to AC3: the pipeline may take up to 75 s longer than main's run on the same day.
+
+### AC3 on the latest commit: met
+Run https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47095616326 on 8117206: success, 135 s (11:24:25Z to 11:26:40Z). Main the same day: 47011201300 attempt 2 on 6b1396a 89 s, 47099446646 on c5f0239 120 s. 135 s is at most 46 s over either, within 75 s.
+
+### New blocker: card #31 merged to main after that run
+Main moved 6b1396a -> c5f0239 (PR #59, card #31, 11:48Z). Merging is clean (`git merge-tree` writes tree 9d0b677, no conflict), but card #31's `tests/acceptance/card-31/AC8-builds-existing-tests-unchanged.test.js` pins by blob id the four pin files this card changes to follow the helper:
+
+| File | Card #31 pins | Merged tree has |
+|---|---|---|
+| card-27/AC8-builds-existing-tests-unchanged.test.js | f04812a | d66ac90 |
+| card-28/AC7-builds-existing-tests-unchanged.test.js | ad030b0 | 4c80908 |
+| card-29/AC6-builds-existing-tests-unchanged.test.js | 0582fe6 | 7f33ce7 |
+| card-30/AC6-builds-existing-tests-unchanged.test.js | bfa812b | f53a7ed |
+
+So card #31's AC8.1 fails on the merge of this PR with main, and the pipeline cannot pass on main's merge without an exception to SA-2. Card #31 does not pin `browser.js` itself, so only these four ids. This card's AC2 would also need card #31's test files pinned (the reviewer's earlier finding, applied again), which is a strengthening only.
+
+### Question asked (one item)
+Allow exactly those four ids in card #31's AC8 to follow, as allowed for cards #27 to #30; or wait for fix card #52. Default: allow.
+
+### Next step (for the lead after the answer)
+Merge origin/main; set the four ids in card #31's AC8 (nothing else in it); add card #31's test files and `filters.js` at c5f0239 to this card's AC2 EXISTING and card #31's AC8 to PINS and AC2.2; push; check the pipeline passes and AC3 against main's same-day run; move to Ready for review with `--release`.
+
+### Exit criteria
+- Pipeline passes on the latest commit: yes on its merge with 6b1396a (47095616326); would fail on merge with today's main (above).
+- Acceptance tests unchanged: AC1 yes; AC2 extended only.
+- PR #53 ready for review: yes (not draft).
+
+## Build (after the person's answer on card #31's pins), Ripley, 2026-12-03
+
+### The answer
+"OK" (12:32Z): exactly the four pin-file ids in card #31's AC8 may follow, as for cards #27 to #30.
+
+### What changed (commit 0f858ed)
+- Merged origin/main c5f0239 (card #31) into the branch: clean.
+- `tests/acceptance/card-31/AC8-builds-existing-tests-unchanged.test.js`: only the four ids changed (f04812a->d66ac90, ad030b0->4c80908, 0582fe6->7f33ce7, bfa812b->f53a7ed); 4 lines.
+- This card's AC2 (extended only): card #31's AC8 added to PINS at its main id 2c861a3 (checked with the followed ids put back, so its only allowed change is those four ids); card #31's seven tests, `filters.js` and `finding-query.test.ts` added to EXISTING at main c5f0239; AC2.2 still checks the four helper pins (card #31's AC8 does not pin the helper). AC1 unchanged.
+
+### Proof
+- Pipeline run https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47107490935 on 0f858ed (pull_request, merged with main c5f0239): success, 64 of 64 files, 230 of 230 tests, AC1 (4 tests, 35 s), AC2 and card #31's AC8 pass. Log: programme folder `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-46/run-47107490935.log`.
+- AC3 (the person's answer: up to 75 s over main's run the same day): 162 s (12:37:43Z to 12:40:25Z); main the same day 89 s (47011201300 a2) and 120 s (47099446646, c5f0239): 73 s and 42 s over, within 75 s. Close to the limit against the faster main run.
+- Sensitivity of the AC2 extension: one byte appended to `card-31/filters.js` made AC2.1 fail naming that file (`sens-ac2-31.log`), restored after.
+- Local pin tests (8 files, 17 tests) passed before the push (`pins-31.log`).
+
+### Exit criteria
+- Pipeline passes on the latest commit, acceptance tests unchanged: yes (47107490935); AC1 unchanged, AC2 extended only with card #31's files.
+- PR #53 ready for review: yes (not draft, mergeable).
