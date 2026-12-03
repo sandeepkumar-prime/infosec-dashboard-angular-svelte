@@ -91,3 +91,26 @@ No Specialists in the brief, so no fresh reader was available; the lead re-read 
 
 ### Consequence (proposed, asked)
 Proposed: contained (in-memory mock data in the browser, no persistence, no security, money or other teams' code).
+
+## Plan closed, the card lead (Ripley), 2026-12-03
+
+### The person's answers
+- Question of 2026-12-03 11:31 (https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/issues/32#issuecomment-7376808368), answered "OK" at 12:05 (https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/issues/32#issuecomment-7377597066):
+  1. Criteria: **AC1-AC7 as drafted above** are the card's criteria. Tests are written against them as worded.
+  2. Reach: **contained**. The workflow's `verifiers: 2` still applies to every card; "contained" means Review needs no person's review too.
+
+### Base moved: card #31 merged
+- Main moved to c5f0239 (pull request #59, card #31: filter bar, address presets, dashboard links). Merged into this branch (90e47d1), no conflicts; the rebase the Assess note expected is done.
+- Design re-read against #31's `src/routes/reports/+page.svelte`:
+  - The filter is page `$state`, taken from the address only when `url.search` changes. Opening and closing the drawer keeps `url.search`, and moving the page into `src/routes/reports/[[id]]/` keeps one component instance across `/reports` and `/reports/<id>`, so filter, search text and sort survive opening and closing (AC4 "the table is unchanged"). Resolved by the design as written.
+  - `onReset` does `goto('/reports')`; it is behind the backdrop while the drawer is open, so it cannot close the drawer unexpectedly. No change.
+  - `FindingsFilter` listens for "/" on the document. With the drawer open and focus outside a field, "/" focuses the search box behind the backdrop; Angular's `@HostListener('document:keydown')` does the same. Not in the criteria; left as Angular.
+  - No test in `tests/` pins `src/routes/reports/+page.svelte` (grep of `routes/` and `+page` after the merge: only `src/routes/+layout.ts` and `FindingsTable.svelte`, both kept). The move does not touch a pinned path.
+
+### Fresh read: gap
+- Exit criterion "a helper with fresh context read the design": not met. The brief has no "Specialists" line, so this lead cannot start a helper. The lead's re-read (above and in "Fresh read") stands in; every finding is resolved. Same gap as card #31.
+
+### Exit criteria
+- Numbered criteria written by a person on the card: AC1-AC7, taken by the person's "OK".
+- Design and roadmap committed on the branch: 339a63d, and this section.
+- Fresh read: gap, recorded above.
