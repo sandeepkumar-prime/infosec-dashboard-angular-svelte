@@ -55,3 +55,70 @@ One slice a person can try: open `/reports`, click Export CSV, open the file; fi
 ### Notes and risks
 
 - Open pull requests #53 (card #46) and #60 (card #49) change the shared browser helper; if they merge first, this card's tests use the new helper. Per the pin cascade seen before (usage note P-46), this card's "existing tests unchanged" test should pin test files only, not shared helpers.
+
+## Plan, the card lead, 2026-12-03
+
+Plan had room (no card in Plan); the card was claimed and moved Ready to plan -> Plan by hand with `gh` (no move script into a working stage). Branch `card/33-csv-export`, clone `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-33/work` (the brief's `#` worktree in the programme folder was not used: no remote there, and Vite fails on `#` paths).
+
+### Proposed criteria (drafts; the person's answer decides them)
+
+Not yet the person's. They become the criteria only on the person's answer, and are then copied word for word onto the card's description.
+
+- AC1 On `/reports` with no filters, clicking "⭳ Export CSV" downloads `security-findings-<today>.csv` (today: the UTC day of the machine's clock) holding the header and 30 rows in the table's current order, and a green toast says "Exported 30 findings to security-findings-<today>.csv" (F1).
+- AC2 The file's first line is `ID,Title,Severity,Status,Domain,Asset,Owner,CVSS,Discovered On,Due Date`, the F-1001 row is `F-1001,Remote code execution in Apache Struts,Critical,Open,Application Security,web-app-07,Priya Sharma,9.8,2026-10-28,2026-11-11`, lines end with CR LF with none after the last, and there is no byte-order mark (F2, F3).
+- AC3 With Severity = Critical the file holds the 5 Critical rows only; after a click on a column header the file's rows follow the table's new order (F4).
+- AC4 With search `zzz`, clicking Export CSV downloads nothing and shows a red toast "No findings to export" (F5).
+- AC5 The Angular service's three unit tests have Svelte counterparts that pass: header plus one row per finding, commas and quotes escaped per RFC 4180, and the dated file name (F6).
+- AC6 The button reads "⭳ Export CSV", has the primary button style, sits at the right of the page title, and is always enabled.
+- AC7 The app builds and type-checks (`npm run check`, standing for the reference's type check in `tsconfig.json`, run by `build:prod`); the existing tests are unchanged and pass, and the new tests pass, in the pipeline on Node 24.
+
+Reference gates (`.prime/facts.md`): test runner Karma/Jasmine (`karma.conf.js`) - carried over as Vitest, the programme's runner, by AC5; type checking (`tsconfig.json`) - AC7; linting - none in the reference, not carried over; coverage thresholds - none in the reference (`karma.conf.js`), not carried over.
+
+Consequence (proposed, to be confirmed): contained - a browser-only download of mock data; no stored data, security, money or other teams' code.
+
+### Design
+
+A verbatim port of Angular `CsvExportService` as pure functions, and one button on `/reports`.
+
+- `src/lib/core/services/csv-export.ts`: `CSV_COLUMNS`, `escape`, `toCsv`, `buildFileName(date = new Date())`, `download(findings)`, the same bodies as Angular `csv-export.service.ts` (no class: the programme keeps logic in services and pure functions, as `finding-query.ts` does). `download` builds the Blob (`text/csv;charset=utf-8;`), clicks a temporary `<a download>`, revokes the URL and returns the file name.
+- `src/routes/reports/+page.svelte`: in `.page-header`, after the title block, `<button type="button" class="btn btn-primary" onclick={exportCsv}>⭳ Export CSV</button>`; `exportCsv()` as Angular `reports.component.ts:107-114`: no rows -> `notifications.show('No findings to export', 'error')` and return; else `const name = download(rows)` and `notifications.show(\`Exported ${rows.length} findings to ${name}\`, 'success')`. `rows` is the page's existing `$derived(applyQuery(...))`, so the export is exactly what the table shows. The header comment's "The Export CSV button ... come with their own cards" is updated. `.page-header` already lays its children out with space between (check in Build against `app.css`; add nothing if it already places the button right).
+- Nothing else changes: the toast store and `Toast.svelte` (#29), `applyQuery` (#30, #31) and `.btn-primary` are used as they are.
+
+### Roadmap
+
+Test design (tests committed before any build):
+1. `tests/acceptance/card-33/` with one file per criterion, names starting `AC1-` ... `AC7-`, and a helper `export.js` that reuses `card-36/browser.js` (`openApp`, `Page.send`) unchanged. A download is captured with CDP `Browser.setDownloadBehavior` (`behavior: 'allowAndName'` or `allow`, `downloadPath` in an `mkdtemp` folder, `eventsEnabled: true`), waiting for the file to appear; probe first whether the page-target socket accepts the Browser domain, and fall back to the deprecated `Page.setDownloadBehavior` if not. The file is read as bytes, so AC2's CR LF and no-BOM checks see the real file.
+2. "Today" in AC1: the test takes the UTC date just before and just after the click and accepts either, so a run across midnight UTC does not fail.
+3. AC4 waits a fixed short time after the click and asserts the download folder is empty and the red toast shows.
+4. AC5: `src/lib/core/services/csv-export.test.ts`, the three Angular specs ported one to one (mock data from `../data/mock-security-data`).
+5. AC7: the pin of existing tests pins test files only (`tests/acceptance/**/*.test.*` and `src/**/*.test.ts` as on main), not shared helpers (P-46), plus the build and `npm run check`.
+6. Check the new browser tests against the Angular reference app as well where they can run there (the reference build in `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-34/angular-ref`), so a test that cannot pass even on Angular is found before Build (lesson of card #32, usage note P-64). If it cannot be run, say so in the card file.
+7. Red run: locally and in the pipeline on the test commit, the new tests fail because the button and module are missing; open the draft pull request.
+
+Build:
+8. Add `csv-export.ts`; run AC5.
+9. Add the button and `exportCsv()` to `/reports`, update the header comment; run AC1-AC4, AC6.
+10. `npm run build`, `npm run check`, `npm test`; push; the pipeline on the latest commit passes with the acceptance tests unchanged; mark the pull request ready.
+
+### Decisions taken (the lead's own, SA-3)
+
+- Pure functions rather than a class: matches `finding-query.ts` and the local rule "business logic in services and pure functions".
+- Download captured via CDP into a temporary folder rather than by stubbing `URL.createObjectURL` in the page: it proves a file is really written, with its bytes.
+- Merge order: card #32 (drawer) also edits `src/routes/reports/+page.svelte`. Whichever merges second rebases its branch by merging main (no history rewrite); the edits touch different parts of the page (header vs. table).
+
+### Fresh read of the design
+
+No Specialists in the brief, so no helper with fresh context could be started (usage note P-26). The lead re-read this section against the criteria and the Angular sources in a later turn. Findings, each resolved:
+
+1. The Angular button has `type="button"` (`reports.component.html:6`); the design left it out. Resolved: the Svelte button is `<button type="button" class="btn btn-primary" onclick={exportCsv}>⭳ Export CSV</button>`.
+2. AC6's "at the right of the page title": `.page-header` in `src/app.css:48-55` is `display: flex; justify-content: space-between`, so a second child sits at the right with no new CSS. Resolved: no style change.
+3. AC5's mock data import: the Svelte file is `src/lib/core/data/mock-security-data.ts` (imported as `../data/mock-security-data`, as `security-data.ts` does). Resolved: the ported spec imports it that way.
+4. `download` revokes the object URL right after `click()`, as Angular does; a browser could in principle cancel the download. Kept as Angular (behaviour to keep); roadmap step 6 runs the download test on the Angular app too, so a capture problem shows on both sides before Build.
+5. `rows` is a Svelte `$derived` array whose items are reactive proxies; `toCsv` only reads fields, so the bytes are the same. Resolved: no copy needed; AC2 checks the bytes.
+6. Every proposed criterion maps to a test (AC1-AC6) or the pipeline and the diff (AC7); none depends on an open answer, and AC7 counts no tests. No finding open.
+
+### Where Plan stands
+
+- Design, roadmap and fresh read: committed on `card/33-csv-export`.
+- Open: the person's answer on the Plan question (the four as-Angular choices of Assess, criteria AC1-AC7 as drafted above, consequence `contained`). The card is parked in Plan, labelled `blocked`, and its Owning agent cleared so the next run can take it (usage note P-59).
+- Next step on the answer: copy the criteria word for word onto the card's description, write the `Consequence:` line here, commit, `prime-done` Plan -> Ready for test design, then Test design from roadmap step 1.
