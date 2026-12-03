@@ -137,6 +137,16 @@ Same code, three pipeline runs: 88 s (run 47051455640 on 36ffed5), 139 s and 106
 - PR #60 targets main and still shows card #46's commits until PR #53 merges; then this branch is rebased on main.
 - Gap kept from Test design: no test for `openApp`'s Chrome-failed-to-start path.
 
+## Build (after the person's answer), the card lead, 2026-12-03
+
+The person answered "OK" (2026-12-03 12:05Z) to the Build question: AC3's Test step limit is raised to 140 s and the card goes to review. The card's description now says so. No code changed after 49e886a; this section is the only change in the final commit.
+
+### Build exit criteria, on the final commit
+- Pipeline on the latest commit passes, acceptance tests unchanged: the run on this section's commit is linked in the done comment (the Test step time is read there against 140 s). Before it, run https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47053001876 on 49e886a: success, Test step 06:49:45 to 06:51:14, 89 s. Fixed-code runs so far: 88, 139, 106, 116, 89 s, all within 140 s. `tests/acceptance/card-49` unchanged since b6053b4.
+- Pull request ready for review: PR #60, not a draft.
+- Gaps kept: no test for `openApp`'s Chrome-failed-to-start path; PR #60 still shows card #46's commits until PR #53 merges (then rebase on main). Local `afterAll` hook timeouts are risk #61, not this card's.
+- Worked in a fresh clone at `.prime/tmp/#49/work` (the programme folder has no remote); no tests were run from it, so the `#` in the path did not matter.
+
 ## Checkpoint, the card lead, 2026-12-03 (context past half its budget; superseded by Build above)
 - Where: Test design done; card moved to Ready to build and released. Next: Build.
 - Clone: `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-49/work` on `card/49-test-server-late-requests` (not the brief's `#` worktree).
