@@ -5,7 +5,7 @@
  * and `applyQuery` here so they do not read as array methods at the call site; behaviour is unchanged.
  */
 import { DEFAULT_APP_CONFIG, type AppConfig } from '../config/app-config';
-import { SEVERITY_RANK, type Finding, type FindingFilter, type SortColumn, type SortState } from '../models/security.models';
+import { FINDING_STATUSES, SEVERITIES, SEVERITY_RANK, type Finding, type FindingFilter, type SortColumn, type SortState } from '../models/security.models';
 import { isOverdue } from './security-data';
 
 export const DEFAULT_FILTER: FindingFilter = {
@@ -58,6 +58,26 @@ export function applyQuery(
   config: Readonly<AppConfig> = DEFAULT_APP_CONFIG,
 ): Finding[] {
   return sortFindings(filterFindings(findings, filter, config), sort);
+}
+
+/**
+ * Query parameters fully define the initial filter; no parameters means the default filter (Angular
+ * reports.component.ts `applyQueryParams`). Unknown values count as All; search is never in the address.
+ */
+export function filterFromParams(params: URLSearchParams): FindingFilter {
+  const severity = params.get('severity');
+  const status = params.get('status');
+  return {
+    ...DEFAULT_FILTER,
+    severity: SEVERITIES.find((s) => s === severity) ?? 'All',
+    status: FINDING_STATUSES.find((s) => s === status) ?? 'All',
+    overdueOnly: params.get('overdue') === 'true',
+  };
+}
+
+/** Whether any filter differs from the default (Angular findings-filter `hasActiveFilters`). */
+export function hasActiveFilters(filter: FindingFilter): boolean {
+  return !!filter.search || filter.severity !== 'All' || filter.status !== 'All' || filter.overdueOnly;
 }
 
 /** Clicking the active column toggles direction; a new column starts ascending. */
