@@ -23,9 +23,9 @@ const EXISTING = {
   'tests/acceptance/card-36/AC5-tab-titles.test.js': '3b2a479b08a07f49891d8b7227c2774c0c3dd706',
   'tests/acceptance/card-36/AC6-navigation-without-reload.test.js': 'b8eb800e1c0b305425c03f90973bf96d08a87bec',
   'tests/acceptance/card-36/AC7-ported-angular-shell-tests.test.js': '0db255fc71846749e9ac00b1354dfff2b8cad459',
-  'tests/acceptance/card-36/AC8-builds-existing-tests-unchanged.test.js': 'ef1d5a5d53d6d95ac7c59e73a42ed7b69d32379b',
-  'tests/acceptance/card-36/browser.js': '0b40197813eb0c79a6735ad3461c08162ff955d4',
-  'tests/acceptance/kit-build.js': 'eb8816edca154bcd049212deee1b190278294727',
+  'tests/acceptance/card-36/AC8-builds-existing-tests-unchanged.test.js': '040131057e8592eee155330ade46fb6ef8834364',
+  'tests/acceptance/card-36/browser.js': '003e6edc141d6caf74d43b3efbb70a6c5f1a5cf4',
+  'tests/acceptance/kit-build.js': '84306ffece2dfe4769978cdca05df3f44ee100cd',
   'tests/acceptance/workflow.js': '3912861cc8691985912a6d4697143dae1740da3f',
 };
 

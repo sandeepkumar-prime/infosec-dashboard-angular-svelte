@@ -17,10 +17,10 @@ import { root } from '../workflow.js';
 const BROWSER = ['tests/acceptance/card-36/browser.js', 'e11bd51756a983ed61d0bb399e4965f0598fe37f'];
 
 const PINS = [
-  ['tests/acceptance/card-27/AC8-builds-existing-tests-unchanged.test.js', 'f04812a5e4522c4757297cfde5c0c7ea5bfc2997'],
-  ['tests/acceptance/card-28/AC7-builds-existing-tests-unchanged.test.js', 'ad030b0606cab52b238510fd0c9dd0963c3b4ba4'],
-  ['tests/acceptance/card-29/AC6-builds-existing-tests-unchanged.test.js', '0582fe60b0dbce05cd323ef1b0456c2bd02f5057'],
-  ['tests/acceptance/card-42/AC4-existing-tests-unchanged.test.js', 'e64c0ecfcc25aefea71adab19d330545aa3f6d11'],
+  ['tests/acceptance/card-27/AC8-builds-existing-tests-unchanged.test.js', 'c75bef63a3615747289c144a9aa8e2a594e17645'],
+  ['tests/acceptance/card-28/AC7-builds-existing-tests-unchanged.test.js', '1c11252170ad76c4dfd59ecfff470c3494245d3c'],
+  ['tests/acceptance/card-29/AC6-builds-existing-tests-unchanged.test.js', 'c123e0e6c70cbbbba570d72f796b32aeab8a9d74'],
+  ['tests/acceptance/card-42/AC4-existing-tests-unchanged.test.js', '01c457f314c94e60faed7b753c35605d8b2dc58a'],
 ];
 
 const EXISTING = {
@@ -64,11 +64,11 @@ const EXISTING = {
   'tests/acceptance/card-36/AC5-tab-titles.test.js': '3b2a479b08a07f49891d8b7227c2774c0c3dd706',
   'tests/acceptance/card-36/AC6-navigation-without-reload.test.js': 'b8eb800e1c0b305425c03f90973bf96d08a87bec',
   'tests/acceptance/card-36/AC7-ported-angular-shell-tests.test.js': '0db255fc71846749e9ac00b1354dfff2b8cad459',
-  'tests/acceptance/card-36/AC8-builds-existing-tests-unchanged.test.js': 'ef1d5a5d53d6d95ac7c59e73a42ed7b69d32379b',
+  'tests/acceptance/card-36/AC8-builds-existing-tests-unchanged.test.js': '040131057e8592eee155330ade46fb6ef8834364',
   'tests/acceptance/card-42/AC1-close-waits-for-chrome.test.js': '4f2c24389bf04cb9ad4f7687a5fa667e1b546170',
   'tests/acceptance/card-42/AC2-profile-removal-retried.test.js': 'b9174581048dcc7bc9341f9d87fb8563fe8aebf6',
   'tests/acceptance/card-42/AC3-workaround-gone.test.js': 'c7b0a747254fb8b130b68b3f23afe99a8de02a63',
-  'tests/acceptance/kit-build.js': 'eb8816edca154bcd049212deee1b190278294727',
+  'tests/acceptance/kit-build.js': '84306ffece2dfe4769978cdca05df3f44ee100cd',
   'tests/acceptance/workflow.js': '3912861cc8691985912a6d4697143dae1740da3f',
   // Not tests, but where a fix that only limits parallel test files would go: kept as on main.
   'vite.config.js': '753e109e68a2303a057f80810c42bee72a9b9fb3',

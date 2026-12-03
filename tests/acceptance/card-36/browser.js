@@ -291,7 +291,7 @@ export async function openApp() {
   try {
     browser = await launchChrome();
   } catch (e) {
-    server.close();
+    await server.close();
     removeCopy(copy);
     throw e;
   }
@@ -301,11 +301,16 @@ export async function openApp() {
     pid: browser.pid,
     profile: browser.profile,
     // Waits for Chrome and its helpers to exit before removing its profile, so their last writes can
-    // neither fail the removal nor put the folder back after it.
+    // neither fail the removal nor put the folder back after it. Only then does the server stop and answer
+    // its open requests, and only after that is the build copy deleted, so no request can find its files
+    // gone. If Chrome's close fails, the server and the copy still go, and Chrome's error is thrown.
     close: async () => {
-      server.close();
-      removeCopy(copy);
-      await browser.close();
+      try {
+        await browser.close();
+      } finally {
+        await server.close();
+        removeCopy(copy);
+      }
     },
   };
 }
