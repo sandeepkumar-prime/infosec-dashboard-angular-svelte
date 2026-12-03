@@ -84,3 +84,21 @@ No finding left open.
 ### Decisions taken
 - Worked again in the clone at `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-49/work`, not the brief's worktree (same reasons as Assess: the programme folder has no remote and no app; `#` in a path breaks Vite).
 - Pins: SA-2 says existing tests stay unchanged; the person has allowed pin refreshes for cards #27, #28, #29, #42 and #46 one card at a time, so this is asked, not assumed (question item 2).
+
+## Test design, the card lead, 2026-12-03
+
+Tests in `tests/acceptance/card-49/` (helpers `site.js`, `serve-child.js`; no new dependency):
+
+| Criterion | Test | Fails before the fix because |
+|---|---|---|
+| AC1 | `AC1-close-order.test.js` AC1.1 Chrome has exited before the server is told to stop; AC1.2 the server has finished open requests and closed (its `close` event) before the build copy is deleted; AC1.3 the copy is gone once `close()` settles. Observes through a wrapped `node:fs` `rmSync` and `http.Server.prototype.close`, with `process.kill(pid, 0)` for Chrome | Today's order is server close, copy deleted, then Chrome: AC1.1 and AC1.2 fail (events recorded in the failure message) |
+| AC1 | `AC1-server-close-waits-for-open-requests.test.js` AC1.1 `close()` does not settle while a half-sent request is open, and the request is still answered 200; AC1.2 a new connection is refused once closing; AC1.3 a kept-alive idle connection does not hold `close()` up (under 2 s) | Today's `close()` returns the server object, not a promise, so it "settles" at once: AC1.1 fails |
+| AC2 | `AC2-missing-file-error-response.test.js` AC2.1 whole build folder deleted, AC2.2 file and `index.html` missing: the answer is an error status (400 or above) and the server process is still running with nothing on stderr. The server runs in a child process so the exception it throws today cannot fail this run | Today the handler throws ENOENT: the child dies and the request gets no response (UND_ERR_SOCKET) |
+| AC3 | `AC3-existing-tests-unchanged.test.js` AC3.1 every existing test file, helper and the test configuration has its blob id at 0fa1273, except the two helpers and the seven pin files, which may differ only by the ids of the changed helpers and pin files (the person's exception); AC3.2 the server still serves an existing file with its type and `index.html` for any other path | Passes before (kept behaviour); the pins' sensitivity is shown in Build by editing one pinned file |
+| AC3 | Pipeline: all tests pass, Test step at most 94 s | Read from the pipeline run on the pull request in Build |
+
+Local run on the unfixed code (Node 24, `npx vitest run tests/acceptance/card-49`): 6 failed, 4 passed, as in the table (`.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-49/td-card49-before.log`, `td-card49-before-2.log`). All 8 existing pin test files still pass with the new files added (`td-pins.log`, 17 of 17).
+
+Decisions:
+- AC2 is tested in a child process: in a vitest worker the uncaught exception would fail the whole run rather than one test.
+- No test for the error path of `openApp` (Chrome fails to start): forcing it needs a fake Chrome and a long start timeout; covered by design and review, noted as a gap.
