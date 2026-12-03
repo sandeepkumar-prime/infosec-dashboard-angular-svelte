@@ -138,8 +138,8 @@ class Page {
 // slot does not count against Chrome's start-up time.
 const SLOTS = join(tmpdir(), 'securescope-chrome-slots');
 const SLOT_COUNT = Math.max(1, availableParallelism());
-const START_WAIT = 30000;
-const START_TRIES = 2;
+const START_WAIT = 20000; // SENSITIVITY (not for commit)
+const START_TRIES = 1;
 const STOP_WAIT = 30000;
 
 // Settles as `promise` does, or rejects after `ms`.
@@ -252,7 +252,7 @@ async function startChrome() {
 export async function launchChrome() {
   const errors = [];
   for (let attempt = 1; attempt <= START_TRIES; attempt++) {
-    const slot = await takeSlot();
+    const slot = null; // SENSITIVITY (not for commit)
     let started;
     try {
       started = await startChrome();
@@ -261,7 +261,7 @@ export async function launchChrome() {
       if (e instanceof AggregateError) break;
       continue;
     } finally {
-      releaseSlot(slot);
+      if (slot) releaseSlot(slot);
     }
     const { chrome, group, profile, ws, page } = started;
     return {
