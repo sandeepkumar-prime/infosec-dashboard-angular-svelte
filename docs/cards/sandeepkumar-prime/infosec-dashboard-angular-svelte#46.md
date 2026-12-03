@@ -258,3 +258,19 @@ Review (comment IC_kwDOV0iuN88AAAABt5mTTw): AC2's existing-tests list stopped at
 - Pipeline passes on the latest code commit: yes (47093351846). This card-file commit gets its own run, checked before the move.
 - Acceptance tests unchanged: AC1 yes; AC2 was extended at the reviewer's request (more files pinned, nothing loosened).
 - PR #53 ready for review: yes.
+
+### AC3 on the final commit: not met (correction to the exit criteria above)
+Measured as the baseline was (run created to run updated; card #42's run 46885412553 = 92 s):
+
+| Run | Commit | Seconds | `npm test` |
+|---|---|---|---|
+| main 47011201300 attempt 1 | 6b1396a | 94 | |
+| main 47011201300 attempt 2 (11:18Z, same hour as below) | 6b1396a | 89 | 65.8 s |
+| 47093351846 | 5f57e97 (code) | 114 | 90.4 s |
+| 47093775585 attempt 1 | 5d176af (card file only) | 140 | 114.5 s |
+| 47093775585 attempt 2 | 5d176af | 142 | |
+| 47093775585 attempt 3 | 5d176af | 159 | 125.3 s |
+
+Earlier: 0fa1273 103 s, d78d0a4 116 s. All pass (179 of 179). Limit 122 s; three samples on the final commit are 140 to 159 s (median of the four on this code 141 s).
+Where the time goes (attempt 3 against main attempt 2): `card-46/AC1-parallel-chrome-startup.test.js` takes 60.7 s (24 sessions, AC1.4's injected 3 s slowdown per Chrome beyond 4), and browser files that run beside it slow down while they queue at the start-up gate (card-30 AC2-row-contents 12.2 -> 28.5 s, card-29 AC5-toasts 18.4 -> 31.5 s, card-28 AC2-findings-trend 3.8 -> 25.0 s).
+The extra time is mostly the proof itself (AC1's load test), not the fix. Build cannot change the tests (charter, SA-2), so AC3 needs the person: one question asked on the card. Logs: programme folder `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-46/run-47093775585-a3.log`, `run-main-a2.log`.
