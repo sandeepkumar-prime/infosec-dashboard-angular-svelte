@@ -35,11 +35,13 @@ export function emptyState(page) {
   return page.eval(`document.querySelector('table.findings-table td.empty-state')?.textContent.trim() ?? null`);
 }
 
-// A real mouse click at the centre of the element a JavaScript expression returns.
+// A real mouse click at the centre of the element a JavaScript expression returns, scrolled into view first
+// (a click outside the 1280x800 window reaches nothing, as for a person who has not scrolled).
 export async function clickAt(page, expression) {
   expect(await page.eval(`!!(${expression})`), `an element for ${expression}`).toBe(true);
   const box = await page.waitFor(
     `(() => { const el = ${expression}; if (!el) return null;
+      el.scrollIntoView({ block: 'center', inline: 'center' });
       const r = el.getBoundingClientRect(); return r.width && r.height ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null; })()`,
     5000,
   );
