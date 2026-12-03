@@ -168,3 +168,39 @@ The context budget passed half during Test design, so this lead stops at Ready t
 ### Decisions taken
 - `close()` 30 s rather than 10 s (above). The rare race between two workers both taking over the same stale slot can admit one start-up too many; it cannot block, so left as is.
 - Did not wait longer than about 50 minutes for Actions: the gap is outside the card and the charter says record it and go on.
+
+## Build (after Verify's send-back), the card lead, 2026-12-03
+
+### The send-back
+Verify (2026-12-03 01:49Z): Tess sent back, Scully accepted; combined SEND_BACK. "AC1's load test is not sensitive: with the fix undone it passed on 4-CPU Linux and macOS. Make AC1's load test fail on the old start-up path."
+
+### What changed
+- Main (6b1396a, card #30 merged) merged into the branch (2c37211, a merge, no rewrite).
+- 8f47e12: **AC1.4 added** to `tests/acceptance/card-46/AC1-parallel-chrome-startup.test.js`; AC1.1 to AC1.3 are unchanged, the helper is unchanged. AC1.4 starts the same `max(24, 2 x CPUs)` sessions at once through `launchChrome()`, but Chrome is started through a small shell wrapper (via `CHROME_PATH`, which `chromePath()` already honours) that, before it becomes Chrome (`exec`, so the pid is Chrome's), sleeps 3 s for every Chrome beyond the CPU count that is starting beside it (profile exists, no `DevToolsActivePort` yet). This makes the CPU queue the pipeline showed certain instead of left to chance: with the old path (all at once, one 20 s wait) the late starters sleep 36 s or more and time out; a launcher that starts no more than the CPUs at once never sleeps. Why add rather than change AC1.2: the person's criterion is unchanged and AC1.2's real-load check still stands; a stricter test beside it is what the send-back asked for, and the Build exit criterion's "acceptance tests unchanged" is kept for AC1.1 to AC1.3 and AC2.
+
+### Proof
+| Run | Commit | AC1.2 (real load) | AC1.4 (queued Chrome) |
+|---|---|---|---|
+| pipeline 47019909178 | 8f47e12, the fix | pass, 38.6 s | **pass**, 10.2 s |
+| pipeline 47019894864 (throwaway PR #58, closed) | 0b261f3, old start-up path: no gate, one 20 s wait, no retry | pass, 17.1 s (as Tess found) | **fail**: 14 of 24 "Timed out waiting for Chrome" |
+| local, macOS 8 CPUs, loaded | fix | pass | pass (`sendback-ac1-fixed.log`) |
+| local, same | old path | fail | **fail**: 10 of 24 "Timed out waiting for Chrome" (`sendback-ac1-old.log`) |
+
+Logs in the programme folder's `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-46/`. So AC1 now fails on the old start-up path on the pipeline's runner, for the card's own failure message.
+
+### Pipeline on 8f47e12 (run 47019909178)
+178 of 179 tests pass, 54 of 55 files. The one failure is **card #30 AC6.1** (merged to main after this card was planned): it pins `browser.js` (e11bd51) and the three pin files that follow it (card #27 AC8, #28 AC7, #29 AC6) by blob id, so all four ids differ on this branch. The person's answer of 2026-12-02 allowed exactly the pins in four earlier cards (#27, #28, #29, #42) to follow; card #30's is a fifth, and risk #51 says each such exception is the person's until fix card #52. So it is asked, not done. Duration: 112 s from start to end (AC3: at most 92 + 30 = 122 s), `npm test` 93.7 s.
+
+### Criteria
+| Criterion | Test | Result |
+|---|---|---|
+| AC1 | AC1.1 to AC1.4 | pass on the runner (47019909178); AC1.4 fails on the old path on the runner (47019894864) |
+| AC2 | AC2.1, AC2.2, full run | pins pass; full run 178 of 179, the one failure card #30's pins (question) |
+| AC3 | observed | 112 s against 122 s allowed |
+
+### Question asked (one item)
+Card #30 AC6 pins: allow its four ids (`browser.js` and the three pin files) to follow, as for the other four cards, or not (then the card cannot merge until fix card #52 lands). Default: allow.
+
+### Exit criteria
+- Pipeline passes on the latest commit, acceptance tests unchanged: **not yet**, card #30's pins wait on the person's answer. AC1.1 to AC1.3 and AC2 unchanged; AC1.4 added at Verify's request.
+- PR ready for review: PR #53 is ready (not draft).
