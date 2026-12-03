@@ -61,3 +61,11 @@ Yes. One thing a person can try: make a throwaway change to a shared helper and 
 - Application folder and test command: above.
 - Tests passing before the change: 230 of 230 (pipeline run 47108067662).
 - One slice: yes, above.
+
+## Checkpoint, the card lead, 2026-12-03
+
+- Where: Assess done; the card waits in Ready to plan because Plan is full (card #33 is there, limit 1). The claim is released so the next run can start a lead when Plan has room.
+- Learned: the spread comes from pin files pinning helpers and pinning earlier pin files (chain). Card #31's pins already skip helpers but still pin the earlier pin files.
+- Decisions: branch begins at card #46's head; clone path without `#`.
+- Open: merge order with cards #49 and #32 (both change or add pin files).
+- Next step (Plan): propose numbered criteria and a design, for example one list of pinned ids (`tests/acceptance/pins.json` or similar) checked by one test, with each earlier pin file reduced to reading that list, plus behaviour checks for the shared helpers; a refresh step that rewrites only that list. Ask the person one question: the criteria, and the merge order (default: after #46 and #49).
