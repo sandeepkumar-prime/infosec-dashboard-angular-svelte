@@ -135,3 +135,40 @@ Exit criteria:
 - The design and roadmap are committed on the card's branch: sections Design and Roadmap above.
 - A helper with fresh context read the design: not possible (no specialists can be started from this run, usage note P-26); the lead's own later re-read is recorded under "Fresh read of the design", every finding resolved. Gap recorded here and in the done comment.
 - Main `d41b506` (card #46's helper change to `tests/acceptance/card-36/browser.js`, which this card's tests reuse) merged into the branch before Test design; no conflict.
+
+## Test design, the card lead, 2026-12-03
+
+Tests in `tests/acceptance/card-33/`, written before any build, on main `d41b506` merged into the branch:
+
+| Criterion | Test file | Cases |
+|---|---|---|
+| AC1 | `AC1-export-all-rows.test.js` | AC1.1 file name (UTC day before or after the click) and 30 rows in table order; AC1.2 green toast naming count and file |
+| AC2 | `AC2-file-bytes.test.js` | AC2.1 header; AC2.2 F-1001 row; AC2.3 CR LF, no bare LF, none after the last line; AC2.4 no byte-order mark (first bytes `ID,`) |
+| AC3 | `AC3-filter-and-sort-followed.test.js` | AC3.1 Critical gives F-1001..F-1005; AC3.2 CVSS header click, file follows the table; AC3.3 Critical plus Due Date click |
+| AC4 | `AC4-nothing-to-export.test.js` | AC4.1 search `zzz`: red toast, no .csv after 2 s |
+| AC5 | `AC5-ported-csv-export-specs.test.js` | AC5.1-AC5.3, the three Angular specs with the same expected values |
+| AC6 | `AC6-export-button.test.js` | AC6.1 text, `type="button"`, `btn btn-primary`, navy on white; AC6.2 in the page header, right of the title, at the header's right edge; AC6.3 enabled with all rows, a filter, and no rows |
+| AC7 | `AC7-builds-existing-tests-unchanged.test.js` | AC7.1 the 67 existing test files pinned (blob ids on `d41b506`, test files only, no helpers, per usage note P-46); AC7.2 the pipeline runs `npm ci`, build, `npm run check`, `npm test` on Node 24 (`.nvmrc`); AC7.3 a test file per AC1-AC6. Build and type-check pass is read from the pipeline |
+
+Helper `export.js` reuses cards #29, #30, #31 and #36's helpers unchanged. Downloads are captured with CDP `Browser.setDownloadBehavior` (accepted on the page socket; `Page.setDownloadBehavior` as fallback) into a fresh temporary folder, and read as bytes.
+
+### Runs
+
+- Red run on Svelte (test commit, locally, Node 24): 16 failed, 3 passed (AC7.1-AC7.3) of 19. Each failure is the missing button (`a "⭳ Export CSV" button in the page header`) or the missing module `src/lib/core/services/csv-export.ts`; none is a setup error. Log: programme folder `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-33/plan/red-run.json`.
+- Same browser tests against the Angular reference (`CARD33_APP_DIR` set to the reference build `.prime/tmp/32-verifier-1/angular/dist/securescope-360`): **13 of 13 pass** (AC1-AC4, AC6). So every browser test can pass on the app being copied, and fails on Svelte only for the missing feature (lesson of card #32, usage note P-64). Log: `.../plan/angular-run.json`. This doubles as the sensitivity check: the same tests tell the reference (has the feature) from the Svelte app (has not).
+- AC5 was not run on Angular: it is the Angular spec itself, ported line for line.
+
+### Found while checking against Angular
+
+- In one Angular run, headless Chrome put a stray `downloads.html` (a growing `downloads.html (1).crdownload`, 10 MB after 2 s) into the download folder during AC3.3, beside the right CSV and the right toast. It is not the export's file and its source is unknown (not the page's `<a download>`, whose file and toast were correct). The helper therefore counts only `.csv` files; AC1 still checks the one CSV's exact name, and AC4 checks no CSV is written. To watch in Build: whether it shows on Svelte too.
+
+### Decisions (the lead's own)
+
+- AC5's ported specs live in `tests/acceptance/card-33/` (named `AC5-...`), as card #30's ported specs do, so the test name starts with the criterion number; the roadmap's `src/lib/core/services/csv-export.test.ts` is not used.
+- AC3.2 uses the CVSS header (changes the order of all 30 rows); AC3.3 adds a filter plus a sort.
+
+### Exit criteria
+
+- Every criterion has an acceptance test whose name starts with its number: the table above.
+- Tests committed before any build, draft pull request linked: see the done comment and the commit below.
+- Pipeline on that commit shows the new tests failing: see "Pipeline on the test commit" below.
