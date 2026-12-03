@@ -204,3 +204,26 @@ Card #30 AC6 pins: allow its four ids (`browser.js` and the three pin files) to 
 ### Exit criteria
 - Pipeline passes on the latest commit, acceptance tests unchanged: **not yet**, card #30's pins wait on the person's answer. AC1.1 to AC1.3 and AC2 unchanged; AC1.4 added at Verify's request.
 - PR ready for review: PR #53 is ready (not draft).
+
+## Build (after the person's answer on card #30's pins), the card lead, 2026-12-03
+
+### The answer
+The person replied "OK" (2026-12-03 03:29Z) to the one item: card #30's AC6 pins may follow `browser.js` and the three pin files, as for cards #27, #28, #29 and #42.
+
+### What changed (d78d0a4)
+- `tests/acceptance/card-30/AC6-builds-existing-tests-unchanged.test.js`: exactly four ids follow, nothing else: card #27 AC8 (d66ac90), card #28 AC7 (4c80908), card #29 AC6 (7f33ce7), `card-36/browser.js` (0b40197); the comment names the answer. No other test changed; `git diff 8f47e12 HEAD -- tests/acceptance/card-46` is empty (AC1.1 to AC1.4 and AC2 unchanged since the send-back fix).
+
+### Proof
+- Pipeline run 47029826686 on d78d0a4 (PR #53): **success**, 55 of 55 files, 179 of 179 tests, AC1.4 passes (24 sessions, 16.9 s). Job 1 min 52 s (112 s), `npm test` 95.9 s. Log in the programme folder's `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-46/run-47029826686.log`.
+- Local: card #30 tests and card #46 AC2 pass (37 of 37).
+
+### Criteria
+| Criterion | Test | Result |
+|---|---|---|
+| AC1 | AC1.1 to AC1.4 | pass on the runner (47029826686); AC1.4 fails on the old path on the runner (47019894864) |
+| AC2 | AC2.1, AC2.2, full run | 179 of 179 on the runner |
+| AC3 | observed | 112 s against 122 s allowed |
+
+### Exit criteria
+- Pipeline passes on the latest code commit, acceptance tests unchanged: yes (47029826686). This card-file commit is checked by its own run before the move.
+- PR #53 ready for review: yes (not draft).
