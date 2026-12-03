@@ -25,11 +25,14 @@ const PINS = [
   ['tests/acceptance/card-29/AC6-builds-existing-tests-unchanged.test.js', '0582fe60b0dbce05cd323ef1b0456c2bd02f5057'],
   ['tests/acceptance/card-42/AC4-existing-tests-unchanged.test.js', 'e64c0ecfcc25aefea71adab19d330545aa3f6d11'],
   ['tests/acceptance/card-30/AC6-builds-existing-tests-unchanged.test.js', 'bfa812bf8ade579c7d9095759576c8041b016b66'],
+  // Card #31 (main c5f0239) pins the four pin files above, not the helper; the person's answer of
+  // 2026-12-03 12:32Z lets those four ids follow.
+  ['tests/acceptance/card-31/AC8-builds-existing-tests-unchanged.test.js', '2c861a356b542515cbf046447bebdd6e5791b921'],
 ];
 
 // The pin files whose pin of the browser helper follows it (card #42's pins the helper as it was before
-// card #42 and is unchanged).
-const HELPER_PINS = PINS.filter(([file]) => !file.includes('/card-42/'));
+// card #42 and is unchanged; card #31's does not pin the helper).
+const HELPER_PINS = PINS.filter(([file]) => !file.includes('/card-42/') && !file.includes('/card-31/'));
 
 const EXISTING = {
   'src/lib/core/config/app-config.test.ts': 'def43674cd22db10fc9b738963c6789ba2a795a9',
@@ -75,6 +78,16 @@ const EXISTING = {
   'tests/acceptance/card-30/AC5-ported-finding-query-specs.test.js': 'dc62882905312d7876879e8e1eaf89f1385e0d68',
   'tests/acceptance/card-30/AC5-search-domain-and-overdue-day.test.js': '2dcca72666eaea43d74bc13bfd5b164134d6118a',
   'tests/acceptance/card-30/reports.js': '8097100c6d0be3de024017226dae8967d28bc393',
+  // Card #31, merged at main c5f0239.
+  'src/lib/core/services/finding-query.test.ts': 'd72dd4682da3fd56eca059071a6f5890f3197690',
+  'tests/acceptance/card-31/AC1-search.test.js': '754530b11cd850801f3525682bdbd2f1753cf7b1',
+  'tests/acceptance/card-31/AC2-clear-and-slash-key.test.js': 'bcb862ae849d42b6b999b61753647e25074c8c21',
+  'tests/acceptance/card-31/AC3-severity-status-overdue.test.js': '8ef8c096a0b370db90dbe151d8e968ecd3395129',
+  'tests/acceptance/card-31/AC4-reset-filters.test.js': '15c3059ddef570dc08f35c9f97c7ee0f01951bd6',
+  'tests/acceptance/card-31/AC5-sort-with-filters.test.js': 'fa357eefb557bfbe605db8292827813812b4bdfd',
+  'tests/acceptance/card-31/AC6-address-presets-filters.test.js': 'a5f07cb461ae8e2c2b72852786831f5850a8a9f1',
+  'tests/acceptance/card-31/AC7-dashboard-links.test.js': '080f67269a9d326bcade4061565ed1d590b95f9b',
+  'tests/acceptance/card-31/filters.js': '194ed4fffc468f8eaf5c2f44b9000007f8f4e08a',
   'tests/acceptance/card-36/AC1-root-and-unknown-paths-go-to-dashboard.test.js': '9422bc8111b9dbc40490123dcfe252b8de8202c3',
   'tests/acceptance/card-36/AC2-header.test.js': '96b21174c2e721b3be239f9c90037b3ae17a7251',
   'tests/acceptance/card-36/AC3-sidebar-links-and-highlight.test.js': 'ba4e8590e0476e4ee1b5c5692c4a057d8e04f252',
