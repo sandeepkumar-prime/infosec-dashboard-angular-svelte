@@ -305,3 +305,23 @@ Merge origin/main; set the four ids in card #31's AC8 (nothing else in it); add 
 - Pipeline passes on the latest commit: yes on its merge with 6b1396a (47095616326); would fail on merge with today's main (above).
 - Acceptance tests unchanged: AC1 yes; AC2 extended only.
 - PR #53 ready for review: yes (not draft).
+
+## Build (after the person's answer on card #31's pins), Ripley, 2026-12-03
+
+### The answer
+"OK" (12:32Z): exactly the four pin-file ids in card #31's AC8 may follow, as for cards #27 to #30.
+
+### What changed (commit 0f858ed)
+- Merged origin/main c5f0239 (card #31) into the branch: clean.
+- `tests/acceptance/card-31/AC8-builds-existing-tests-unchanged.test.js`: only the four ids changed (f04812a->d66ac90, ad030b0->4c80908, 0582fe6->7f33ce7, bfa812b->f53a7ed); 4 lines.
+- This card's AC2 (extended only): card #31's AC8 added to PINS at its main id 2c861a3 (checked with the followed ids put back, so its only allowed change is those four ids); card #31's seven tests, `filters.js` and `finding-query.test.ts` added to EXISTING at main c5f0239; AC2.2 still checks the four helper pins (card #31's AC8 does not pin the helper). AC1 unchanged.
+
+### Proof
+- Pipeline run https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47107490935 on 0f858ed (pull_request, merged with main c5f0239): success, 64 of 64 files, 230 of 230 tests, AC1 (4 tests, 35 s), AC2 and card #31's AC8 pass. Log: programme folder `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-46/run-47107490935.log`.
+- AC3 (the person's answer: up to 75 s over main's run the same day): 162 s (12:37:43Z to 12:40:25Z); main the same day 89 s (47011201300 a2) and 120 s (47099446646, c5f0239): 73 s and 42 s over, within 75 s. Close to the limit against the faster main run.
+- Sensitivity of the AC2 extension: one byte appended to `card-31/filters.js` made AC2.1 fail naming that file (`sens-ac2-31.log`), restored after.
+- Local pin tests (8 files, 17 tests) passed before the push (`pins-31.log`).
+
+### Exit criteria
+- Pipeline passes on the latest commit, acceptance tests unchanged: yes (47107490935); AC1 unchanged, AC2 extended only with card #31's files.
+- PR #53 ready for review: yes (not draft, mergeable).
