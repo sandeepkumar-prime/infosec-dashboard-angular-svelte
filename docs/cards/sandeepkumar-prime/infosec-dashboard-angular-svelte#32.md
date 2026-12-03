@@ -55,3 +55,39 @@ SA-1 (this file is not a "may change" item), SA-2 (existing tests unchanged), SA
 - Application folder and test command on the card: repository root, `npm test`, in the done comment.
 - Tests passing before the change: 173 of 173 on 6b1396a, in the done comment.
 - One slice: yes, judged above.
+
+## Plan, the card lead, 2026-12-03
+
+### Draft criteria (the person decides; asked on the card)
+- AC1 Clicking a row on `/reports` opens `/reports/<id>` with the address's query string kept; a "Finding details" drawer slides in from the right over a dimmed backdrop, the table stays behind it and the clicked row is highlighted. Opening `/reports/F-1001` directly shows the table with the drawer open.
+- AC2 The drawer for F-1001 shows its ID, title, Critical badge, Open status, "Overdue by 7 days", Application Security, web-app-07, Priya Sharma, CVSS 9.8, discovered 28 Oct 2026, due 11 Nov 2026, the description, the remediation and one history entry (Open, 28 Oct 2026, 10:00, by Automated Scanner), the same in every time zone. The due text reads "Due in 1 day" for F-1003, "Due today" for F-1017 and "Due in 2 days" for F-1002. History is listed newest first.
+- AC3 `/reports/F-9999` shows "Finding not found" and "No finding exists with ID F-9999."
+- AC4 The ×, a click on the backdrop and the Esc key each close the drawer and return to `/reports` with the same query string; the table is unchanged.
+- AC5 On opening, the status select shows the finding's status and "Update status" is disabled. With another status: "fix" shows "Comment must be at least 10 characters." and 3/300; a cleared comment shows "Comment is required."; the comment takes at most 300 characters. With the same status and a valid comment: "Select a status different from the current status." The button is enabled only when the status differs and the comment has 10 to 300 characters.
+- AC6 Submitting Resolved with "Patched Struts to 2.5.33" on F-1001 shows a green toast `Finding F-1001 updated to "Resolved"`; the badge becomes Resolved and the overdue styling goes; a new top history entry shows Resolved, the comment and "by Security Analyst"; the form resets with the button disabled; the table row shows Resolved. The Dashboard then shows Critical 3, Resolved Issues 7, overdue banner 3, donut 20 and Application Security 4 open findings. A reload restores the original data.
+- AC7 The existing tests are unchanged and pass, the new tests pass, `npm run check` has no errors, the build succeeds, and the pipeline passes on the pull request.
+
+### Design
+- Route: move `src/routes/reports/+page.{svelte,ts}` to `src/routes/reports/[[id]]/` (an optional parameter), so `/reports` and `/reports/<id>` are one page and the table is not remounted when the drawer opens or closes; the sort and #31's filters keep their state. `page.params.id` gives the selected ID. The catch-all `[...rest]` no longer sees `/reports/<id>`; the static fallback page already serves deep links (card #35).
+- `FindingsTable.svelte`: new optional props `selectedId` and `onRowSelect`; the row gets `class:selected` and an `onclick`, with Angular's CSS for `.selected` (it lives in `findings-table.component.css`).
+- Page: `onRowSelect(f)` -> `goto('/reports/' + f.id + page.url.search)`; close -> `goto('/reports' + page.url.search)`. The drawer is rendered when `id` is set.
+- `src/lib/features/reports/FindingDetail.svelte`: props `id`, `onClose`. `finding = $derived(securityData.findings.find(...))`. Angular's markup and 80 lines of CSS. Esc via `<svelte:window onkeydown>`. Form state: `status`, `comment`, `touched` flags in `$state`; errors and `valid` `$derived`, following Angular's rules (comment errors after the comment is touched or edited; the unchanged-status error after the select is touched or the comment edited). `maxlength=300` on the textarea. Reset status and comment when the ID changes. Submit calls `securityData.updateFindingStatus`, then `notifications.show(..., 'success')` and resets. History shown `history.slice().reverse()`, dates `dd MMM yyyy, HH:mm` in UTC (a small formatter beside `day-month-year.ts`).
+- Constants `COMMENT_MIN_LENGTH = 10`, `COMMENT_MAX_LENGTH = 300` exported from a small `finding-form.ts` with a pure `validateStatusForm` that unit tests can reach.
+- No new dependency.
+
+### Roadmap
+1. Route move to `[[id]]`, row select and highlight (AC1, AC4 parts).
+2. `FindingDetail.svelte` read-only: details, due text, history, not found, close (AC1-AC4).
+3. Form and its validation (`finding-form.ts`, AC5).
+4. Submit, toast and the effects on table and Dashboard (AC6).
+Acceptance tests for AC1-AC7 come first, in Test design, under `tests/acceptance/card-32/`.
+
+### Fresh read
+No Specialists in the brief, so no fresh reader was available; the lead re-read the design against the draft criteria in a later turn. Findings:
+- Moving `+page.svelte` into `[[id]]/` could break a pin in an earlier card's test. Checked: card-30's AC6.1 and card-36's tests pin test files and helpers, not the page's path; card-36 AC1 checks that unknown paths go to the Dashboard, and `/reports/<anything>` is now the drawer, not unknown, which is Angular's behaviour too. Resolved: AC7 runs them all.
+- Card #31 (pull request #59) edits the same page; the move into `[[id]]/` makes its rebase a rename plus a merge. Recorded; whichever merges second rebases.
+- The history time is shown in UTC in Angular (`'UTC'` in the pipe); AC2's "every time zone" holds only if the Svelte formatter uses UTC too. Resolved in the design.
+- The store appends history at the end; the drawer reverses it, as Angular does. Resolved.
+
+### Consequence (proposed, asked)
+Proposed: contained (in-memory mock data in the browser, no persistence, no security, money or other teams' code).
