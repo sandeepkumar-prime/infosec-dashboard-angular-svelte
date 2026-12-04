@@ -11,6 +11,14 @@ import { chromePath } from '../tests/acceptance/kit-build.js';
 export const WIDTH = 1440;
 export const HEIGHT = 1000;
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+// One clock for the whole run: the start of the run's current minute. Every tab's Date starts there and runs at
+// real speed, so a time the app prints (E11's history line) reads the same on both apps, which run seconds apart
+// and could otherwise straddle a minute. Timers are left alone.
+export const CLOCK = Math.floor(Date.now() / 60000) * 60000;
+const CLOCK_SCRIPT = `(() => { const R = Date, at = ${CLOCK}, start = R.now(), now = () => at + (R.now() - start);
+  function D(...a) { return new.target ? (a.length ? new R(...a) : new R(now())) : new R(now()).toString(); }
+  D.prototype = R.prototype; D.now = now; D.parse = R.parse; D.UTC = R.UTC;
+  Object.defineProperty(R.prototype, 'constructor', { value: D, writable: true, configurable: true }); globalThis.Date = D; })();`;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.png': 'image/png', '.txt': 'text/plain' };
 
 // Serves a static build; any path that is not a file gets index.html (both apps are client-side routed).
@@ -91,6 +99,7 @@ class Cdp {
     for (const m of ['Page.enable', 'Runtime.enable']) await page.send(m);
     await page.send('Emulation.setDeviceMetricsOverride', { width: WIDTH, height: HEIGHT, deviceScaleFactor: 1, mobile: false });
     await page.send('Emulation.setTimezoneOverride', { timezoneId: 'UTC' });
+    await page.send('Page.addScriptToEvaluateOnNewDocument', { source: CLOCK_SCRIPT });
     await page.goto(url);
     return page;
   }
