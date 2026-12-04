@@ -188,3 +188,20 @@ Run https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actio
 - AC5.1: remove an export a test imports (for example `readRows` from `card-30/reports.js`) in the working copy; AC5.1 must fail naming the importers. Revert. (AC5.3 already shows the check fails in memory.)
 - AC6.1: change `.nvmrc` to 22; AC6.1 must fail. Revert.
 - AC1/AC3 by hand (roadmap step 5): a comment added to `card-36/browser.js` leaves the whole suite passing; one byte changed in an earlier test file fails AC1.3 and that file's pin tests. Revert.
+
+## Build (part), the card lead, 2026-12-04
+
+Commit ee13a1e: `tests/acceptance/pins.js` (the contract above), `scripts/refresh-pins.mjs`, `"pins:refresh"` in `package.json`, `tests/acceptance/pins.json` (made by `npm run pins:refresh`), and the pin tests of cards #27, #28, #29, #30, #31, #33, #36 and #42 converted. Recipe: a codemod kept in the scratch folder (`.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte#52/scripts/convert-pin.mjs`): `const EXISTING = { path: id }` becomes an array of paths less helpers, the blob-id filter becomes `changedAgainstPins(EXISTING)`, and unused imports go. By hand: card #29's AC6.3 now checks card #28's layout test against the list; card #42's helper-following logic and its AC4.2 (helper pin) are gone.
+
+Local run on ee13a1e's tree (card #52's tests and every pin test): 50 of 57 pass. The 7 failures are all from cards #46 and #49, which are not yet converted (their old checks see the earlier pin files changed).
+
+### Found in Build: a gap in the AC2 test
+
+Cards #46 and #49 also pin `.github/workflows/ci.yml` by id (beside `vite.config.js`). Test design noted only `vite.config.js`, so card #52's AC2.2 allows an id only on a line naming `vite.config.js`; keeping the `ci.yml` pin would fail AC2.2, and dropping it would remove a check AC2 says stays. Tests are not changed without the person: asked on the card (default: widen AC2.2's allowance to the `ci.yml` line too, one-line change in the AC2 test; both files stay pinned in #46 and #49 as today).
+
+## Checkpoint, the card lead, 2026-12-04
+
+- Where: Build, parked on the question above; claim released at the context half-budget.
+- Done: Plan (criteria on the card, consequence contained), Test design (tests 6faa73d, red run 47321700328, PR #65 draft), Build part (ee13a1e).
+- Next step, after the answer: (1) if default, change AC2.2's filter in `card-52/AC2-...test.js` to allow lines naming `vite.config.js` or `.github/workflows/ci.yml`, commit on its own citing the answer; (2) convert card #46's AC2 (keep the `ci.yml` and `vite.config.js` ids; drop BROWSER, PINS, HELPER_PINS, the followed-ids logic and AC2.2; check the test paths with `changedAgainstPins`) and card #49's AC3 (drop HELPERS, PIN_FILES, FOLLOWING, KEPT, `blank`, RECORDED ids of test files; keep the two config ids and AC3.2/AC3.3); run the codemod first for the list; (3) `npm run pins:refresh`; (4) full `npm test`; (5) the sensitivity checks listed in Test design; (6) `git diff --name-only e24135c HEAD -- src tests` for AC2's "no other existing test file changes"; (7) push, read the pipeline, per-file times for AC6; (8) `gh pr ready 65`, Build section, `prime-done --release` to Ready for review.
+- Lint helper for converted pin tests: scratch `scripts/lint-pins.mjs` (unused imports, id lines).
