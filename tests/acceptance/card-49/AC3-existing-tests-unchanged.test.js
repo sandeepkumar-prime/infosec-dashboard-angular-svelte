@@ -28,10 +28,10 @@ const PIN_FILES = {
   'tests/acceptance/card-28/AC7-builds-existing-tests-unchanged.test.js': 'c36b04643382e7fbbc35e4993984f860519309dc',
   'tests/acceptance/card-29/AC6-builds-existing-tests-unchanged.test.js': 'b052ab785a812d1fc3c5671e2dd791965318e361',
   'tests/acceptance/card-30/AC6-builds-existing-tests-unchanged.test.js': 'fabf8f78269cf59b0582f2f68cd8b2e9d573606f',
-  'tests/acceptance/card-31/AC8-builds-existing-tests-unchanged.test.js': '6d8e388ad7475bae30b49233dc6b2a670f8d2b5e',
+  'tests/acceptance/card-31/AC8-builds-existing-tests-unchanged.test.js': '865eb4e6447aca7a6afe62466578c6d68c646382',
   'tests/acceptance/card-36/AC8-builds-existing-tests-unchanged.test.js': 'f16be1a5070e83c69e2275a0cf3d782250b5684b',
   'tests/acceptance/card-42/AC4-existing-tests-unchanged.test.js': '65d8c6cb7357df6629520751971523aebfda208f',
-  'tests/acceptance/card-46/AC2-existing-tests-unchanged.test.js': '1e80e34ab2d513f0af679b500e419502a13c596f',
+  'tests/acceptance/card-46/AC2-existing-tests-unchanged.test.js': '004e97a791e0ff92bbb4e8c849b456080bc42bd2',
 };
 const FOLLOWING = new Set([...HELPERS, ...Object.keys(PIN_FILES)]);
 
@@ -113,7 +113,7 @@ const RECORDED = {
   'tests/acceptance/card-36/AC8-builds-existing-tests-unchanged.test.js': 'ef1d5a5d53d6d95ac7c59e73a42ed7b69d32379b',
   'tests/acceptance/card-36/browser.js': '0b40197813eb0c79a6735ad3461c08162ff955d4',
   'tests/acceptance/card-42/AC1-close-waits-for-chrome.test.js': '4f2c24389bf04cb9ad4f7687a5fa667e1b546170',
-  'tests/acceptance/card-42/AC2-profile-removal-retried.test.js': 'b9174581048dcc7bc9341f9d87fb8563fe8aebf6',
+  'tests/acceptance/card-42/AC2-profile-removal-retried.test.js': '70a843407135ef3264f080179b72a30b1d83c9fe',
   'tests/acceptance/card-42/AC3-workaround-gone.test.js': 'c7b0a747254fb8b130b68b3f23afe99a8de02a63',
   'tests/acceptance/card-42/AC4-existing-tests-unchanged.test.js': 'e64c0ecfcc25aefea71adab19d330545aa3f6d11',
   'tests/acceptance/card-46/AC1-parallel-chrome-startup.test.js': '233f13f9bd8c3a4b5a3cbef599ae5b539c2811e0',

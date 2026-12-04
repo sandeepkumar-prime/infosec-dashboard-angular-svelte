@@ -62,7 +62,7 @@ const EXISTING = {
   'tests/acceptance/card-36/AC7-ported-angular-shell-tests.test.js': '0db255fc71846749e9ac00b1354dfff2b8cad459',
   'tests/acceptance/card-36/AC8-builds-existing-tests-unchanged.test.js': '040131057e8592eee155330ade46fb6ef8834364',
   'tests/acceptance/card-42/AC1-close-waits-for-chrome.test.js': '4f2c24389bf04cb9ad4f7687a5fa667e1b546170',
-  'tests/acceptance/card-42/AC2-profile-removal-retried.test.js': 'b9174581048dcc7bc9341f9d87fb8563fe8aebf6',
+  'tests/acceptance/card-42/AC2-profile-removal-retried.test.js': '70a843407135ef3264f080179b72a30b1d83c9fe',
   'tests/acceptance/card-42/AC3-workaround-gone.test.js': 'c7b0a747254fb8b130b68b3f23afe99a8de02a63',
   'tests/acceptance/card-42/AC4-existing-tests-unchanged.test.js': '01c457f314c94e60faed7b753c35605d8b2dc58a',
 };

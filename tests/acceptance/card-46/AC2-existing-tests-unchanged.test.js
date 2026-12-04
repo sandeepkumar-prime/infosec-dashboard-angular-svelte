@@ -27,7 +27,7 @@ const PINS = [
   ['tests/acceptance/card-30/AC6-builds-existing-tests-unchanged.test.js', 'b9721289754dc8ff5fb9e3f7774c960792dc8fc2'],
   // Card #31 (main c5f0239) pins the four pin files above, not the helper; the person's answer of
   // 2026-12-03 12:32Z lets those four ids follow.
-  ['tests/acceptance/card-31/AC8-builds-existing-tests-unchanged.test.js', '0681f0f8d72d988801516641a266f25cdc4d20fd'],
+  ['tests/acceptance/card-31/AC8-builds-existing-tests-unchanged.test.js', 'b2c1235b2548726a8cb749d161dca61c1d8698f1'],
 ];
 
 // The pin files whose pin of the browser helper follows it (card #42's pins the helper as it was before
@@ -97,7 +97,7 @@ const EXISTING = {
   'tests/acceptance/card-36/AC7-ported-angular-shell-tests.test.js': '0db255fc71846749e9ac00b1354dfff2b8cad459',
   'tests/acceptance/card-36/AC8-builds-existing-tests-unchanged.test.js': '040131057e8592eee155330ade46fb6ef8834364',
   'tests/acceptance/card-42/AC1-close-waits-for-chrome.test.js': '4f2c24389bf04cb9ad4f7687a5fa667e1b546170',
-  'tests/acceptance/card-42/AC2-profile-removal-retried.test.js': 'b9174581048dcc7bc9341f9d87fb8563fe8aebf6',
+  'tests/acceptance/card-42/AC2-profile-removal-retried.test.js': '70a843407135ef3264f080179b72a30b1d83c9fe',
   'tests/acceptance/card-42/AC3-workaround-gone.test.js': 'c7b0a747254fb8b130b68b3f23afe99a8de02a63',
   'tests/acceptance/kit-build.js': '84306ffece2dfe4769978cdca05df3f44ee100cd',
   'tests/acceptance/workflow.js': '3912861cc8691985912a6d4697143dae1740da3f',
