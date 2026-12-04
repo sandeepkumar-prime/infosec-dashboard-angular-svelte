@@ -205,3 +205,32 @@ Cards #46 and #49 also pin `.github/workflows/ci.yml` by id (beside `vite.config
 - Done: Plan (criteria on the card, consequence contained), Test design (tests 6faa73d, red run 47321700328, PR #65 draft), Build part (ee13a1e).
 - Next step, after the answer: (1) if default, change AC2.2's filter in `card-52/AC2-...test.js` to allow lines naming `vite.config.js` or `.github/workflows/ci.yml`, commit on its own citing the answer; (2) convert card #46's AC2 (keep the `ci.yml` and `vite.config.js` ids; drop BROWSER, PINS, HELPER_PINS, the followed-ids logic and AC2.2; check the test paths with `changedAgainstPins`) and card #49's AC3 (drop HELPERS, PIN_FILES, FOLLOWING, KEPT, `blank`, RECORDED ids of test files; keep the two config ids and AC3.2/AC3.3); run the codemod first for the list; (3) `npm run pins:refresh`; (4) full `npm test`; (5) the sensitivity checks listed in Test design; (6) `git diff --name-only e24135c HEAD -- src tests` for AC2's "no other existing test file changes"; (7) push, read the pipeline, per-file times for AC6; (8) `gh pr ready 65`, Build section, `prime-done --release` to Ready for review.
 - Lint helper for converted pin tests: scratch `scripts/lint-pins.mjs` (unused imports, id lines).
+
+## Build, after the person's answer, the card lead, 2026-12-04
+
+- The person's answer (card comment 2026-12-04): "allow the ci.yml id line". Commit 0e1d884 changes only AC2.2's filter in `card-52/AC2-earlier-pin-tests-read-the-list.test.js` to allow a line naming `.github/workflows/ci.yml` beside `vite.config.js`. No other change to card #52's tests since 6faa73d (`git diff --stat 6faa73d HEAD -- tests/acceptance/card-52`: that one file, 3+/2-).
+- d420861: card #46's AC2 and card #49's AC3 read the list (scratch scripts `convert-46.mjs`, `convert-49.mjs`). Both keep their `vite.config.js` and `ci.yml` ids (now in a `CONFIG` map checked with `blobId` from `pins.js`); BROWSER, PINS, HELPER_PINS, the followed-ids logic, card #46's AC2.2 (helper pin), and card #49's HELPERS, PIN_FILES ids, FOLLOWING, KEPT and `blank` are gone. Card #49's AC3.2 (test server) is unchanged.
+- Main moved: card #32 merged (58e01c8). 3745268 merges it and converts card #32's AC7.1 with the codemod (AC2: "any other on main when this card merges"); AC7.2 is unchanged.
+- `npm run pins:refresh` after each step; `pins.json` committed.
+
+### Proof
+
+| Criterion | Proof |
+|---|---|
+| AC1-AC6 | Pipeline https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47360825129 on 3745268: success; build, type-check, 89 of 89 test files, 335 of 335 tests on Node 24 |
+| AC6 time | Same run, per-file times: card #52's AC1 32 ms, AC2 25 ms, AC3 76 ms, AC4 195 ms, AC5 22 ms, AC6 24 ms; pin tests of cards #27 29, #28 18, #29 19, #30 18, #31 30, #32 24, #33 30, #36 27, #42 16, #46 9, #49 93 ms. All under 1 s |
+| AC2 "no other existing test file changes" | `git diff --name-status e24135c HEAD -- src tests scripts package.json .github vite.config.js` on d420861: `package.json`, `scripts/refresh-pins.mjs`, the ten pin tests, `pins.js`, `pins.json`, card #52's files; nothing else. Card #32's pin test came in with main afterwards and is the eleventh |
+
+Local: full suite on d420861's tree, 291 of 291 tests passed, one file failed in `afterAll` (card #28 AC3, browser close timeout under load; passed alone, 3 of 3). After the merge, 331 of 332 (card #27 AC6.2 timed out under load; passed alone, 2 of 2). Both are the known local timing risk; the pipeline ran clean.
+
+### Sensitivity checks (each reverted after)
+
+| Change | Result |
+|---|---|
+| Drop `card-36/AC2-header.test.js` from card #46's pin test | AC2.1 fails for that file (1 failed, 20 passed) |
+| Unexport `readRows` in `card-30/reports.js` | AC5.1 fails naming `card-30/AC2-row-contents` and `card-30/AC3-overdue-rows` as importers |
+| `.nvmrc` set to 22 | AC6.1 fails |
+| Comment appended to `card-36/browser.js` | card #52's tests and every pin test pass (16 files, 57 tests) |
+| One newline appended to `card-36/AC2-header.test.js` | AC1.3, AC1.5, AC3.3 fail and the pin tests of cards #27, #28, #29, #30, #31, #33, #42, #46, #49 fail (12 failed) |
+
+Logs: scratch folder `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte#52/` (`test-full*.log`, `sens-*.log`, `run-47360825129.clean.log`).
