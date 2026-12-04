@@ -3,15 +3,17 @@
   // the result count and the findings table. The address presets the filter: each time it changes, its
   // severity, status and overdue parameters fully define the filter (Angular's queryParamMap subscription);
   // changing a control does not write the address, and Reset removes the parameters (the person's answer on
-  // card #31: as Angular). The sort lives in the page, not in the address. The Export CSV button (the person's
-  // answer on card #30) comes with its own card.
+  // card #31: as Angular). The sort lives in the page, not in the address. Export CSV (card #33) downloads the
+  // rows as shown, filtered and sorted, as Angular's exportCsv().
   // Card #32: `/reports/<id>` (Angular's child route `:id`) opens the finding detail drawer over this page. A row
   // click opens it and closing returns to `/reports`, both keeping the query string (Angular's
   // queryParamsHandling: 'preserve'); the selected row is highlighted.
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
   import type { Finding, FindingFilter, SortColumn, SortState } from '$lib/core/models/security.models';
+  import { download } from '$lib/core/services/csv-export';
   import { applyQuery, DEFAULT_FILTER, DEFAULT_SORT, filterFromParams, nextSort } from '$lib/core/services/finding-query';
+  import { notifications } from '$lib/core/services/notifications.svelte';
   import { securityData } from '$lib/core/services/security-data.svelte';
   import FindingDetail from '$lib/features/reports/FindingDetail.svelte';
   import FindingsFilter from '$lib/features/reports/FindingsFilter.svelte';
@@ -59,6 +61,16 @@
   function onClose() {
     goto(`/reports${page.url.search}`, { noScroll: true });
   }
+
+  // Angular reports.component.ts exportCsv(): nothing to export gives a red toast and no file.
+  function exportCsv() {
+    if (!rows.length) {
+      notifications.show('No findings to export', 'error');
+      return;
+    }
+    const fileName = download(rows);
+    notifications.show(`Exported ${rows.length} findings to ${fileName}`, 'success');
+  }
 </script>
 
 <section class="page">
@@ -67,6 +79,7 @@
       <h1 class="page-title">Security Reports</h1>
       <p class="page-subtitle">Detailed register of security findings across all domains</p>
     </div>
+    <button type="button" class="btn btn-primary" onclick={exportCsv}>⭳ Export CSV</button>
   </div>
 
   <Panel>
