@@ -76,7 +76,7 @@ Branch brought up to main 05c4111 (cards #46 and #33 merged) by a merge commit. 
 
 Evidence that the cost is real and current: card #49's branch (`card/49-test-server-late-requests`, in Ready for review) changes `card-36/browser.js` and `kit-build.js` and so rewrites 8 earlier pin files (`git diff --stat 9568453 origin/card/49-test-server-late-requests -- tests/acceptance`).
 
-### Draft criteria (for the person; not on the card until they answer)
+### Criteria (drafted here; agreed by the person 2026-12-04, now on the card)
 
 - AC1 One list, `tests/acceptance/pins.json`, holds the git blob id of every test file in the repository (`*.test.*` files and the two `.sh` acceptance scripts) and of no shared helper. One test fails, naming the file, when a listed file is missing or differs from its id, or when a test file is not on the list.
 - AC2 Each earlier card's "existing tests unchanged" test (cards #27, #28, #29, #30, #31, #33, #36, #42, #46, and any other on main when this card merges) checks the same test files as before, less the shared helpers, against that list instead of ids written in itself. Its other checks stay as they are. This is the one change to earlier cards' tests this card makes (the person's option 1 on risk #51); no other existing test file changes.
@@ -134,3 +134,12 @@ No fresh-context helper was available: the brief lists no Specialists, so this l
 4. Tests that read helper source for a card's own contract (`card-42/AC2`, `card-42/AC3`, `card-46/AC1`) are not pin tests. Answered: out of this card's scope; AC3 is about pins only.
 5. If card #32, #34 or #49 merges before this card, roadmap step 4 converts its pin file; if after, it converts its own. Either order works; the default only avoids #49 redoing pin lines twice.
 6. AC1 makes every new card add its tests to the list. Answered: that is the "refreshed in one step" the card asks for (one command, AC4); sorted one-line entries keep concurrent cards' merges clean.
+
+## Plan done, the card lead, 2026-12-04
+
+- The person's answer (card comment 2026-12-04 07:10Z): "OK", so all three defaults are theirs: AC1-AC6 as drafted, card #49 merges first, consequence contained.
+- Criteria copied word for word onto the card's description (section "Acceptance criteria").
+- Card #49 has since merged (main e24135c). The branch merged main again, so Test design starts with card #49's changes in: `card-49/AC3-existing-tests-unchanged.test.js` is one more pin file for AC2, and `card-49/site.js` and `card-49/serve-child.js` are two more shared helpers (no test file pins them yet; AC3 and AC5 cover them as helpers). Roadmap step 3 adds card #49 to the files converted.
+- Fresh reader: still none. This lead's brief has no Specialists line either, so it cannot start a helper with fresh context. Exit criterion "a helper with fresh context read the design" is not met for a reason outside the card; the earlier lead's re-read and its six resolved findings stand above. The blind reviewer reads the design with fresh context at Review.
+
+Consequence: contained (test files and one script only; no app code, data, security or other team's code)
