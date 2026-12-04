@@ -243,3 +243,19 @@ and the comment's base from c5f0239 to d41b506. Nothing else. Then: full suite, 
 
 ### Checkpoint
 Learned: the only fault is AC7.1's stale snapshot; the drawer itself had no differences. Decided: merged main, did not touch any test. Open: the person's word on the snapshot refresh. Next step: on "OK", make the edit above in a clone at a path without `#` (Vite cannot load test files from a folder whose path holds `#`), run the suite, push, read PR #62's pipeline, move to Ready for review with `--release`.
+
+## Build closed after send-back, the card lead (Ripley), 2026-12-04
+
+### The person's answer
+"OK" at 02:22Z (https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/issues/32#issuecomment-7398871929), after their word at 02:14Z: refresh only AC7.1's snapshot to main's current test files.
+
+### The change
+`tests/acceptance/card-32/AC7-builds-existing-tests-unchanged.test.js`: the five blob ids set to main d41b506's (card-27/AC8 d66ac903, card-28/AC7 4c80908a, card-29/AC6 7f33ce70, card-30/AC6 f53a7ed6, card-31/AC8 b38b0db7, read with `git ls-tree origin/main`) and the comment's base c5f0239 -> d41b506. Nothing else; no app file and no other test changed. Main has not moved since d41b506.
+
+### Runs (local, Node 24, macOS; logs in `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-32/` in the programme folder)
+- `npm test`, first run: 271 of 271 tests pass, but one file reported an `afterAll` hook timeout (card-32 AC5 `closeApp`, 10 s) under full-suite load (`test-refresh.log`); the known afterAll timing risk, not a test failure.
+- `npm test`, second run: 72 of 72 files, **271 of 271 pass** (`test-refresh-2.log`).
+- Sensitivity: one newline appended to `tests/acceptance/card-30/AC6-builds-existing-tests-unchanged.test.js` -> AC7.1 fails and names that file; restored (`sens-ac7-refresh.log`).
+
+### Pipeline
+Read from pull request #62 on the commit that carries this section; the result is in the done comment.

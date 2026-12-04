@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { root, readWorkflow, allSteps } from '../workflow.js';
 
-// Every existing test file as it was on main c5f0239, the base of the card's branch after card #31 merged
+// Every existing test file as it was on main d41b506, the base of the card's branch after card #46 merged
 // (git blob ids). Test files only: shared helpers (browser.js, reports.js, filters.js and the like) are not
 // pinned, so a later fix to a helper does not force every card's pin to change. That the build, type-check
 // and tests pass is read from the pipeline on the pull request; this test pins what the pipeline runs and
@@ -30,21 +30,21 @@ const EXISTING = {
   'tests/acceptance/card-27/AC7-pipes.test.js': '4ac469a70351ffead6f2cf71cb43c7f322f53a70',
   'tests/acceptance/card-27/AC7-stat-card.dom.test.js': '95aab3f365cd4e00b17faea36b4dc78c482655e5',
   'tests/acceptance/card-27/AC7-store.test.js': 'd4a61722df16b91d212fcb7c21d9ff7ea36bc526',
-  'tests/acceptance/card-27/AC8-builds-existing-tests-unchanged.test.js': 'f04812a5e4522c4757297cfde5c0c7ea5bfc2997',
+  'tests/acceptance/card-27/AC8-builds-existing-tests-unchanged.test.js': 'd66ac90307903d629381a28a46cea47d2d012036',
   'tests/acceptance/card-28/AC1-risk-distribution.test.js': 'e22874d5ebe992a67d4f416dcf86e808e6df40b3',
   'tests/acceptance/card-28/AC2-findings-trend.test.js': 'c8042964a89056bb6f27cceca412b95da9b60d96',
   'tests/acceptance/card-28/AC3-domain-overview.test.js': 'e5b9aa6a4422a3a581c6fb8248fda75c185f3a52',
   'tests/acceptance/card-28/AC4-asset-coverage.test.js': '4dacd0279dcbff0fdf0aa79d85ca09f26e96155f',
   'tests/acceptance/card-28/AC5-active-incidents.test.js': '146892adffc3d78ae311382cda5d12ea12403f4b',
   'tests/acceptance/card-28/AC6-panel-layout.test.js': '18678ada1b49e6fcf121d4d692c2c601fcead902',
-  'tests/acceptance/card-28/AC7-builds-existing-tests-unchanged.test.js': 'ad030b0606cab52b238510fd0c9dd0963c3b4ba4',
+  'tests/acceptance/card-28/AC7-builds-existing-tests-unchanged.test.js': '4c80908a9b36f4f708832f367e0ad6db3a73df82',
   'tests/acceptance/card-29/AC1-recent-alerts-list.test.js': '5c009d937151cf5a424ef44e6ca506469e6d7ea8',
   'tests/acceptance/card-29/AC2-acknowledge.test.js': 'ee38ff51034ae2367773599c5ab85313ed453e4e',
   'tests/acceptance/card-29/AC3-unacknowledged-only.test.js': 'c0d12ba9add59d0c79306aea2bc1f846a6d265b9',
   'tests/acceptance/card-29/AC4-empty-state.test.js': 'da9cfd026e7e379ceeeb35d9eeca1c5d6b1e360f',
   'tests/acceptance/card-29/AC5-toast-store.test.js': '77a26403773a442aeb7908b7664629e26ec8bfe2',
   'tests/acceptance/card-29/AC5-toasts.test.js': '4cdb48f1a6833168c0c48028e92054ae8da6a114',
-  'tests/acceptance/card-29/AC6-builds-existing-tests-unchanged.test.js': '0582fe60b0dbce05cd323ef1b0456c2bd02f5057',
+  'tests/acceptance/card-29/AC6-builds-existing-tests-unchanged.test.js': '7f33ce70fe1552db730346f19849a284548b82f9',
   'tests/acceptance/card-30/AC1-count-and-default-order.test.js': 'cbbabc9114e35b44910af46ebd303d6739d48ec3',
   'tests/acceptance/card-30/AC2-row-contents.test.js': 'e96bb0bb4e5bcbde3567710494bd95a3859c3dd3',
   'tests/acceptance/card-30/AC2-row-title-and-overdue-spacing.test.js': '0207b84b73dc889e35acfbc0895df0868815a3bd',
@@ -53,7 +53,7 @@ const EXISTING = {
   'tests/acceptance/card-30/AC5-empty-state.dom.test.js': 'b123ab442326a853403f7bf4f9c118cf1f7f7338',
   'tests/acceptance/card-30/AC5-ported-finding-query-specs.test.js': 'dc62882905312d7876879e8e1eaf89f1385e0d68',
   'tests/acceptance/card-30/AC5-search-domain-and-overdue-day.test.js': '2dcca72666eaea43d74bc13bfd5b164134d6118a',
-  'tests/acceptance/card-30/AC6-builds-existing-tests-unchanged.test.js': 'bfa812bf8ade579c7d9095759576c8041b016b66',
+  'tests/acceptance/card-30/AC6-builds-existing-tests-unchanged.test.js': 'f53a7ed61e832f0c2c20c0a0b9e0a38aab910f05',
   'tests/acceptance/card-31/AC1-search.test.js': '754530b11cd850801f3525682bdbd2f1753cf7b1',
   'tests/acceptance/card-31/AC2-clear-and-slash-key.test.js': 'bcb862ae849d42b6b999b61753647e25074c8c21',
   'tests/acceptance/card-31/AC3-severity-status-overdue.test.js': '8ef8c096a0b370db90dbe151d8e968ecd3395129',
@@ -61,7 +61,7 @@ const EXISTING = {
   'tests/acceptance/card-31/AC5-sort-with-filters.test.js': 'fa357eefb557bfbe605db8292827813812b4bdfd',
   'tests/acceptance/card-31/AC6-address-presets-filters.test.js': 'a5f07cb461ae8e2c2b72852786831f5850a8a9f1',
   'tests/acceptance/card-31/AC7-dashboard-links.test.js': '080f67269a9d326bcade4061565ed1d590b95f9b',
-  'tests/acceptance/card-31/AC8-builds-existing-tests-unchanged.test.js': '2c861a356b542515cbf046447bebdd6e5791b921',
+  'tests/acceptance/card-31/AC8-builds-existing-tests-unchanged.test.js': 'b38b0db74c87dda3bdb2f561db852e9d71205e02',
   'tests/acceptance/card-36/AC1-root-and-unknown-paths-go-to-dashboard.test.js': '9422bc8111b9dbc40490123dcfe252b8de8202c3',
   'tests/acceptance/card-36/AC2-header.test.js': '96b21174c2e721b3be239f9c90037b3ae17a7251',
   'tests/acceptance/card-36/AC3-sidebar-links-and-highlight.test.js': 'ba4e8590e0476e4ee1b5c5692c4a057d8e04f252',
