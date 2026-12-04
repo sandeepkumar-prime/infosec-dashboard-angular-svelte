@@ -1,7 +1,7 @@
 <script lang="ts">
   // The findings register table, ported from Angular's findings-table component: renders the rows and
-  // reports a header click through `onSortChange` (Angular's sortChange output). Row selection
-  // (Angular's rowSelect and selectedId) comes with the finding detail drawer's card.
+  // reports a header click through `onSortChange` (Angular's sortChange output) and a row click through
+  // `onRowSelect` (Angular's rowSelect output); the row of `selectedId` is highlighted (card #32).
   import type { Finding, SortColumn, SortState } from '$lib/core/models/security.models';
   import { securityData } from '$lib/core/services/security-data.svelte';
   import SeverityBadge from '$lib/shared/components/SeverityBadge.svelte';
@@ -12,9 +12,11 @@
     findings?: Finding[];
     sort?: SortState;
     onSortChange?: (column: SortColumn) => void;
+    selectedId?: string | null;
+    onRowSelect?: (finding: Finding) => void;
   }
 
-  let { findings = [], sort, onSortChange }: Props = $props();
+  let { findings = [], sort, onSortChange, selectedId = null, onRowSelect }: Props = $props();
 
   interface ColumnDef {
     key: SortColumn;
@@ -61,7 +63,7 @@
     <tbody>
       {#each findings as finding, i (finding.id)}
         {@const overdue = securityData.isOverdue(finding)}
-        <tr class="sev-row" data-severity={finding.severity.toLowerCase()} title="{finding.severity} severity" class:odd={i % 2 === 1}>
+        <tr class="sev-row" data-severity={finding.severity.toLowerCase()} title="{finding.severity} severity" class:odd={i % 2 === 1} class:selected={finding.id === selectedId} onclick={() => onRowSelect?.(finding)}>
           <td class="col-id mono">{finding.id}</td>
           <td class="col-title">
             <div class="title">{truncate(finding.title, 48)}</div>
@@ -93,6 +95,7 @@
   .findings-table tbody tr { cursor: pointer; }
   .findings-table tbody tr.odd { background: var(--surface-alt); }
   .findings-table tbody tr:hover { background: var(--hover); }
+  .findings-table tbody tr.selected { background: #e3f2fd; }
   .col-id { width: 72px; }
   .col-num { text-align: right; }
   .title { font-weight: 600; color: var(--text-strong); }
