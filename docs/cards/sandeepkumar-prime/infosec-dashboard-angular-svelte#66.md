@@ -45,3 +45,24 @@ Yes: one visible fix a person can try (open F-1001, compare), two lines of sourc
 
 ### For Plan (the person's)
 - The numbered criteria. Proposed defaults are in Plan's question.
+
+## Plan, the card lead, 2026-12-04
+
+### Design
+Give the two shared badge components the wrapper Angular gives them. `SeverityBadge.svelte` and `StatusBadge.svelte` each wrap their markup in one plain `<span class="badge-host">` with no styles: an inline element that, as a flex item, becomes a block holding one line, exactly as Angular's `<app-severity-badge>` and `<app-status-badge>` hosts do. The badge's own classes, text and styles stay as they are. Nothing in the drawer's CSS changes. The class carries no CSS; it only names what the span stands for, for readers and tests.
+
+Why there and not a CSS nudge in the drawer: the cause is the missing host element, and it sits under every badge (drawer header and history, findings table, recent alerts, dashboard incidents). Fixing it once in the shared components keeps the Angular structure (a local rule) and makes every badge lay out as Angular's does; a 1 px margin in the drawer would hide the cause and break when fonts or sizes change. The prototype moved no other scenario (71 of 71).
+
+### Roadmap
+1. Test design: acceptance tests in `tests/acceptance/card-66/`, named by criterion, committed before any change; the draft pull request; the pipeline shows them failing on the old markup.
+2. Build: the two one-line wraps in `src/lib/shared/components/`. Pipeline green.
+3. Proof of the side-by-side criteria: card #34's `side-by-side/run.mjs` run in full against this branch's build, locally and on GitHub (a draft proof pull request that puts this branch on top of card #34's branch, so card #34's Side-by-side workflow runs; never merged), with the report summary kept under `#66-evidence/`.
+4. Sensitivity: remove the wrapper from one component at a time; the geometry test must fail each time.
+
+### Proposed criteria (the person's to decide)
+- AC1 With the finding drawer open on F-1001 at 1440 px (scenario E1), card #34's side-by-side run finds at most 0.5% of the screenshot's pixels differ from the Angular app's.
+- AC2 With the drawer open on F-1001 at 1440 px, the header's badge row is 18 px tall and starts 69 px from the top, and the header is 104 px tall, as in the Angular app (values measured on this card); a test checks this in the pipeline.
+- AC3 Nothing else changes: every other scenario of card #34's full side-by-side run passes, as it does on main.
+- AC4 The existing tests are unchanged and pass (standing answer 2), the new tests pass, and `npm run build` and `npm run check` (type checking, the counterpart of the reference's `npm run build:prod` with `tsconfig.json`) pass, in the pipeline. The reference has no lint and no coverage threshold (`package.json`, `karma.conf.js`), so none is added.
+
+Proposed consequence mark: contained (layout markup in two display components; no data, security, money or other teams' code).
