@@ -48,3 +48,7 @@ One slice: one wait in one test (or one helper), under 30 lines with its new tes
    - AC3 No app code changes; every other existing test file is unchanged and passes; the pipeline passes on the pull request and on main after the merge.
 2. How the wait changes (the person's word the card asks for): (a) default: change AC6.4's wait line in the test file; (b) leave the test file as it is and make the shared browser helper's reload wait for the new page; (c) other.
 3. Consequence: contained (test code only; no data, security, money or other teams' code).
+
+## Plan, the card lead, 2026-12-04
+
+Asked the person one batched question (criteria, how AC6.4's wait changes, consequence mark), with defaults as in Assess's "Decisions a person will need": https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/issues/68#issuecomment-7417420643. The card is parked in Plan, labelled blocked, claim kept. Next step after the answer: copy the criteria onto the card word for word, write the design and roadmap here, have a fresh reader check it, then Test design (AC2's throttled replay first, red on the old wait).
