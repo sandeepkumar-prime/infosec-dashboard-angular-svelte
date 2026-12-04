@@ -44,6 +44,7 @@ jobs:
         run: |
           npm ci
           npm run build:prod
+          echo "ANGULAR_NODE=$(node -v)" >> "$GITHUB_ENV"
       - name: Set up Node 24 for the Svelte app
         uses: actions/setup-node@v7
         with:
