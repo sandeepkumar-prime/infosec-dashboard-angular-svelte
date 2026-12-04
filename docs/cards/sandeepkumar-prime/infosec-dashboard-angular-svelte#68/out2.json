@@ -1,0 +1,263 @@
+[
+ {
+  "rate": 1,
+  "round": 0,
+  "before": {
+   "marker": "same document",
+   "rs": "complete",
+   "cards": 7,
+   "critical": "3",
+   "resolved": "7"
+  },
+  "ac64": {
+   "waited": "[\"new document\",1796401448242.1]",
+   "tWait": 136,
+   "marker": null,
+   "critical": "4",
+   "tRead": 137,
+   "wouldFail": false
+  },
+  "final": {
+   "marker": null,
+   "rs": "complete",
+   "cards": 7,
+   "critical": "4",
+   "resolved": "6"
+  },
+  "firstT": 138,
+  "drawnAt": 138,
+  "samples": 1
+ },
+ {
+  "rate": 1,
+  "round": 1,
+  "before": {
+   "marker": "same document",
+   "rs": "complete",
+   "cards": 7,
+   "critical": "3",
+   "resolved": "7"
+  },
+  "ac64": {
+   "waited": "[\"same document\",1796401448381.2]",
+   "tWait": 7,
+   "marker": null,
+   "critical": null,
+   "tRead": 57,
+   "wouldFail": true
+  },
+  "final": {
+   "marker": null,
+   "rs": "complete",
+   "cards": 7,
+   "critical": "4",
+   "resolved": "6"
+  },
+  "firstT": 57,
+  "drawnAt": 80,
+  "samples": 2
+ },
+ {
+  "rate": 1,
+  "round": 2,
+  "before": {
+   "marker": "same document",
+   "rs": "complete",
+   "cards": 7,
+   "critical": "3",
+   "resolved": "7"
+  },
+  "ac64": {
+   "waited": "[\"new document\",1796401454372.8]",
+   "tWait": 147,
+   "marker": null,
+   "critical": "4",
+   "tRead": 149,
+   "wouldFail": false
+  },
+  "final": {
+   "marker": null,
+   "rs": "complete",
+   "cards": 7,
+   "critical": "4",
+   "resolved": "6"
+  },
+  "firstT": 149,
+  "drawnAt": 149,
+  "samples": 1
+ },
+ {
+  "rate": 4,
+  "round": 0,
+  "before": {
+   "marker": "same document",
+   "rs": "complete",
+   "cards": 7,
+   "critical": "3",
+   "resolved": "7"
+  },
+  "ac64": {
+   "waited": "[\"same document\",1796401454521.9]",
+   "tWait": 18,
+   "marker": null,
+   "critical": null,
+   "tRead": 65,
+   "wouldFail": true
+  },
+  "final": {
+   "marker": null,
+   "rs": "complete",
+   "cards": 7,
+   "critical": "4",
+   "resolved": "6"
+  },
+  "firstT": 68,
+  "drawnAt": 111,
+  "samples": 2
+ },
+ {
+  "rate": 4,
+  "round": 1,
+  "before": {
+   "marker": "same document",
+   "rs": "complete",
+   "cards": 7,
+   "critical": "3",
+   "resolved": "7"
+  },
+  "ac64": {
+   "waited": "[\"same document\",1796401457603.1]",
+   "tWait": 13,
+   "marker": null,
+   "critical": null,
+   "tRead": 61,
+   "wouldFail": true
+  },
+  "final": {
+   "marker": null,
+   "rs": "complete",
+   "cards": 7,
+   "critical": "4",
+   "resolved": "6"
+  },
+  "firstT": 83,
+  "drawnAt": 123,
+  "samples": 2
+ },
+ {
+  "rate": 4,
+  "round": 2,
+  "before": {
+   "marker": "same document",
+   "rs": "complete",
+   "cards": 7,
+   "critical": "3",
+   "resolved": "7"
+  },
+  "ac64": {
+   "waited": "[\"same document\",1796401460679.6]",
+   "tWait": 13,
+   "marker": null,
+   "critical": null,
+   "tRead": 60,
+   "wouldFail": true
+  },
+  "final": {
+   "marker": null,
+   "rs": "complete",
+   "cards": 7,
+   "critical": "4",
+   "resolved": "6"
+  },
+  "firstT": 74,
+  "drawnAt": 116,
+  "samples": 2
+ },
+ {
+  "rate": 8,
+  "round": 0,
+  "before": {
+   "marker": "same document",
+   "rs": "complete",
+   "cards": 7,
+   "critical": "3",
+   "resolved": "7"
+  },
+  "ac64": {
+   "waited": "[\"same document\",1796401463752.3]",
+   "tWait": 25,
+   "marker": null,
+   "critical": null,
+   "tRead": 85,
+   "wouldFail": true
+  },
+  "final": {
+   "marker": null,
+   "rs": "complete",
+   "cards": 7,
+   "critical": "4",
+   "resolved": "6"
+  },
+  "firstT": 87,
+  "drawnAt": 184,
+  "samples": 3
+ },
+ {
+  "rate": 8,
+  "round": 1,
+  "before": {
+   "marker": "same document",
+   "rs": "complete",
+   "cards": 7,
+   "critical": "3",
+   "resolved": "7"
+  },
+  "ac64": {
+   "waited": "[\"same document\",1796401466856.8]",
+   "tWait": 24,
+   "marker": null,
+   "critical": null,
+   "tRead": 84,
+   "wouldFail": true
+  },
+  "final": {
+   "marker": null,
+   "rs": "complete",
+   "cards": 7,
+   "critical": "4",
+   "resolved": "6"
+  },
+  "firstT": 86,
+  "drawnAt": 187,
+  "samples": 3
+ },
+ {
+  "rate": 8,
+  "round": 2,
+  "before": {
+   "marker": "same document",
+   "rs": "complete",
+   "cards": 7,
+   "critical": "3",
+   "resolved": "7"
+  },
+  "ac64": {
+   "waited": "[\"same document\",1796401469996.7]",
+   "tWait": 23,
+   "marker": null,
+   "critical": null,
+   "tRead": 84,
+   "wouldFail": true
+  },
+  "final": {
+   "marker": null,
+   "rs": "complete",
+   "cards": 7,
+   "critical": "4",
+   "resolved": "6"
+  },
+  "firstT": 85,
+  "drawnAt": 191,
+  "samples": 3
+ }
+]
