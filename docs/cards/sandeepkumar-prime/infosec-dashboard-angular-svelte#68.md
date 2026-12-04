@@ -52,3 +52,27 @@ One slice: one wait in one test (or one helper), under 30 lines with its new tes
 ## Plan, the card lead, 2026-12-04
 
 Asked the person one batched question (criteria, how AC6.4's wait changes, consequence mark), with defaults as in Assess's "Decisions a person will need": https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/issues/68#issuecomment-7417420643. The card is parked in Plan, labelled blocked, claim kept. Next step after the answer: copy the criteria onto the card word for word, write the design and roadmap here, have a fresh reader check it, then Test design (AC2's throttled replay first, red on the old wait).
+
+## Plan (closed), the card lead, 2026-12-04
+
+The person answered "OK" (https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/issues/68#issuecomment-7417420643): the three default criteria, the wait changes in AC6.4's own wait line (item 2 (a)), consequence contained. The criteria are copied word for word into the card's description.
+
+Consequence: contained (test code only: one wait line in one test, new tests beside it; no app code, data, security, money or other teams' code)
+
+### Design
+- **AC6.4's wait line** (`tests/acceptance/card-32/AC6-submit-and-effects.test.js`, the `waitFor` right after `Page.reload`) becomes one line that holds only on the reloaded page, drawn: the pre-reload marker is gone (`window.__card32 === undefined`, the marker AC6.0 set and `sameWindow` reads), `readyState === 'complete'`, at least 7 `.stat-card`s, the Critical Risks card shows a value, and at least 5 `.panel`s (AC6.4 also reads the donut). Timeout stays 10 s, `.catch` stays, so a page that never draws still fails on the expected values. No other line of the file changes.
+- **AC1 test** (`tests/acceptance/card-68/AC1-ac64-waits-for-reloaded-page.test.js`, static): (1) the AC6 file, with the one wait line after `Page.reload` blanked, has the blob id that main 58e01c8's file has blanked the same way, so the expected values and every other line are unchanged; (2) that wait line names the old-page marker and the drawn Dashboard (stat cards with the Critical value).
+- **AC2 test** (`tests/acceptance/card-68/AC2-reload-on-slowed-cpu.test.js`, browser): one Chrome via `card-32/drawer.js` `openApp`. Each round replays AC6.0-AC6.3's session at normal speed (resolve F-1001, close the drawer, sidebar to the Dashboard: Critical 3), sets Chrome CPU throttling, reloads, waits, reads Critical and Resolved. The wait is AC6.4's own line, read from the AC6 file at run time (so the test proves the line the pipeline runs, not a copy). Rates 4 and 8, 5 rounds each: every round must read Critical 4, Resolved 6. Control in the same test: the old wait (main's line, kept as a literal) replayed the same way at 4x and 8x, 5 rounds each, must read too early (not Critical 4 / Resolved 6 on the reloaded page) in at least one round; Assess saw it do so in 15 of 15. Throttling reset to 1 at the end and before each session.
+- **AC3 test** (`tests/acceptance/card-68/AC3-app-and-other-tests-unchanged.test.js`): blob ids of every tracked file on main 58e01c8 outside `docs/`, except the AC6 file (guarded by AC1), recorded; each must match. That covers app code (`src/`), every other test and helper, and the build and pipeline configuration. "Passing" and "pipeline green on the pull request" are read from the pipeline run on the PR (card file); "on main after merge" is Release's check.
+- No change to `browser.js` or any helper (the person chose (a)).
+
+### Roadmap
+1. Test design: write AC1, AC2, AC3 tests; commit; open the draft PR; the pipeline shows AC1 and AC2 red (AC2: the AC6.4 line still the old wait), AC3 green (a guard, already true before the build).
+2. Build: change the one wait line; run the suite locally and AC2 several times; push; pipeline green.
+3. Sensitivity: put the old wait back in a copy and show AC1 and AC2 fail; record it.
+4. Ready for review.
+
+### Decisions I took (SA-3)
+- AC2 reads AC6.4's wait from the file, not a shared constant: the person chose to change only the wait line, so an import line in the AC6 file would be a second change.
+- AC3 pins all tracked files outside `docs/` rather than only tests: AC3 also says no app code changes, and the pipeline checks out one commit, so recorded ids are used, not a diff (as cards #42 to #49 did). If main moves, the pins follow main at the merge under SA-5, recorded here with main's commit.
+- Card #52's branch pins the AC6 file's blob (494ce57); whichever of #52 and #68 merges second refreshes that pin (SA-5).
