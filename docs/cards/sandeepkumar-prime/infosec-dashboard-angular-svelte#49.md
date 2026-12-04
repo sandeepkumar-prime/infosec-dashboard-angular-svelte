@@ -171,6 +171,14 @@ Tess and Scully sent the card back: card #46 (PR #53) merged to main as d41b506 
 - Card #49 AC3: recorded ids re-derived on main d41b506 (Scully's finding: the 0fa1273 baseline no longer matched main), now 76 files, card #31's tests and `finding-query.test.ts` included, and card #31's pin file added to PIN_FILES. The assertions are unchanged. The title and comment now say 140 s (the person's answer at 12:05Z), as Scully noted.
 - Local, Node 24: 9 pin test files, 19 of 19; build OK; full suite 68 files, 240 of 240 in 141 s (`test-full.log` in `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte#49/`, programme folder). Not proof: the pipeline run is linked in the done comment.
 
+## Build (after Verify's send-back: card #33's pins), the card lead, 2026-12-04
+
+Verify sent the card back (Tess: card #33, merged to main as 05c4111 after this card's last green run, pins the 8 pin files this card updates, so its AC7.1 fails on the merge). The person answered "OK": extend the exception to card #33's pin lines in the 8 files.
+- Merged origin/main 05c4111 (merge commit, clean, no force push).
+- `tests/acceptance/card-33/AC7-builds-existing-tests-unchanged.test.js`: exactly 8 lines changed, the EXISTING ids of the pin files of cards 27, 28, 29, 30, 31, 36, 42 and 46, set to their blob ids on this branch. Nothing else in the file changed.
+- No code change; card #49's acceptance tests unchanged since e0fcd7a. Decision: card #49's AC3 recorded ids were not re-derived on 05c4111. AC3.1 checks only the files recorded on d41b506, which still hold; card #33's files are not in it, and the only change to them is the 8 pin lines the person allowed (checked by the diff above).
+- Local, Node 24: full suite 75 files, 259 of 259 in 169 s (`build4-test.log` in `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-49/`). Not proof: the pipeline run is linked in the done comment.
+
 ## Checkpoint, the card lead, 2026-12-03 (context past half its budget; superseded by Build above)
 - Where: Test design done; card moved to Ready to build and released. Next: Build.
 - Clone: `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-49/work` on `card/49-test-server-late-requests` (not the brief's `#` worktree).
