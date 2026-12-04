@@ -436,8 +436,9 @@ function breaches(file) {
   const out = [];
   if (!/import\s*\{[^}]*\bchangedAgainstPins\b[^}]*\}\s*from\s*'\.\.\/pins\.js'/.test(t)) out.push('does not import changedAgainstPins from ../pins.js');
   if (!/\bchangedAgainstPins\(/.test(t)) out.push('does not call changedAgainstPins');
-  // The one id a pin test may still hold is the test configuration's (vite.config.js is neither a test file nor a helper).
-  const ids = t.split('\n').filter((line) => /[0-9a-f]{40}/.test(line) && !line.includes('vite.config.js'));
+  // The ids a pin test may still hold are the test configuration's and the pipeline's (vite.config.js and
+  // .github/workflows/ci.yml are neither test files nor helpers; the person's answer on card #52, 2026-12-04).
+  const ids = t.split('\n').filter((line) => /[0-9a-f]{40}/.test(line) && !line.includes('vite.config.js') && !line.includes('.github/workflows/ci.yml'));
   if (ids.length) out.push(`holds ${ids.length} id(s) written in itself`);
   return out;
 }
