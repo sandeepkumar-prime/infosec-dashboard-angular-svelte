@@ -217,3 +217,29 @@ Side-by-side Angular vs head: 0 differences in default and fa-IR environments; 1
 ### Action
 Sent back to Build: merge main, refresh AC7.1's snapshot (edits the card's own test, so needs the person's word; asked on the card), rerun the pipeline. Full sensitivity check owed on the new head.
 Builder's note carried: "Only the two tests you named changed; the app keeps Angular's capital headings and backdrop."
+
+## Build after send-back, the card lead (Ripley), 2026-12-04
+
+### What I did
+- Claimed the card and moved it Ready to build -> Build.
+- Merged main d41b506 into the branch (53533cd, no conflicts). No test or app file of this card changed in the merge.
+- Ran `npm ci` and `npm test` on 53533cd (Node 24, macOS; logs in the programme folder, `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-32/test-sendback-merged.log`): 72 files, **269 of 271 pass**.
+  - AC7.1 "the existing test files are unchanged" fails, as Verify found: it expects `[]` and gets the five snapshot tests card #46 changed on main (card-27/AC8, card-28/AC7, card-29/AC6, card-30/AC6, card-31/AC8).
+  - card-27 AC6.1 (hover lift) failed once under full-suite load and passes alone, 2 of 2 (`.../hover-alone.log`). Not this card's test; the known timing risk.
+- Did not change AC7.1: it is this card's acceptance test, the Build exit criterion keeps the acceptance tests unchanged, and the person has not yet given their word (the Verify section says "asked on the card", but no question was on the card). Asked now, one batched question.
+
+### The change that waits on the person's word
+In `tests/acceptance/card-32/AC7-builds-existing-tests-unchanged.test.js`, set the five snapshot hashes to main d41b506's blobs (the same values card #46 wrote into card #31's AC8 with the person's answer of 2026-12-03):
+- card-27/AC8 f04812a5 -> d66ac903
+- card-28/AC7 ad030b06 -> 4c80908a
+- card-29/AC6 0582fe60 -> 7f33ce70
+- card-30/AC6 bfa812bf -> f53a7ed6
+- card-31/AC8 2c861a35 -> b38b0db7
+and the comment's base from c5f0239 to d41b506. Nothing else. Then: full suite, sensitivity on AC7.1 (append a newline to an existing test, expect it named), push, pipeline on the new head, PR #62 stays ready.
+
+### Exit criteria now
+- Pipeline on the latest commit passes, acceptance tests unchanged: not yet (AC7.1 fails on 53533cd until the snapshot is refreshed).
+- Pull request ready for review: PR #62 is ready.
+
+### Checkpoint
+Learned: the only fault is AC7.1's stale snapshot; the drawer itself had no differences. Decided: merged main, did not touch any test. Open: the person's word on the snapshot refresh. Next step: on "OK", make the edit above in a clone at a path without `#` (Vite cannot load test files from a folder whose path holds `#`), run the suite, push, read PR #62's pipeline, move to Ready for review with `--release`.
