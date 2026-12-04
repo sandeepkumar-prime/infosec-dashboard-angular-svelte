@@ -259,3 +259,19 @@ Learned: the only fault is AC7.1's stale snapshot; the drawer itself had no diff
 
 ### Pipeline
 Read from pull request #62 on the commit that carries this section; the result is in the done comment.
+
+## Build after second send-back, the card lead (Ripley), 2026-12-04
+
+### Why
+Verify (Tess) sent the card back: PR #62 conflicted with main 05c4111 (card #33, Export CSV) in `src/routes/reports/[[id]]/+page.svelte`, so the merged code was untested. Scully accepted on 17cadcf. The instruction: merge main, keep the drawer and Export CSV, rerun the pipeline.
+
+### The change
+Merge commit 8eaf488 (main 05c4111 into the branch). One conflict, in `src/routes/reports/[[id]]/+page.svelte` (main's `src/routes/reports/+page.svelte`, renamed by this card to the optional `[[id]]` route). Resolved by keeping both sides: the drawer's `Finding` type import, `onRowSelect` and `onClose`, and card #33's `download` import and `exportCsv`; the header comment now names both. No test file changed except card #33's eight new files arriving from main; this card's tests are byte-identical to 17cadcf (`git diff --stat origin/card/32-finding-detail-drawer -- tests` lists only `tests/acceptance/card-33/`). AC7.1's snapshot needs no refresh: card #33 changed none of the five pinned files.
+
+### Runs (local, Node 24.22.3, macOS; logs in `.prime/tmp/` in the programme folder)
+- `npm run check`: 0 errors, 0 warnings (`#32/check.log`).
+- `npm test` in a clone whose path holds `#`: 79 of 79 files fail to load (the known Vite `#` path fault, `#32/test.log`); the clone was moved to `.prime/tmp/card32-work`.
+- `npm test`: **290 of 290 tests pass**; one file (card-32 AC4) reported the known 10 s `afterAll` hook timeout under full-suite load (`card32-test.log`). That file alone: 4 of 4 pass, no timeout (`card32-ac4-alone.log`).
+
+### Pipeline
+Read from pull request #62 on the commit that carries this section; the result is in the done comment.
