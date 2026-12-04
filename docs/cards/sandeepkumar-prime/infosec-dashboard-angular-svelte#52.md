@@ -143,3 +143,48 @@ No fresh-context helper was available: the brief lists no Specialists, so this l
 - Fresh reader: still none. This lead's brief has no Specialists line either, so it cannot start a helper with fresh context. Exit criterion "a helper with fresh context read the design" is not met for a reason outside the card; the earlier lead's re-read and its six resolved findings stand above. The blind reviewer reads the design with fresh context at Review.
 
 Consequence: contained (test files and one script only; no app code, data, security or other team's code)
+
+## Test design, the card lead, 2026-12-04
+
+Tests committed before any build: 6faa73d (`tests/acceptance/card-52/`, AC1-AC6 plus the card's own helper `files.js`, which finds test files and helpers apart from `pins.js` so the tests do not trust the code they check). Draft pull request: https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/pull/65
+
+### Pipeline on 6faa73d: red as expected
+
+Run https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47321700328 (failure): 5 of 81 test files failed, 14 of 287 tests failed, all of them card #52's; the 273 other tests passed.
+
+| Criterion | Test file | Before the build |
+|---|---|---|
+| AC1 | `AC1-one-list-of-test-file-ids.test.js` | fails: `../pins.js` missing |
+| AC2 | `AC2-earlier-pin-tests-read-the-list.test.js` | AC2.1 passes (path sets recorded on main e24135c), AC2.2 and AC2.3 fail for all 10 pin tests |
+| AC3 | `AC3-helper-change-touches-no-pin.test.js` | fails: `../pins.js` missing |
+| AC4 | `AC4-pins-refresh-command.test.js` | both fail: no `pins:refresh`, no script |
+| AC5 | `AC5-helpers-export-what-tests-import.test.js` | AC5.1 fails (card #52's tests import names from the missing `pins.js`); AC5.2, AC5.3 pass |
+| AC6 | `AC6-builds-in-pipeline-on-node-24.test.js` | passes (kept behaviour: pipeline steps and Node 24) |
+
+### The contract Build must meet (`tests/acceptance/pins.js`)
+
+- `blobId(buf)`: git's blob id.
+- `readPins()`: the parsed `tests/acceptance/pins.json`.
+- `testFiles()`: every `*.test.*` under `src/` and `tests/` plus `tests/acceptance/*.sh`, repository paths with `/`, sorted; skips `node_modules`, `.git`, `.svelte-kit`, `build`, `dist`.
+- `isHelper(path)`: a `.js` under `tests/acceptance/` that is not a `*.test.*`.
+- `changedAgainstPins(files, { pins = readPins(), read = file => bytes from disk } = {})`: the files, in the given order, that are not on the list, cannot be read (missing), or differ from their id.
+- `pins.json`: `JSON.stringify(sortedObject, null, 2) + '\n'`.
+- `scripts/refresh-pins.mjs`, run as `node scripts/refresh-pins.mjs` from the repository root (and `"pins:refresh": "node scripts/refresh-pins.mjs"`), writes only that file.
+- Each converted pin test: imports `changedAgainstPins` from `'../pins.js'`, calls it, names the same test files as on main e24135c (as quoted paths), names no shared helper path, and holds no 40-hex id except on a line naming `vite.config.js`.
+
+### Decisions taken in Test design
+
+- `vite.config.js` (pinned by cards #46 and #49) is neither a test file nor a helper, so it is not on the list (AC1 says test files); its one pin line stays in those two files under AC2's "its other checks stay as they are". A config change ripples into two files at most, and only on a config change.
+- Subtests that exist only to pin a helper (card #42 AC4.2, card #46 AC2.2: "earlier cards' pins of the browser helper name the helper as it is now"; card #49's "allowed pin lines" blanking and HELPERS list) are part of the pin check that AC2 converts and AC3 forbids naming helpers; Build removes or rewrites them to the list. Card #29's AC6.3 (card #28's layout test at one id) becomes a list check of that file.
+- AC2.3 applies the import, call and no-id rules to every pin test on disk, so a pin test merged later (card #32, #34) must read the list too, without editing card #52's tests; the path-set check (AC2.1) covers only the ten pin tests on main e24135c.
+- "No other existing test file changes" (AC2) is observed from the diff, not tested, since a test holding those ids would bring the chain back: Build records `git diff --name-only e24135c HEAD -- src tests` (expected: the ten pin tests, `pins.js`, `pins.json`, card #52's files).
+- AC5 reads helpers' exports from their source rather than importing them: importing `workflow.js` and `card-27/dashboard.js` took about 260 ms each locally, which would put AC5 near AC6's 1 s bound, and importing a helper can start work (`card-49/serve-child.js`).
+- AC4 runs the refresh in a copy under `node_modules/.cache/` (ignored by git). It took 64 ms in the pipeline; on this Mac the copy's first read took about 1 s (endpoint scanning of new files), so AC6's time is read from the pipeline, as AC6 says.
+- AC6's "each under 1 second" is observed from the pipeline log's per-file times (Build), not tested.
+
+### Sensitivity checks Build must run (kept behaviour)
+
+- AC2.1: drop one test-file path from a converted pin test; AC2.1 for that file must fail. Revert.
+- AC5.1: remove an export a test imports (for example `readRows` from `card-30/reports.js`) in the working copy; AC5.1 must fail naming the importers. Revert. (AC5.3 already shows the check fails in memory.)
+- AC6.1: change `.nvmrc` to 22; AC6.1 must fail. Revert.
+- AC1/AC3 by hand (roadmap step 5): a comment added to `card-36/browser.js` leaves the whole suite passing; one byte changed in an earlier test file fails AC1.3 and that file's pin tests. Revert.
