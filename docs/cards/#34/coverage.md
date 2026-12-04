@@ -4,9 +4,9 @@ Every table row of the Angular reference's `docs/ANGULAR_FEATURE_COVERAGE.md` (a
 file(s) that provide it on this branch, or why it does not apply. First column: the reference row's first cell,
 word for word. Paths are from the repository root.
 
-Rows that need the finding detail drawer name the files of card #32 (pull request #62, not yet merged:
-`src/lib/features/reports/FindingDetail.svelte`, `src/lib/features/reports/finding-form.ts`); until #32 is
-merged those files do not exist here, and AC5 says so.
+Rows that need the finding detail drawer name the files of card #32 (pull request #62, merged into main at
+`58e01c8` and into this branch): `src/lib/features/reports/FindingDetail.svelte`,
+`src/lib/features/reports/finding-form.ts`, and the optional-id route `src/routes/reports/[[id]]/`.
 
 ## 1. Architecture & modules
 
@@ -15,8 +15,8 @@ merged those files do not exist here, and AC5 says so.
 | Root `NgModule` + `bootstrap` | `src/app.html`, `src/routes/+layout.svelte`, `svelte.config.js` | SvelteKit boots the client router from the static shell; the root layout is the app shell |
 | Core module with `@Optional() @SkipSelf()` guard | Does not apply: no module system; the singletons are module-level state (`src/lib/core/services/security-data.svelte.ts`) | |
 | Shared module exporting declarations | Does not apply: no module system; components are imported directly (`src/lib/shared/components/`) | |
-| Lazy-loaded feature modules (`loadChildren`) | `src/routes/dashboard/+page.svelte`, `src/routes/reports/+page.svelte` | SvelteKit splits code per route |
-| Feature routing modules (`forChild`) | `src/routes/dashboard/+page.ts`, `src/routes/reports/+page.ts` | Route folders are the route table |
+| Lazy-loaded feature modules (`loadChildren`) | `src/routes/dashboard/+page.svelte`, `src/routes/reports/[[id]]/+page.svelte` | SvelteKit splits code per route |
+| Feature routing modules (`forChild`) | `src/routes/dashboard/+page.ts`, `src/routes/reports/[[id]]/+page.ts` | Route folders are the route table |
 
 ## 2. Routing & navigation
 
@@ -24,10 +24,10 @@ merged those files do not exist here, and AC5 says so.
 |---|---|---|
 | `redirectTo` / wildcard `**` | `src/routes/[...rest]/+page.ts` | Catch-all route redirects to `/dashboard` |
 | `routerLink`, `routerLinkActive` | `src/lib/core/layout/Sidebar.svelte`, `src/lib/core/layout/nav-items.ts`, `src/routes/dashboard/+page.svelte` | Plain links; active class from the current path |
-| Child route with param `:id` + nested `<router-outlet>` | `src/lib/features/reports/FindingDetail.svelte` | Card #32: optional `[[id]]` route with the drawer |
+| Child route with param `:id` + nested `<router-outlet>` | `src/routes/reports/[[id]]/+page.ts`, `src/lib/features/reports/FindingDetail.svelte` | Card #32: optional `[[id]]` route with the drawer |
 | `ActivatedRoute.paramMap` | `src/lib/features/reports/FindingDetail.svelte` | Card #32: `page.params.id` |
-| `ActivatedRoute.queryParamMap` | `src/routes/reports/+page.svelte`, `src/lib/core/services/finding-query.ts` | `page.url.searchParams` read into the filter |
-| `Router.navigate` with `queryParams`, `relativeTo`, `queryParamsHandling: 'preserve'` | `src/routes/dashboard/+page.svelte`, `src/routes/reports/+page.svelte`, `src/lib/features/reports/FindingDetail.svelte` | `goto()`; the drawer keeps `?search` (card #32) |
+| `ActivatedRoute.queryParamMap` | `src/routes/reports/[[id]]/+page.svelte`, `src/lib/core/services/finding-query.ts` | `page.url.searchParams` read into the filter |
+| `Router.navigate` with `queryParams`, `relativeTo`, `queryParamsHandling: 'preserve'` | `src/routes/dashboard/+page.svelte`, `src/routes/reports/[[id]]/+page.svelte`, `src/lib/features/reports/FindingDetail.svelte` | `goto()`; the drawer keeps `?search` (card #32) |
 | `NavigationEnd` events + route `data.title` + `Title` service | `src/routes/+layout.svelte`, `src/lib/core/layout/title.ts` | `<svelte:head><title>` from the route's `title` data |
 | `scrollPositionRestoration` | `src/routes/+layout.svelte` | SvelteKit scrolls to the top on navigation by default |
 
@@ -40,7 +40,7 @@ merged those files do not exist here, and AC5 says so.
 | Service-to-service injection | `src/lib/core/services/finding-query.ts`, `src/lib/core/services/security-data.ts` | Direct import |
 | Injection into pipes | `src/lib/shared/format/relative-time.ts`, `src/lib/shared/format/due-status.ts` | Plain functions importing the config |
 | RxJS `BehaviorSubject` state | `src/lib/core/services/security-data.svelte.ts`, `src/lib/core/services/notifications.svelte.ts` | Svelte 5 `$state` |
-| RxJS `map`, `combineLatest`, `switchMap`, `filter`, `startWith`, `takeUntil` | `src/routes/reports/+page.svelte`, `src/routes/dashboard/+page.svelte` | `$derived` and `$effect` |
+| RxJS `map`, `combineLatest`, `switchMap`, `filter`, `startWith`, `takeUntil` | `src/routes/reports/[[id]]/+page.svelte`, `src/routes/dashboard/+page.svelte` | `$derived` and `$effect` |
 
 ## 4. Components & templates
 
@@ -52,7 +52,7 @@ merged those files do not exist here, and AC5 says so.
 | Inline `template` / `styles` vs `templateUrl` / `styleUrls` | `src/lib/shared/components/SeverityBadge.svelte`, `src/lib/shared/components/ProgressBar.svelte`, `src/lib/features/dashboard/IncidentTrend.svelte` | Single-file components with scoped `<style>` |
 | `:host` styling | `src/lib/shared/components/Panel.svelte` | Wrapper element styling |
 | Component getters as computed values | `src/lib/shared/components/DonutChart.svelte`, `src/lib/shared/components/BarChart.svelte`, `src/lib/features/dashboard/IncidentTrend.svelte`, `src/lib/shared/components/StatusBadge.svelte` | `$derived` |
-| Lifecycle `OnInit`, `OnDestroy`, `OnChanges` | `src/routes/reports/+page.svelte`, `src/lib/features/reports/FindingsFilter.svelte`, `src/lib/shared/score-color.ts` | `$effect`, action `update()` |
+| Lifecycle `OnInit`, `OnDestroy`, `OnChanges` | `src/routes/reports/[[id]]/+page.svelte`, `src/lib/features/reports/FindingsFilter.svelte`, `src/lib/shared/score-color.ts` | `$effect`, action `update()` |
 | `@ViewChild` (static) + `ElementRef` | `src/lib/features/reports/FindingsFilter.svelte` | `bind:this` |
 | `@HostListener('document:keydown')`, `('document:keydown.escape')` | `src/lib/features/reports/FindingsFilter.svelte`, `src/lib/features/reports/FindingDetail.svelte` | `<svelte:document onkeydown>`; Escape in the drawer (card #32) |
 | `@HostBinding` (class, attribute) | `src/lib/features/reports/FindingsTable.svelte` | `sev-row` class, `data-severity` and `title` set on the row |
@@ -92,7 +92,7 @@ merged those files do not exist here, and AC5 says so.
 | `number` (`'1.1-1'`, default grouping) | `src/lib/shared/format/numbers.ts` | Number formatter |
 | `percent` (`'1.0-0'`, `'1.1-1'`) | `src/lib/shared/format/numbers.ts` | Percent formatter |
 | `lowercase` | `src/lib/shared/components/SeverityBadge.svelte` | `.toLowerCase()` |
-| `async` | `src/routes/dashboard/+page.svelte`, `src/routes/reports/+page.svelte`, `src/lib/core/layout/Toast.svelte` | Runes read directly |
+| `async` | `src/routes/dashboard/+page.svelte`, `src/routes/reports/[[id]]/+page.svelte`, `src/lib/core/layout/Toast.svelte` | Runes read directly |
 
 ## 8. Custom directives
 
