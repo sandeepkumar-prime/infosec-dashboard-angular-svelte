@@ -88,3 +88,19 @@ Consequence: contained (test code only: one wait line in one test, new tests bes
 8. Note: #52's pin and AC1's blanked-file pin both break if a later card edits the AC6 file. **Answered:** SA-5 covers it; the pin refresh and main's commit go here when it happens.
 
 Plan's exit criteria: criteria written by a person are on the card (description, copied from the answer); design and roadmap committed here; a fresh reader's findings all resolved or answered above.
+
+## Test design, the card lead, 2026-12-04
+
+Tests committed on their own, before any build: d63478b (`tests/acceptance/card-68/`). Draft pull request: https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/pull/70
+
+| Criterion | Test | Red run on d63478b (https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47383990067) |
+|---|---|---|
+| AC1 | `AC1-ac64-waits-for-reloaded-page.test.js`: AC1.1 the AC6 file with AC6.4's wait blanked equals main 58e01c8's (expected values unchanged); AC1.2 the wait needs the marker gone and the drawn Critical card | AC1.1 passes (nothing else changed), AC1.2 fails (old wait) |
+| AC2 | `AC2-reload-on-slowed-cpu.test.js`: AC2.1 AC6.4's own wait (read from the file), 4x and 8x, 5 rounds each, every round marked before the reload and Critical 4 / Resolved 6 after; AC2.2 control, the old wait reads too early (stops at the first early read; 4x, 8x, 16x) | AC2.1 fails (Critical and Resolved null after the old wait); AC2.2 passes (the old wait read too early on the Linux runner too) |
+| AC3 | `AC3-app-and-other-tests-unchanged.test.js`: 98 pinned files (every existing test and helper, `vite.config.js`, `ci.yml`) as on main 58e01c8; plus, at Build, the pull request's diff (no `src/` app code) and the pipeline runs | AC3.1 passes: a guard, already true before the build. Exempt from "red first": it guards what must not change |
+
+Local run first (macOS, Node 24): the same 2 failed and 3 passed.
+In the red run AC6.4 itself passed (it is intermittent, as Assess found); that is why AC2 exists.
+Test step in this run: 148 s (17:10:11 to 17:12:39 UTC); the AC2 file took 43 s.
+
+Sensitivity check for Build: put the old wait back in AC6.4 (a copy) and run AC1 and AC2: AC1.2 and AC2.1 must fail. Also make the new wait omit the marker check (`window.__card32 === undefined`): AC1.2 must fail.
