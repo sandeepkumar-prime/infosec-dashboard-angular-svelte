@@ -76,3 +76,15 @@ Consequence: contained (test code only: one wait line in one test, new tests bes
 - AC2 reads AC6.4's wait from the file, not a shared constant: the person chose to change only the wait line, so an import line in the AC6 file would be a second change.
 - AC3 pins all tracked files outside `docs/` rather than only tests: AC3 also says no app code changes, and the pipeline checks out one commit, so recorded ids are used, not a diff (as cards #42 to #49 did). If main moves, the pins follow main at the merge under SA-5, recorded here with main's commit.
 - Card #52's branch pins the AC6 file's blob (494ce57); whichever of #52 and #68 merges second refreshes that pin (SA-5).
+
+### Fresh read of the design (Archie, a specialist with fresh context), and how each finding is resolved
+1. Must fix: AC3 pinning `src/` app code would turn #68's AC3 red on main as soon as any app card merges, the failure this card exists to end. **Resolved:** AC3's test pins only the existing tests and helpers (`tests/`, the unit tests in `src/`), `vite.config.js` and `ci.yml`, as cards #27 to #49 did. "No app code changes" is shown by the pull request's diff against main, recorded at Build.
+2. Should fix: the control ("old wait reads too early at least once in 10 rounds") rests on a macOS probe; a fast Linux runner could pass all rounds. **Resolved:** the control stops at its first early read and also tries 16x (up to 15 rounds).
+3. Should fix: a round proves something only if the page carried AC6.1's marker before the reload. **Resolved:** each reload records `marked` (the marker read just before `Page.reload`); AC2.1 requires `marked: true` in every round, and the control counts only marked rounds. Each round already starts with a fresh load (`openAt`, a full `Page.navigate`).
+4. Should fix: a read during the page swap can throw. **Resolved:** a read that throws counts as null (too early).
+5. Should fix: run time. **Resolved:** each AC2 test has a 600 s timeout. The Test step's time is checked on the pull request's run against main's (#49's 140 s bound is #49's criterion, not this card's; recorded at Build).
+6. Note: the wait might wrap. **Resolved:** AC1 and AC2 take the wait as the lines between `Page.reload` and the first `expect`.
+7. Note: the new wait line is sound and within the person's choice (a). No action.
+8. Note: #52's pin and AC1's blanked-file pin both break if a later card edits the AC6 file. **Answered:** SA-5 covers it; the pin refresh and main's commit go here when it happens.
+
+Plan's exit criteria: criteria written by a person are on the card (description, copied from the answer); design and roadmap committed here; a fresh reader's findings all resolved or answered above.
