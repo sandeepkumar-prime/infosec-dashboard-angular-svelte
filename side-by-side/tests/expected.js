@@ -67,7 +67,11 @@ export const EXPECTED = {
     },
   },
   B11: {
-    text: [inOrder('ALT-9921', 'ALT-9919', 'ALT-9914', 'ALT-9908', 'ALT-9902', 'ALT-9897'), '5 awaiting acknowledgement',
+    // The person's answer on the card (2026-12-04): neither app shows alert IDs, so the alert titles are checked
+    // newest first (ALT-9921, -9919, -9914, -9908, -9902, -9897 of the mock data).
+    text: [inOrder('Multiple failed admin logins detected', 'Ransomware signature matched in email attachment',
+      'Port scan from external IP 203.0.113.45', 'Privilege escalation attempt on Linux host',
+      'Expired TLS certificate on internal service', 'Anomalous data download volume'), '5 awaiting acknowledgement',
       '18 min ago', '1 h ago', '5 h ago', '11 h ago', '18 h ago', '1 d ago', 'Acknowledged'],
   },
   B12: {
@@ -100,8 +104,14 @@ export const EXPECTED = {
 
   D1: { text: ['Showing 30 of 30 findings'], extra: { rowIds: (r) => r?.length === 30 && r[0] === 'F-1001' && r[29] === 'F-1030' } },
   D2: {
-    text: ['ID', 'Finding', 'Severity', 'Status', 'Domain', 'CVSS', 'Discovered', 'Due Date', /\b\d{2} [A-Z][a-z]{2} \d{4}\b/, /\b\d\.\d\b/],
-    extra: { leftBorderColours: (v) => !!v && Object.keys(v).length >= 4 }, // severity -> row border colour
+    // The person's answer on the card (2026-12-04): no fixed header text and no ignoring case. The headers as shown
+    // (innerText) are read into extra.headers, and AC2's second half requires the Svelte ones to equal the Angular
+    // ones exactly, case included.
+    text: [/\b\d{2} [A-Z][a-z]{2} \d{4}\b/, /\b\d\.\d\b/],
+    extra: {
+      headers: (h) => Array.isArray(h) && h.length === 8 && h.every((x) => typeof x === 'string' && x !== ''),
+      leftBorderColours: (v) => !!v && Object.keys(v).length >= 4, // severity -> row border colour
+    },
   },
   D3: { extra: { overdueTagged: (r) => same(r, ['F-1001', 'F-1006', 'F-1013', 'F-1020']) } },
   D4: { extra: { rowIds: ['F-1005'] } },

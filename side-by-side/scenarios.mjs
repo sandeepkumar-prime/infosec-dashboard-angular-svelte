@@ -92,6 +92,7 @@ export const SCENARIOS = [
 
   D('D1', []),
   D('D2', [], {
+    headers: `$$('.findings-table thead th').map((h) => h.innerText.replace(/\\s+/g, ' ').trim())`,
     leftBorderColours: `Object.fromEntries($$('${ROW}.sev-row').map((r) => { const s = [r, r.cells[0]].map((e) => getComputedStyle(e)).find((s) => parseFloat(s.borderLeftWidth) > 0);
       return [r.dataset.severity, s ? s.borderLeftColor : null]; }))`,
   }),
