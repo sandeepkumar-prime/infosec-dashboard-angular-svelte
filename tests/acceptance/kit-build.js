@@ -42,16 +42,44 @@ export const outputOf = (dir) => resolve(dir, 'build');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
 
 // A static server with a single-page-app fallback to index.html, on a free port. Resolves to { url, close }.
+// A request it cannot answer from its files (a bad path, or a file gone, as when its folder is deleted) gets
+// an error status: it never throws, so it cannot fail a test run.
+// close() stops taking requests, ends kept-alive connections with no open request, and returns a promise
+// that settles once every open request has been answered (at most CLOSE_WAIT ms, then any connection still
+// open is cut). It never rejects, so callers that do not wait for it are safe.
+const CLOSE_WAIT = 5000;
+
 export function serve(dir) {
   const server = createServer((req, res) => {
-    const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
+    let path;
+    try {
+      path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
+    } catch {
+      res.writeHead(400).end();
+      return;
+    }
     let file = join(dir, path);
-    if (!file.startsWith(dir) || !existsSync(file) || !statSync(file).isFile()) file = join(dir, 'index.html');
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
-    res.end(readFileSync(file));
+    try {
+      if (!file.startsWith(dir) || !existsSync(file) || !statSync(file).isFile()) file = join(dir, 'index.html');
+      const body = readFileSync(file);
+      res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
+      res.end(body);
+    } catch {
+      res.writeHead(404).end();
+    }
   });
+  let closing;
+  const close = () => {
+    closing ??= new Promise((ok) => {
+      const timer = setTimeout(() => server.closeAllConnections(), CLOSE_WAIT);
+      timer.unref();
+      server.close(() => (clearTimeout(timer), ok()));
+      server.closeIdleConnections();
+    });
+    return closing;
+  };
   return new Promise((ok) =>
-    server.listen(0, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${server.address().port}`, close: () => server.close() })),
+    server.listen(0, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${server.address().port}`, close })),
   );
 }
 
