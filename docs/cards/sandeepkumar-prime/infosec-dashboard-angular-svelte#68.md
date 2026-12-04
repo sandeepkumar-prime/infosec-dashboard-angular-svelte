@@ -104,3 +104,30 @@ In the red run AC6.4 itself passed (it is intermittent, as Assess found); that i
 Test step in this run: 148 s (17:10:11 to 17:12:39 UTC); the AC2 file took 43 s.
 
 Sensitivity check for Build: put the old wait back in AC6.4 (a copy) and run AC1 and AC2: AC1.2 and AC2.1 must fail. Also make the new wait omit the marker check (`window.__card32 === undefined`): AC1.2 must fail.
+
+## Build, the card lead, 2026-12-04
+
+The change, 1e5ca90: AC6.4's one wait line (`tests/acceptance/card-32/AC6-submit-and-effects.test.js`, after `Page.reload`) now waits for `window.__card32 === undefined` (the pre-reload page gone), `readyState === 'complete'`, at least 7 stat cards, at least 5 panels, and a value on the Critical Risks card. Timeout and `.catch` as before; every other line of the file unchanged (AC1.1). No acceptance test changed after d63478b.
+
+Main has not moved since the branch was made (58e01c8), so no pin refresh was needed (SA-5).
+
+### Exit criteria
+- The pipeline on the latest commit passes, the acceptance tests unchanged: run https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47385696281 on 1e5ca90, 86 of 86 test files; AC1.1, AC1.2, AC2.1 (34 s), AC2.2, AC3.1 and AC6.4 pass. The card-file commit after it is rerun by the pipeline too (linked in the done comment).
+- The pull request is ready for review: https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/pull/70
+
+### Per criterion
+| Criterion | Proof |
+|---|---|
+| AC1 | AC1.1 and AC1.2 pass in run 47385696281; AC6.4 passes there with its expected values unchanged |
+| AC2 | AC2.1 passes in run 47385696281 (every round marked before the reload, Critical 4 / Resolved 6 after); AC2.2 control passes (the old wait read too early) |
+| AC3 | `git diff --stat origin/main` outside `docs/`: only the AC6 file (1 line) and the new `tests/acceptance/card-68/` files; no file under `src/`. AC3.1 passes (98 pinned files unchanged). All 86 test files pass on the PR. "Pipeline green on main after merge" is Release's check after the person merges |
+
+Test step time: 148 s on 1e5ca90, against 145 s on main's run 47358217422 (the AC2 file adds about 41 s, run beside the others).
+
+### Sensitivity check (scratch copies, outside the repository)
+1. AC6.4's wait put back to main's line: AC1.2 and AC2.1 fail (AC2.1: Critical and Resolved null after the reload); AC1.1 and AC2.2 pass.
+2. The new wait without the marker check: AC1.2 fails.
+So the tests tell the fix from the old wait and from a weaker one.
+
+### Local run (macOS, Node 24) on 1e5ca90's tree
+The card's four files: 10 of 10 pass. Full `npm test`: 304 of 305; the one failure was card #27's AC6.1 hover lift ("expected 0 to be less than 0" on Critical Risks), a file this card does not touch; it passed when run alone and passes in the pipeline. A hover-timing flake under this machine's load, not this card's.
