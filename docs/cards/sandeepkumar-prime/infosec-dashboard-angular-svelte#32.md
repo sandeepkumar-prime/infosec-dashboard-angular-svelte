@@ -275,3 +275,25 @@ Merge commit 8eaf488 (main 05c4111 into the branch). One conflict, in `src/route
 
 ### Pipeline
 Read from pull request #62 on the commit that carries this section; the result is in the done comment.
+
+## Build after third send-back, the card lead (Ripley), 2026-12-04
+
+### Why
+Verify (Tess, 09:36Z, https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/issues/32#issuecomment-7407578810): merged into main e24135c (card #49), AC7.1 failed on seven pinned files that card #49 changed on main. Scully accepted on e8c82de. Instruction: merge main, refresh the AC7.1 pins to main's files under the person's 02:14Z word, rerun the pipeline.
+
+### Authority for the test edit
+The person's comment of 02:14Z: "OK to refresh AC7.1's snapshot to main's current test files after merging main into the branch. Change only the snapshot." It names the act (refresh after merging main), not a fixed list of files, and Verify cited it for this round, so it was not asked again. If the person meant it for the five files of 02:22Z only, this edit is the one to undo.
+
+### The change
+- Merge commit 5ac7e64 (main e24135c into the branch), no conflicts.
+- `tests/acceptance/card-32/AC7-builds-existing-tests-unchanged.test.js`: the seven blob ids set to main e24135c's (read with `git ls-tree origin/main`): card-27/AC8 b1a47493, card-28/AC7 30a00cdb, card-29/AC6 62cdcc62, card-30/AC6 8f74ae59, card-31/AC8 25cb7954, card-36/AC8 04013105, card-42/AC4 01c457f3; the comment's base d41b506 -> e24135c. The list of pinned files is unchanged; no app file and no other test changed.
+
+### Runs (local, Node 24, macOS; logs in `.prime/tmp/sandeepkumar-prime/infosec-dashboard-angular-svelte-32/` in the programme folder)
+- Before the refresh, AC7.1 named exactly the seven files (`ac7-before-refresh.log`).
+- `npm test`, full: 299 of 300 (`test-e24135c.log`: card-32 AC6.4 timed out waiting for the page after a reload) and 299 of 300 (`test-e24135c-run2.log`: hook or test timeouts in card-32 AC5, card-31 AC3 and AC2, the last two untouched by this card). Full-suite load on this laptop; the known timing risk. 
+- `tests/acceptance/card-32` alone: **34 of 34 pass** (`card32-e24135c.log`); AC6 alone 5 of 5 (`ac6-alone.log`).
+- `npm run check`: 252 files, 0 errors, 0 warnings. `npm run build`: succeeds.
+- Sensitivity: one newline appended to `tests/acceptance/card-42/AC4-existing-tests-unchanged.test.js` -> AC7.1 fails and names it; restored, AC7 passes (`sens-ac7-e24135c.log`).
+
+### Pipeline
+Read from pull request #62 on the commit that carries this section; the result is in the done comment. The pipeline is the proof; the local full-suite timeouts are load, as in the earlier rounds.
