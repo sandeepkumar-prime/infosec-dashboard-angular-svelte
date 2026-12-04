@@ -15,7 +15,7 @@ const EXISTING = {
   'tests/acceptance/AC3-pipeline-fails-on-broken-build-or-test.sh': 'ca42bdbe0b0ad8894426c53213e6b038148590f7',
   'tests/acceptance/AC4-minimal-app.test.js': '77b68750d000c9ace416ab0054962988d29ee23a',
   'tests/acceptance/AC5-required-check-on-main.sh': '62dd43fbd50d75f2fe2c081e65b6bd83cfed9dfc',
-  'tests/acceptance/kit-build.js': 'eb8816edca154bcd049212deee1b190278294727',
+  'tests/acceptance/kit-build.js': '84306ffece2dfe4769978cdca05df3f44ee100cd',
   'tests/acceptance/workflow.js': '3912861cc8691985912a6d4697143dae1740da3f',
 };
 
