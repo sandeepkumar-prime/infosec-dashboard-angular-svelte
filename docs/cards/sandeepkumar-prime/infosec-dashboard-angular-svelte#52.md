@@ -69,3 +69,68 @@ Yes. One thing a person can try: make a throwaway change to a shared helper and 
 - Decisions: branch begins at card #46's head; clone path without `#`.
 - Open: merge order with cards #49 and #32 (both change or add pin files).
 - Next step (Plan): propose numbered criteria and a design, for example one list of pinned ids (`tests/acceptance/pins.json` or similar) checked by one test, with each earlier pin file reduced to reading that list, plus behaviour checks for the shared helpers; a refresh step that rewrites only that list. Ask the person one question: the criteria, and the merge order (default: after #46 and #49).
+
+## Plan, the card lead, 2026-12-04
+
+Branch brought up to main 05c4111 (cards #46 and #33 merged) by a merge commit. Main now has 10 pin files: cards #27, #28, #29, #30, #31, #33, #36, #42, #46 (two of them, #31 and #33, already skip helpers but pin the earlier pin files, which do pin helpers, so they still move).
+
+Evidence that the cost is real and current: card #49's branch (`card/49-test-server-late-requests`, in Ready for review) changes `card-36/browser.js` and `kit-build.js` and so rewrites 8 earlier pin files (`git diff --stat 9568453 origin/card/49-test-server-late-requests -- tests/acceptance`).
+
+### Draft criteria (for the person; not on the card until they answer)
+
+- AC1 One list, `tests/acceptance/pins.json`, holds the git blob id of every test file in the repository (`*.test.*` files and the two `.sh` acceptance scripts) and of no shared helper. One test fails, naming the file, when a listed file is missing or differs from its id, or when a test file is not on the list.
+- AC2 Each earlier card's "existing tests unchanged" test (cards #27, #28, #29, #30, #31, #33, #36, #42, #46, and any other on main when this card merges) checks the same test files as before, less the shared helpers, against that list instead of ids written in itself. Its other checks stay as they are. This is the one change to earlier cards' tests this card makes (the person's option 1 on risk #51); no other existing test file changes.
+- AC3 A change to a shared test helper changes no test file and not the list: a test fails if the list or any card's pin test names a shared helper, and a throwaway edit to `tests/acceptance/card-36/browser.js` leaves every pin check passing.
+- AC4 One command, `npm run pins:refresh`, rewrites the list from the files on disk and changes no other file.
+- AC5 The shared helpers are checked by what they do: one test fails when a shared helper no longer exports a name that a test file imports from it, and every test that uses the helpers passes.
+- AC6 The app builds and type-checks; the existing tests pass and the new tests pass, in the pipeline on Node 24; the pin checks stay fast: in the pipeline's test output, this card's tests and the converted pin tests each take under 1 second.
+
+Reference gates (`.prime/facts.md`): type checking is carried by the pipeline's `npm run check` (svelte-check, `tsconfig.json`), in AC6; linting and coverage thresholds: none in the reference, not carried over. This card adds JavaScript test files and one script only.
+
+### Design
+
+- `tests/acceptance/pins.json`: a flat object `{ "<path>": "<blob id>" }`, sorted by path, one line per file, so two cards that add files in different folders merge without a conflict.
+- `tests/acceptance/pins.js` (a shared helper): `blobId(buf)`, `readPins()`, `testFiles()` (walks `src/` and `tests/` for `*.test.*` plus `tests/acceptance/*.sh`), `isHelper(path)` (a `.js` under `tests/acceptance` that is not a test), and `changedAgainstPins(files)` returning the files that are missing or differ. A fix to this helper itself ripples nowhere, since nothing pins it.
+- Each earlier pin file: its `EXISTING` object of ids becomes an array of the same paths less the helpers, and its unchanged-files check calls `changedAgainstPins(EXISTING)`. Other subtests (pipeline steps, Node 24, own-criteria files) are left as they are. Card #46's "followed ids" logic goes, because nothing needs following.
+- `scripts/refresh-pins.mjs` and `"pins:refresh"` in `package.json`: writes `pins.json` from `testFiles()`, nothing else.
+- New tests in `tests/acceptance/card-52/`: AC1 (list complete and matches; a sensitivity case that alters one buffer in memory and sees the failure), AC2 (each named pin file has no 40-hex id literal and calls `changedAgainstPins`; its path set equals its path set at main 05c4111 less helpers; the expected sets are written into the AC2 test itself), AC3 (no helper in the list or in any pin file's array), AC4 (run the refresh in a temporary copy of the repository's test folders and compare: only `pins.json` differs), AC5 (static scan of named imports `import { a, b } from '<helper>'` in test files and in helpers that import other helpers, checked against the helper module's real exports), AC6 (pipeline steps and Node 24, as earlier cards do; durations read from the pipeline log's per-file times).
+- Why one list and not just "stop pinning helpers": dropping helpers alone stops the helper ripple, but a later agreed change to one test file would still ripple through every later pin file. One list makes either change a one-file, one-command diff.
+
+### Roadmap
+
+1. Test design: write `card-52/AC1`-`AC6` tests and the empty-shaped `pins.js` contract; commit; draft pull request; pipeline red.
+2. Build: add `pins.js`, `scripts/refresh-pins.mjs`, the npm script; run the refresh to make `pins.json`.
+3. Convert the pin files one at a time (#27, #28, #29, #30, #31, #33, #36, #42, #46), running `npm test` after each.
+4. Merge main again just before review; convert any pin file merged since (for example card #49's `card-49/AC3`), refresh the list.
+5. Sensitivity by hand for the card file: edit a comment in `card-36/browser.js`, run the tests, all pass; edit one byte in an earlier test file, the AC1 test and that card's pin fail; revert both.
+6. Pipeline green on the last commit; read the pin tests' per-file times from its log (AC6).
+
+### Next step
+
+Waiting on the person's answer to the Plan question on the card. On "OK": copy the criteria word for word onto the card's description, write the `Consequence:` line, commit, then `prime-done` Plan to Ready for test design.
+
+### Merge order with other open cards
+
+- Card #49 (Ready for review) rewrites 8 pin files and adds `card-49/AC3`. Default: #49 merges first, as reviewed; this card then merges main and converts `card-49/AC3` too (roadmap step 4).
+- Card #32 (Ready to build) adds `card-32/AC7` and #34 (Build) may add one. Whichever of them merges after this card converts its own pin file to the list when it merges main; a one-line note on those cards when this card merges.
+
+### Consequence
+
+Proposed mark: contained (test files and one script only; no app code, data, security or other team's code). Confirmed line is written after the person's answer.
+
+### Decisions taken by the card lead
+
+- Branch updated by merging main, not rebasing, so the Assess commits stay as linked.
+- JSON for the list (readable in a diff, no code); a refresh script rather than hand edits (repeatable recipe).
+- SA-2: changing earlier pin files once is named inside AC2 so the person agrees it with the criteria. SA-3: tool choices above are the lead's.
+
+### Fresh read of the design
+
+No fresh-context helper was available: the brief lists no Specialists, so this lead cannot start one. The lead re-read the design against the draft criteria in a later turn. Gap recorded for the exit criterion "a helper with fresh context read the design"; a later lead with Specialists may run one before Test design. Findings of the re-read, each resolved:
+
+1. AC6 first asked for the pipeline job within 15 s of main's. Main's last five runs took 1 min 40 s to 2 min 19 s, so a 15 s bound would fail on noise. Resolved: AC6 now bounds the pin checks' own per-file time (under 1 s each), which the change can actually affect.
+2. The list itself is not pinned (pinning it would bring back the chain). Answered: protection is the same as today's: a test file change needs a matching `pins.json` line in the same diff, which the blind reviewer and the person see; today it needs pin-line edits, equally visible.
+3. Helpers import other helpers (`card-27/dashboard.js` imports `card-36/browser.js`). Resolved: AC5's scan covers helper-to-helper imports too (design above).
+4. Tests that read helper source for a card's own contract (`card-42/AC2`, `card-42/AC3`, `card-46/AC1`) are not pin tests. Answered: out of this card's scope; AC3 is about pins only.
+5. If card #32, #34 or #49 merges before this card, roadmap step 4 converts its pin file; if after, it converts its own. Either order works; the default only avoids #49 redoing pin lines twice.
+6. AC1 makes every new card add its tests to the list. Answered: that is the "refreshed in one step" the card asks for (one command, AC4); sorted one-line entries keep concurrent cards' merges clean.
