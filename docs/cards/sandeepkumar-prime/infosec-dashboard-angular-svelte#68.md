@@ -131,3 +131,25 @@ So the tests tell the fix from the old wait and from a weaker one.
 
 ### Local run (macOS, Node 24) on 1e5ca90's tree
 The card's four files: 10 of 10 pass. Full `npm test`: 304 of 305; the one failure was card #27's AC6.1 hover lift ("expected 0 to be less than 0" on Critical Risks), a file this card does not touch; it passed when run alone and passes in the pipeline. A hover-timing flake under this machine's load, not this card's.
+
+## Build again after Verify's send-back, the card lead, 2026-12-05
+
+### What Verify found
+PR #70 (head b8c3fd1) was merged into main at eb178de while its head was 16 commits behind main: card #52 (one pin list, `tests/acceptance/pins.json`, and every earlier pin test rewritten to read it) had merged in between, and PR #70's only green run was on the older base. Main eb178de, run 47476683760: 5 failures, all pins, none in the reload fix (AC6.4, AC1, AC2 pass there):
+- card #52 AC1.2, AC1.5: card #68's three test files are not on `pins.json`;
+- card #52 AC1.3, AC3.3: `pins.json` still holds card #32 AC6's id from before card #68's approved wait-line change;
+- card #68 AC3.1: its recorded ids are main 58e01c8's, and card #52 rewrote 11 pin tests since.
+
+### The change (e8c0c2b, on a branch made from main eb178de; PR #70 is merged, so this is a follow-up PR)
+Pins only, as standing answer SA-5 allows; no test logic, no app code:
+1. `npm run pins:refresh`: `pins.json` gains card #68's three test files, and card #32 AC6's id moves from 494ce57 (main 58e01c8 and 14646cc) to c518b69 (b8c3fd1, card #68's approved edit). No other entry changed.
+2. Card #68 AC3.1's recorded ids follow main eb178de by the same rule as at 58e01c8 (every file under `tests/` and every `*.test.*` under `src/`, plus `ci.yml` and `vite.config.js`, less card #32's AC6 file, card #68's own files and `pins.json`). Checked: the rule run on 58e01c8 gives the old list byte for byte. On eb178de it refreshes the 11 pin tests card #52 rewrote and adds card #52's six tests, `card-52/files.js` and `pins.js`. The base named in the test's comment and title moved from 58e01c8 to eb178de with the ids. Scripts: scratch folder `scripts/recorded.mjs`, `scripts/splice.mjs` (outside the repository).
+
+Main's commit recorded for SA-5: eb178de.
+
+### Local run (macOS, Node 24) on e8c0c2b's tree
+Full `npm test`: 340 of 340 tests pass; 3 files report the known end-of-file Chrome close timeout (`afterAll(closeApp)`, 10 s; risk record of the "afterAll timeout", not this card's). Those three files with cards #52 and #68's tests, rerun: 12 of 12 files, 58 of 58 tests pass.
+Note: the scratch folder's path holds a `#`, and Vite cannot load any test from such a path (92 of 92 files "Cannot find module"); the run used a worktree at `.prime/tmp/card-68-run`.
+
+### For the person
+PR #70 was merged while main was red and its head was behind main; its green run did not prove the merged result. This follow-up PR is 0 behind main eb178de; if main moves before the merge, the pins need refreshing again (SA-5).
