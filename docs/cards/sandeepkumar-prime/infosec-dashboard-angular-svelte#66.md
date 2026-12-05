@@ -79,3 +79,7 @@ Proposed consequence mark: contained (layout markup in two display components; n
 - Decided: shared badge wrapper (`badge-host`), criteria AC1 to AC4 proposed, design read fresh and findings resolved above.
 - Open: the person's answer to Plan's question (criteria and consequence mark).
 - Next: copy the answered criteria onto the card description word for word, write the `Consequence:` line, finish Plan; then Test design (tests in `tests/acceptance/card-66/`, AC2 as a same-browser comparison with unstyled wrappers), Build, proof run of card #34's harness at c63dc78.
+
+## Plan closed, the card lead, 2026-12-05
+- The person's answer: "OK" (https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/issues/66#issuecomment-7429136211): AC1 to AC4 as written above, consequence contained. Criteria copied word for word onto the card's description with the `Consequence:` line.
+- The base branch merged into the card's branch at 259e66e (its 14646cc, card #52 merged: one pin list `tests/acceptance/pins.json`, `npm run pins:refresh`). No conflict. This card had no pins of its own yet, so SA-5 needed no refresh; its pin test is written from 14646cc's list, and the list is refreshed with `npm run pins:refresh` only to add this card's new test files.
