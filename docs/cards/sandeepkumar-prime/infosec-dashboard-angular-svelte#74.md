@@ -24,7 +24,7 @@ Main's red run: https://github.com/sandeepkumar-prime/infosec-dashboard-angular-
 ### What the change would really do
 - No behaviour of the app changes, so no side-by-side run of old and new is needed: the diff touches no file under `src/` and no file the app build reads. Proof will be the diff against main and the pipeline.
 - Change readiness, decided here without the full skill run (SA-3: the agent decides the tool): **proceed with review**. Two data edits to tests' recorded ids; the risk is a refresh that hides a real test change, which the review and the diff against main (only `pins.json` and the one table changing) guard.
-- Card #68's new baseline: the main it merged onto, 14646cc. For the 89 files of its table, ids at 14646cc and at eb178de are the same (#70 changed only the AC6 file, which the table leaves out, and added files not in it).
+- Card #68's new baseline: the main it merged onto, 14646cc. For the 98 entries of its table (84 test files, plus helpers, ci.yml and vite.config.js), ids at 14646cc and at eb178de are the same (#70 changed only the AC6 file, which the table leaves out, and added files not in it).
 - Under SA-5 the refresh is allowed: it follows the test files as they are on main; this card changes no test itself. The refresh and main's commit are recorded here at each merge of main.
 
 ### Slice
@@ -61,3 +61,12 @@ Exempt from new tests, decided here (SA-3): the acceptance tests for AC1 and AC2
 "OK" to all three defaults: https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/issues/74#issuecomment-7432656677. The criteria AC1 to AC3 are copied onto the card's description; card #68's table changes only the ids it already lists.
 
 Consequence: contained (two test data files; no app code, data, security, money or other team's code)
+
+### Fresh read of the design (Archie, fresh context), and how each finding is resolved
+Archie applied both edits to a throwaway copy: 13 lines change in card #68's file (11 ids, the comment, the title), the refresh adds 3 entries and changes 2, and card #52's folder and card #68's AC3 file then pass (7 files, 37 tests). Order (table, then refresh) confirmed; the exemption from new tests judged sound.
+1. The table has 98 entries, not 89: corrected in Assess above. The conclusion holds (all 98 equal at 14646cc and eb178de).
+2. If main moves before this merges and changes a file in card #68's table (open PR #69 changes `card-42/AC2-profile-removal-retried.test.js`), AC2's fixed baseline 14646cc and SA-5 would pull apart. Resolved: at each merge of main into this branch, if any table file differs from 14646cc, stop and ask the person rather than reinterpret AC2. Today main is still eb178de.
+3. Main can go red again the same way: open PRs #69, #72, #73 change `pins.json`, and main does not require a branch to be up to date. Not this card's to fix; each of them must merge main and refresh after this card merges. Risk flag for Pim: the up-to-date rule on main is the administrator's call (already in the usage log as P-94).
+4. Card #68's table still pins helpers, ci.yml and vite.config.js, against card #52's "a helper change touches no pin". Out of scope (the person chose ids only); a possible follow-up card for the person.
+5. The refresh reads whatever is on disk: run it only on a clean `git status`. Added to the roadmap.
+Noted: the refresh also takes in card #68's change to card #32's AC6 file, which card #68's own criteria allowed.
