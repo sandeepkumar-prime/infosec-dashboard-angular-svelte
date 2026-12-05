@@ -70,3 +70,13 @@ Archie applied both edits to a throwaway copy: 13 lines change in card #68's fil
 4. Card #68's table still pins helpers, ci.yml and vite.config.js, against card #52's "a helper change touches no pin". Out of scope (the person chose ids only); a possible follow-up card for the person.
 5. The refresh reads whatever is on disk: run it only on a clean `git status`. Added to the roadmap.
 Noted: the refresh also takes in card #68's change to card #32's AC6 file, which card #68's own criteria allowed.
+
+## Test design, the card lead, 2026-12-05
+
+Exempt from new tests (decided in Plan; the fresh reader judged it sound). Each criterion's test already exists and was committed before this build:
+- AC1: card #52's `tests/acceptance/card-52/AC1-one-list-of-test-file-ids.test.js` (AC1.1 to AC1.5) and `AC3-helper-change-touches-no-pin.test.js` (AC3.3), with the rest of card #52's folder.
+- AC2: card #68's `tests/acceptance/card-68/AC3-app-and-other-tests-unchanged.test.js` (AC3.1).
+- AC3: the pull request's diff against main, and the full suite in the pipeline.
+
+Draft pull request: https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/pull/75.
+Red run on the pull request's first commit 1f8f053 (merged with main eb178de by the pipeline): https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47484423846. 3 test files failed, 89 passed: card #52's AC1.2, AC1.3, AC1.5 and AC3.3, and card #68's AC3.1, the same 5 as main's red run 47476683760.
