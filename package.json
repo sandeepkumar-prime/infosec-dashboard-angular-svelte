@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "prepare": "svelte-kit sync",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --threshold error",
-    "test": "vitest run"
+    "test": "vitest run",
+    "pins:refresh": "node scripts/refresh-pins.mjs"
   },
   "devDependencies": {
     "@sveltejs/adapter-static": "^3.0.11",
