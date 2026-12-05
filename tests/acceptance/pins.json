@@ -57,7 +57,7 @@
   "tests/acceptance/card-32/AC3-not-found.test.js": "bdabe53e89e5be7d418bd265d6866faf6a082a9b",
   "tests/acceptance/card-32/AC4-three-ways-to-close.test.js": "5f062faa3b06443301e777a7a5f3e1bd1e0a2e7d",
   "tests/acceptance/card-32/AC5-form-validation.test.js": "38ba61626a60e1d8737e6120d4e0f08cb240a400",
-  "tests/acceptance/card-32/AC6-submit-and-effects.test.js": "494ce57fc8c692d4af153adf38ea0c09bd59be5f",
+  "tests/acceptance/card-32/AC6-submit-and-effects.test.js": "c518b694d251104ffac24c20f7a2cf2a09ee28fd",
   "tests/acceptance/card-32/AC7-builds-existing-tests-unchanged.test.js": "53c90b0a59470aeafd3b1dda08721f03230a4923",
   "tests/acceptance/card-33/AC1-export-all-rows.test.js": "c77582fa6513f84ba13344ed995a6b341d39c3f5",
   "tests/acceptance/card-33/AC2-file-bytes.test.js": "7e361093c8e1b19b70091cf6d54c306cc321ac8f",
@@ -93,5 +93,8 @@
   "tests/acceptance/card-55/AC1-writer-waits-for-removal.test.js": "274266c702ef60c2a7a34a61e033919ff9bc052e",
   "tests/acceptance/card-55/AC2-fails-without-retries.test.js": "d6802e636eabd4dd6ccaf828c1ae6bc7b210e52f",
   "tests/acceptance/card-55/AC3-checks-unchanged.test.js": "0c5429b524a95d524f2b5c840010339c024793ee",
-  "tests/acceptance/card-55/AC4-about-as-fast.test.js": "290348ff8e4fb679e17b4748089af012f1106ec3"
+  "tests/acceptance/card-55/AC4-about-as-fast.test.js": "290348ff8e4fb679e17b4748089af012f1106ec3",
+  "tests/acceptance/card-68/AC1-ac64-waits-for-reloaded-page.test.js": "1ccb42af2d076a29e1f0e2c6a9979ba578a98264",
+  "tests/acceptance/card-68/AC2-reload-on-slowed-cpu.test.js": "74e1468f0de07609b80b2e0feeda5aa79e324d9a",
+  "tests/acceptance/card-68/AC3-app-and-other-tests-unchanged.test.js": "7334d337cb09f8a1e75172755d1683f1a03ab7ac"
 }
