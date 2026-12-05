@@ -12,9 +12,10 @@ import { card42Source, constant, goMarker, removeQuietly, writerScript } from '.
 // 2 s pass before removal starts (today's writer stops 1 s after its own start, whatever the test is doing).
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const SLOW_START_MS = 2000;
+const STOP_WITHIN_MS = 15000;
 
 describe('AC1 the stub writer keeps writing until removal starts and for 1 s after; the wait for its first files is 20 s', () => {
-  it('AC1.1 the stub writer still writes 2 s after its start, until the "go" marker, and stops about 1 s after it', async () => {
+  it('AC1.1 the stub writer still writes 2 s after its start, until the "go" marker, writes on after it, then stops by itself', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'card55-profile-'));
     const marker = goMarker(dir);
     const writer = spawn(process.execPath, ['-e', writerScript(), dir], { stdio: 'ignore' });
@@ -26,19 +27,17 @@ describe('AC1 the stub writer keeps writing until removal starts and for 1 s aft
       await sleep(200);
       expect(readdirSync(dir).length, 'the writer is still writing before removal starts').toBeGreaterThan(before);
 
+      // Order only, no tight time bound (the person's answer of 2026-12-05): after "go" the writer still
+      // writes, then stops by itself, at least 0.9 s and at most a generous 15 s after "go".
+      const atGo = readdirSync(dir).length;
       writeFileSync(marker, '');
       const go = Date.now();
-      await sleep(500);
-      expect(writer.exitCode, 'the writer is still running 0.5 s after "go"').toBeNull();
-      const atGo = readdirSync(dir).length;
-      await sleep(200);
-      expect(readdirSync(dir).length, 'the writer still writes after "go"').toBeGreaterThan(atGo);
 
-      await Promise.race([exited, sleep(5000)]);
+      await Promise.race([exited, sleep(STOP_WITHIN_MS)]);
       const ran = Date.now() - go;
-      expect(writer.exitCode, 'the writer stopped by itself within 5 s of "go"').not.toBeNull();
-      expect(ran, 'the writer wrote on for about 1 s after "go"').toBeGreaterThanOrEqual(900);
-      expect(ran, 'the writer wrote on for about 1 s after "go"').toBeLessThanOrEqual(3000);
+      expect(writer.exitCode, `the writer stopped by itself within ${STOP_WITHIN_MS} ms of "go"`).not.toBeNull();
+      expect(readdirSync(dir).length, 'the writer still wrote after "go"').toBeGreaterThan(atGo);
+      expect(ran, 'the writer wrote on for at least about 1 s after "go"').toBeGreaterThanOrEqual(900);
     } finally {
       if (writer.exitCode === null) writer.kill();
       await exited;
