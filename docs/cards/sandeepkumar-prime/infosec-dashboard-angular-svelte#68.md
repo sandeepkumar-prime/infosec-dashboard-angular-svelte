@@ -153,3 +153,6 @@ Note: the scratch folder's path holds a `#`, and Vite cannot load any test from 
 
 ### For the person
 PR #70 was merged while main was red and its head was behind main; its green run did not prove the merged result. This follow-up PR is 0 behind main eb178de; if main moves before the merge, the pins need refreshing again (SA-5).
+
+### Checkpoint: card #74 already does this fix, with the person's own criteria
+After opening draft PR #76 I found card #74 ("refresh the pin list after #52 and #68 merged"): the same pin refresh, with criteria the person agreed (its AC2: card #68's AC3.1 moves to 14646cc, ids only, no entries added or removed). PR #75 is built and reviewed, green merged with main eb178de (run 47490937055), not yet merged. My AC3.1 refresh differs (base eb178de, 8 entries added), so #75 and #76 conflict and only one can merge. Card #74's criteria are the person's; #76 is a duplicate. Card #68's remaining exit criterion ("pipeline green on main after merge") is met when the person merges #75 and main's run passes. Parked with one question; next step: once #75 is merged and main's run is green, close #76 and send #68 to Ready for review (or straight to Verify, the person's call).
