@@ -75,7 +75,7 @@
   "tests/acceptance/card-36/AC7-ported-angular-shell-tests.test.js": "0db255fc71846749e9ac00b1354dfff2b8cad459",
   "tests/acceptance/card-36/AC8-builds-existing-tests-unchanged.test.js": "60f128c802ac665d0dfd6a14b173ca05facd9c23",
   "tests/acceptance/card-42/AC1-close-waits-for-chrome.test.js": "4f2c24389bf04cb9ad4f7687a5fa667e1b546170",
-  "tests/acceptance/card-42/AC2-profile-removal-retried.test.js": "b9174581048dcc7bc9341f9d87fb8563fe8aebf6",
+  "tests/acceptance/card-42/AC2-profile-removal-retried.test.js": "70a843407135ef3264f080179b72a30b1d83c9fe",
   "tests/acceptance/card-42/AC3-workaround-gone.test.js": "c7b0a747254fb8b130b68b3f23afe99a8de02a63",
   "tests/acceptance/card-42/AC4-existing-tests-unchanged.test.js": "211a481d953fca46a156f7c7c74a0138cc80f77f",
   "tests/acceptance/card-46/AC1-parallel-chrome-startup.test.js": "233f13f9bd8c3a4b5a3cbef599ae5b539c2811e0",
@@ -90,7 +90,11 @@
   "tests/acceptance/card-52/AC4-pins-refresh-command.test.js": "edb205f5952d645b81315ff165fcc7d391fa6fbd",
   "tests/acceptance/card-52/AC5-helpers-export-what-tests-import.test.js": "8ba0786e5f140ed107472294922fdd4add0ba0b6",
   "tests/acceptance/card-52/AC6-builds-in-pipeline-on-node-24.test.js": "4750ad8a664b03d672914352b1a563a540b4dbd8",
+  "tests/acceptance/card-55/AC1-writer-waits-for-removal.test.js": "274266c702ef60c2a7a34a61e033919ff9bc052e",
+  "tests/acceptance/card-55/AC2-fails-without-retries.test.js": "d6802e636eabd4dd6ccaf828c1ae6bc7b210e52f",
+  "tests/acceptance/card-55/AC3-checks-unchanged.test.js": "0c5429b524a95d524f2b5c840010339c024793ee",
+  "tests/acceptance/card-55/AC4-about-as-fast.test.js": "290348ff8e4fb679e17b4748089af012f1106ec3",
   "tests/acceptance/card-68/AC1-ac64-waits-for-reloaded-page.test.js": "1ccb42af2d076a29e1f0e2c6a9979ba578a98264",
   "tests/acceptance/card-68/AC2-reload-on-slowed-cpu.test.js": "74e1468f0de07609b80b2e0feeda5aa79e324d9a",
-  "tests/acceptance/card-68/AC3-app-and-other-tests-unchanged.test.js": "7334d337cb09f8a1e75172755d1683f1a03ab7ac"
+  "tests/acceptance/card-68/AC3-app-and-other-tests-unchanged.test.js": "a64e1b094040ee8b719aa945b0f6eaaac103511e"
 }
