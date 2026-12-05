@@ -34,3 +34,25 @@ One slice (`prime:slicing`): two data files, one pull request, well under a day.
 1. AC1: `tests/acceptance/pins.json` is the output of `npm run pins:refresh` on the branch merged with the latest main; card #52's AC1 and AC3 tests pass.
 2. AC2: card #68's AC3.1 compares with the main it merged onto (14646cc): only the ids of the entries it already has change, and the commit named in it; no entries added or removed. It passes.
 3. AC3: no app code, no test logic, no expected value and no other test file changes: the pull request's diff against main is `pins.json`, that one table and its baseline text, and this card file. The full suite and the pipeline pass on the pull request, merged with the latest main.
+
+## Plan, the card lead, 2026-12-05
+
+### Proposed criteria (the person decides; the agreed text replaces this)
+- AC1: `tests/acceptance/pins.json` lists every test file with its id as on the branch merged with the latest main, written by card #52's `npm run pins:refresh`; card #52's tests pass.
+- AC2: card #68's AC3.1 compares with the main it merged onto (14646cc) instead of 58e01c8: only the ids of the files it already lists, and the commit it names, change; it passes.
+- AC3: no app code, no test logic, no expected value and no other test file changes (the pull request's diff against main shows only `pins.json`, card #68's recorded ids and baseline text, and this card file); build, type-check and the full test suite pass in the pipeline on the pull request, merged with the latest main.
+
+Reference gates (`.prime/facts.md`): Karma test runner, TypeScript type checking via the build, no linting, no coverage threshold. None is touched by this card; the Svelte app's own build and `npm run check` stay in the pipeline (AC3).
+
+### Design
+Two data edits, nothing else:
+1. In `tests/acceptance/card-68/AC3-app-and-other-tests-unchanged.test.js`, set each `RECORDED` id to the file's git blob id on main (14646cc; same as eb178de for these files), and name 14646cc instead of 58e01c8 in the comment and the AC3.1 title. Computed by a one-off script, not by hand. No entry added or removed (the default of the question's item 2).
+2. Run `npm run pins:refresh` after step 1 (the AC3 file's own id changes with step 1, and the list must hold it).
+3. Merge the latest main into the branch; if main moved, redo 1 and 2 against it (SA-5), and record main's commit here.
+4. Run build, type-check and the full suite; push; the pipeline on the pull request must pass.
+
+### Tests (Test design)
+Exempt from new tests, decided here (SA-3): the acceptance tests for AC1 and AC2 already exist and are red on main (card #52's AC1.2, AC1.3, AC1.5, AC3.3; card #68's AC3.1; red run 47476683760). AC3 is checked from the pull request's diff and pipeline. A new test file would itself have to join the pin list, the very burden this card clears.
+
+### Roadmap
+1. Card #68's table and baseline text (one commit). 2. Pin list refresh (one commit). 3. Merge latest main, redo if needed, full suite, pull request ready.
