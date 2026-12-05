@@ -96,5 +96,5 @@
   "tests/acceptance/card-55/AC4-about-as-fast.test.js": "290348ff8e4fb679e17b4748089af012f1106ec3",
   "tests/acceptance/card-68/AC1-ac64-waits-for-reloaded-page.test.js": "1ccb42af2d076a29e1f0e2c6a9979ba578a98264",
   "tests/acceptance/card-68/AC2-reload-on-slowed-cpu.test.js": "74e1468f0de07609b80b2e0feeda5aa79e324d9a",
-  "tests/acceptance/card-68/AC3-app-and-other-tests-unchanged.test.js": "7334d337cb09f8a1e75172755d1683f1a03ab7ac"
+  "tests/acceptance/card-68/AC3-app-and-other-tests-unchanged.test.js": "a64e1b094040ee8b719aa945b0f6eaaac103511e"
 }
