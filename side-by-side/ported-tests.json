@@ -1,0 +1,146 @@
+[
+  {
+    "spec": "security-data.service.spec.ts",
+    "angularTest": "loads 30 findings from mock data",
+    "svelteFile": "tests/acceptance/card-27/AC7-store.test.js",
+    "svelteTest": "AC7.1 loads 30 findings from mock data"
+  },
+  {
+    "spec": "security-data.service.spec.ts",
+    "angularTest": "computes dashboard KPIs from mock data",
+    "svelteFile": "tests/acceptance/card-27/AC7-store.test.js",
+    "svelteTest": "AC7.2 computes dashboard KPIs from mock data"
+  },
+  {
+    "spec": "security-data.service.spec.ts",
+    "angularTest": "computes severity distribution of open findings",
+    "svelteFile": "tests/acceptance/card-27/AC7-store.test.js",
+    "svelteTest": "AC7.3 computes severity distribution of open findings"
+  },
+  {
+    "spec": "security-data.service.spec.ts",
+    "angularTest": "flags overdue findings relative to the reference date",
+    "svelteFile": "tests/acceptance/card-27/AC7-store.test.js",
+    "svelteTest": "AC7.4 flags overdue findings relative to the reference date"
+  },
+  {
+    "spec": "security-data.service.spec.ts",
+    "angularTest": "updates finding status, appends history and refreshes KPIs",
+    "svelteFile": "tests/acceptance/card-27/AC7-store.test.js",
+    "svelteTest": "AC7.5 updates finding status, appends history and refreshes KPIs"
+  },
+  {
+    "spec": "security-data.service.spec.ts",
+    "angularTest": "returns undefined when updating an unknown finding",
+    "svelteFile": "tests/acceptance/card-27/AC7-store.test.js",
+    "svelteTest": "AC7.6 returns undefined when updating an unknown finding"
+  },
+  {
+    "spec": "security-data.service.spec.ts",
+    "angularTest": "returns the 6 most recent alerts and acknowledges one",
+    "svelteFile": "tests/acceptance/card-27/AC7-store.test.js",
+    "svelteTest": "AC7.7 returns the 6 most recent alerts and acknowledges one"
+  },
+  {
+    "spec": "finding-query.service.spec.ts",
+    "angularTest": "returns everything with the default filter",
+    "svelteFile": "tests/acceptance/card-30/AC5-ported-finding-query-specs.test.js",
+    "svelteTest": "AC5.1 returns everything with the default filter"
+  },
+  {
+    "spec": "finding-query.service.spec.ts",
+    "angularTest": "searches case-insensitively across id, title, asset, owner and domain",
+    "svelteFile": "tests/acceptance/card-30/AC5-ported-finding-query-specs.test.js",
+    "svelteTest": "AC5.2 searches case-insensitively across id, title, asset, owner and domain"
+  },
+  {
+    "spec": "finding-query.service.spec.ts",
+    "angularTest": "filters by severity and status",
+    "svelteFile": "tests/acceptance/card-30/AC5-ported-finding-query-specs.test.js",
+    "svelteTest": "AC5.3 filters by severity and status"
+  },
+  {
+    "spec": "finding-query.service.spec.ts",
+    "angularTest": "filters overdue only",
+    "svelteFile": "tests/acceptance/card-30/AC5-ported-finding-query-specs.test.js",
+    "svelteTest": "AC5.4 filters overdue only"
+  },
+  {
+    "spec": "finding-query.service.spec.ts",
+    "angularTest": "default sort is severity descending with id tie-break",
+    "svelteFile": "tests/acceptance/card-30/AC5-ported-finding-query-specs.test.js",
+    "svelteTest": "AC5.5 default sort is severity descending with id tie-break"
+  },
+  {
+    "spec": "finding-query.service.spec.ts",
+    "angularTest": "sorts by CVSS descending",
+    "svelteFile": "tests/acceptance/card-30/AC5-ported-finding-query-specs.test.js",
+    "svelteTest": "AC5.6 sorts by CVSS descending"
+  },
+  {
+    "spec": "finding-query.service.spec.ts",
+    "angularTest": "toggles direction on the same column and resets to asc on a new column",
+    "svelteFile": "tests/acceptance/card-30/AC5-ported-finding-query-specs.test.js",
+    "svelteTest": "AC5.7 toggles direction on the same column and resets to asc on a new column"
+  },
+  {
+    "spec": "csv-export.service.spec.ts",
+    "angularTest": "writes a header row plus one row per finding",
+    "svelteFile": "tests/acceptance/card-33/AC5-ported-csv-export-specs.test.js",
+    "svelteTest": "AC5.1 writes a header row plus one row per finding"
+  },
+  {
+    "spec": "csv-export.service.spec.ts",
+    "angularTest": "escapes commas and quotes",
+    "svelteFile": "tests/acceptance/card-33/AC5-ported-csv-export-specs.test.js",
+    "svelteTest": "AC5.2 escapes commas and quotes"
+  },
+  {
+    "spec": "csv-export.service.spec.ts",
+    "angularTest": "builds a dated file name",
+    "svelteFile": "tests/acceptance/card-33/AC5-ported-csv-export-specs.test.js",
+    "svelteTest": "AC5.3 builds a dated file name"
+  },
+  {
+    "spec": "pipes.spec.ts",
+    "angularTest": "formats minutes, hours and days",
+    "svelteFile": "tests/acceptance/card-27/AC7-pipes.test.js",
+    "svelteTest": "AC7.8 relativeTime formats minutes, hours and days (reference 2026-11-18T09:00:00Z)"
+  },
+  {
+    "spec": "pipes.spec.ts",
+    "angularTest": "truncates long text and keeps short text",
+    "svelteFile": "tests/acceptance/card-27/AC7-pipes.test.js",
+    "svelteTest": "AC7.9 truncate truncates long text and keeps short text"
+  },
+  {
+    "spec": "pipes.spec.ts",
+    "angularTest": "describes overdue, today and future due dates",
+    "svelteFile": "tests/acceptance/card-27/AC7-pipes.test.js",
+    "svelteTest": "AC7.10 dueStatus describes overdue, today and future due dates (today 2026-11-18)"
+  },
+  {
+    "spec": "stat-card.component.spec.ts",
+    "angularTest": "renders label and value",
+    "svelteFile": "tests/acceptance/card-27/AC7-stat-card.dom.test.js",
+    "svelteTest": "AC7.11 renders label and value"
+  },
+  {
+    "spec": "stat-card.component.spec.ts",
+    "angularTest": "emits cardClick only when clickable",
+    "svelteFile": "tests/acceptance/card-27/AC7-stat-card.dom.test.js",
+    "svelteTest": "AC7.12 calls onclick (Angular: emits cardClick) only when clickable"
+  },
+  {
+    "spec": "app.component.spec.ts",
+    "angularTest": "renders the shell with both navigation links",
+    "svelteFile": "tests/acceptance/card-36/AC7-ported-angular-shell-tests.test.js",
+    "svelteTest": "AC7.1 renders the shell with both navigation links (labels \"Security Dashboard\", \"Security Reports\")"
+  },
+  {
+    "spec": "app.component.spec.ts",
+    "angularTest": "toggles the sidebar",
+    "svelteFile": "tests/acceptance/card-36/AC7-ported-angular-shell-tests.test.js",
+    "svelteTest": "AC7.2 toggles the sidebar: it starts expanded and one toggle collapses it"
+  }
+]

@@ -90,6 +90,8 @@
   "tests/acceptance/card-52/AC4-pins-refresh-command.test.js": "edb205f5952d645b81315ff165fcc7d391fa6fbd",
   "tests/acceptance/card-52/AC5-helpers-export-what-tests-import.test.js": "8ba0786e5f140ed107472294922fdd4add0ba0b6",
   "tests/acceptance/card-52/AC6-builds-in-pipeline-on-node-24.test.js": "4750ad8a664b03d672914352b1a563a540b4dbd8",
+  "tests/acceptance/card-66/AC2-drawer-badges-laid-out-as-with-wrappers.test.js": "468dbc991986b160ea8bc0f33ea5067dbc6bfa9a",
+  "tests/acceptance/card-66/AC4-builds-existing-tests-unchanged.test.js": "d543bd3ac5cd272e4b9d7e765f46af5547e4e293",
   "tests/acceptance/card-68/AC1-ac64-waits-for-reloaded-page.test.js": "1ccb42af2d076a29e1f0e2c6a9979ba578a98264",
   "tests/acceptance/card-68/AC2-reload-on-slowed-cpu.test.js": "74e1468f0de07609b80b2e0feeda5aa79e324d9a",
   "tests/acceptance/card-68/AC3-app-and-other-tests-unchanged.test.js": "7334d337cb09f8a1e75172755d1683f1a03ab7ac"
