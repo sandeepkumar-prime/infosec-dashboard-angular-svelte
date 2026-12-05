@@ -1,0 +1,26 @@
+diff --git a/src/lib/shared/components/SeverityBadge.svelte b/src/lib/shared/components/SeverityBadge.svelte
+index 6630d38..c9211c1 100644
+--- a/src/lib/shared/components/SeverityBadge.svelte
++++ b/src/lib/shared/components/SeverityBadge.svelte
+@@ -5,7 +5,7 @@
+   let { severity }: { severity: Severity } = $props();
+ </script>
+ 
+-<span class="badge badge-{severity?.toLowerCase()}">{severity}</span>
++<span class="host"><span class="badge badge-{severity?.toLowerCase()}">{severity}</span></span>
+ 
+ <style>
+   .badge {
+diff --git a/src/lib/shared/components/StatusBadge.svelte b/src/lib/shared/components/StatusBadge.svelte
+index 2b91b7d..71bb276 100644
+--- a/src/lib/shared/components/StatusBadge.svelte
++++ b/src/lib/shared/components/StatusBadge.svelte
+@@ -6,7 +6,7 @@
+   let { status }: { status: FindingStatus } = $props();
+ </script>
+ 
+-<span class="status {STATUS_CLASSES[status] || ''}"><span class="dot"></span>{status}</span>
++<span class="host"><span class="status {STATUS_CLASSES[status] || ''}"><span class="dot"></span>{status}</span></span>
+ 
+ <style>
+   .status {

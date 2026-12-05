@@ -1,12 +1,14 @@
 <script lang="ts">
   // A finding's status as a coloured dot and label. Ported from Angular's status-badge.
+  // The unstyled .badge-host span stands for Angular's component host element: as a flex item it lays out
+  // the badge as Angular does (card #66).
   import type { FindingStatus } from '$lib/core/models/security.models';
   import { STATUS_CLASSES } from '$lib/shared/constants';
 
   let { status }: { status: FindingStatus } = $props();
 </script>
 
-<span class="status {STATUS_CLASSES[status] || ''}"><span class="dot"></span>{status}</span>
+<span class="badge-host"><span class="status {STATUS_CLASSES[status] || ''}"><span class="dot"></span>{status}</span></span>
 
 <style>
   .status {
