@@ -136,4 +136,18 @@ Both wrappers in place: 3 of 3 AC2 tests pass.
 - Learned: the fix works: CI green on be92f3c (before main moved), side-by-side 71 of 71 with E1 at 0.00% in the pipeline, sensitivity checks fail as they should.
 - Decided: pins.json refreshed to main eb178de under SA-5; card #68's own test left alone.
 - Open: the person's answer on how to get past main's red pins (question on the card).
-- Next: when #74 is merged (default), merge main into the branch, `npm run pins:refresh` (SA-5) if the list differs, push; read CI on the latest commit; merge the branch into `proof/66-on-34-c63dc78` and read its Side-by-side step; rerun AC2 and AC4 locally on the final commit; `gh pr ready 72`; `prime-done --stage Build --to "Ready for review" --release`. Close proof PR #73 only after Verify.
+- Next (done below): when #74 is merged (default), merge main into the branch, `npm run pins:refresh` (SA-5) if the list differs, push; read CI on the latest commit; merge the branch into `proof/66-on-34-c63dc78` and read its Side-by-side step; rerun AC2 and AC4 locally on the final commit; `gh pr ready 72`; `prime-done --stage Build --to "Ready for review" --release`. Close proof PR #73 only after Verify.
+
+## Build closed, the card lead, 2026-12-05
+- The person's answer to the parking question: "OK" (default: wait for card #74). PR #75 (card #74) merged to main; main merged into the branch at 60d1965, no conflict. `pins.json` differs from 32c44e8 by one line, main's own refresh; AC4.1 passes on it, so no further SA-5 refresh was needed. The acceptance tests in `tests/acceptance/card-66/` are unchanged since ecd68d7.
+
+| Criterion | Test or observation | Run (60d1965, or proof branch 66512a7 = 60d1965 on card #34's c63dc78) | Result |
+|---|---|---|---|
+| AC1 | Card #34's side-by-side run, E1 | Side-by-side https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47501617063 (proof PR #73, never merged) | E1 pass |
+| AC2 | `card-66/AC2-...` AC2.1 to AC2.3 | CI https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47500699576 ; local 60d1965 | pass; local 5 of 5 card-66 tests |
+| AC3 | Same side-by-side run, all scenarios | run 47501617063 | 71 of 71 scenarios, 24 of 24 ported tests |
+| AC4 | `card-66/AC4-...`; build, type-check, every test | CI run 47500699576 | pass: build, svelte-check 0 errors 0 warnings, 94 of 94 files, 345 of 345 tests |
+
+- The proof run's job is red only on card #34's own AC7 (9 earlier pin tests), as in proof run 1: card #34's pins predate card #52; card #34's to refresh. The side-by-side step passed.
+- Local full `npm test` on 60d1965 (machine loaded): 10 browser files timed out (Chrome start-up under load, card #46's AC1 among them); the pipeline ran all 94 files green on the same commit.
+- Proof PR #73 stays open until Verify.
