@@ -126,5 +126,14 @@ Local, be92f3c: `npm run build` and `npm run check` pass (0 errors, 0 warnings);
 2. Wrapper removed from `StatusBadge.svelte` only: AC2.3 fails (`status top: 70.5 vs 69.25`).
 Both wrappers in place: 3 of 3 AC2 tests pass.
 
-### On the final commit
-This section is the last commit, docs only. CI on it and a second proof run (proof branch with this commit merged in) are linked in Build's done comment.
+### Main moved again: parked in Build (2026-12-05)
+- CI on 76666f3 (the card file commit) failed, https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47477321216 : pull-request CI tests the branch merged with main, and main had moved to eb178de (card #68, PR #70, merged after card #52). Main itself is red there (run 47476683760), for reasons outside this card: #68 merged without #52's pin list, and card #68's AC3.1 still compares 11 earlier pin tests with main 58e01c8. Card #74 (in Next) is written to fix exactly this.
+- Done here, SA-5: main eb178de merged in (9ed04d3, no conflict); `npm run pins:refresh` makes `pins.json` follow main's test files (card #32's AC6 id, card #68's three files) plus this card's two (32c44e8). Locally card #52's tests and this card's AC4 then pass.
+- Not done: card #68's AC3.1 still fails (11 files). Its ids are written in card #68's own test file, an existing test this card must not change (AC4, SA-2); SA-5 covers a card's own recorded pins. So Build's exit (pipeline passes on the latest commit) cannot hold until #74 is merged, or the person lets this card change that baseline.
+- Proof run 2 on the proof branch with 76666f3 (ecb09bb): Side-by-side step again 71 of 71, run https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47477324307.
+
+## Checkpoint, the card lead, 2026-12-05
+- Learned: the fix works: CI green on be92f3c (before main moved), side-by-side 71 of 71 with E1 at 0.00% in the pipeline, sensitivity checks fail as they should.
+- Decided: pins.json refreshed to main eb178de under SA-5; card #68's own test left alone.
+- Open: the person's answer on how to get past main's red pins (question on the card).
+- Next: when #74 is merged (default), merge main into the branch, `npm run pins:refresh` (SA-5) if the list differs, push; read CI on the latest commit; merge the branch into `proof/66-on-34-c63dc78` and read its Side-by-side step; rerun AC2 and AC4 locally on the final commit; `gh pr ready 72`; `prime-done --stage Build --to "Ready for review" --release`. Close proof PR #73 only after Verify.

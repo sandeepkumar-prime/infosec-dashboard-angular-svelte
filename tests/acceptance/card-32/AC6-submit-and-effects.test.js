@@ -131,7 +131,7 @@ describe('AC6 submitting Resolved on F-1001: green toast, badge, history, reset 
   it('AC6.4 a reload restores the data: Dashboard Critical 4, Resolved 6; F-1001 Open with one history entry', async () => {
     expect(setupError).toBeUndefined();
     await app.page.send('Page.reload', {});
-    await app.page.waitFor(`document.readyState === 'complete' && document.querySelectorAll('.stat-card').length >= 7`, 10000).catch(() => {});
+    await app.page.waitFor(`window.__card32 === undefined && document.readyState === 'complete' && document.querySelectorAll('.stat-card').length >= 7 && document.querySelectorAll('.panel').length >= 5 && !![...document.querySelectorAll('.stat-card')].find((c) => c.querySelector('.stat-label')?.textContent.trim() === 'Critical Risks')?.querySelector('.stat-value')?.textContent.trim()`, 10000).catch(() => {});
     expect(await sameWindow(app.page)).toBeNull();
     expect((await readCard(app.page, 'Critical Risks'))?.value).toBe('4');
     expect((await readCard(app.page, 'Resolved Issues'))?.value).toBe('6');
