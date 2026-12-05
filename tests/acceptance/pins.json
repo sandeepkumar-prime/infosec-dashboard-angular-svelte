@@ -89,5 +89,7 @@
   "tests/acceptance/card-52/AC3-helper-change-touches-no-pin.test.js": "3fb814769e2f922877be0a1eea78ed1b4e60049f",
   "tests/acceptance/card-52/AC4-pins-refresh-command.test.js": "edb205f5952d645b81315ff165fcc7d391fa6fbd",
   "tests/acceptance/card-52/AC5-helpers-export-what-tests-import.test.js": "8ba0786e5f140ed107472294922fdd4add0ba0b6",
-  "tests/acceptance/card-52/AC6-builds-in-pipeline-on-node-24.test.js": "4750ad8a664b03d672914352b1a563a540b4dbd8"
+  "tests/acceptance/card-52/AC6-builds-in-pipeline-on-node-24.test.js": "4750ad8a664b03d672914352b1a563a540b4dbd8",
+  "tests/acceptance/card-66/AC2-drawer-badges-laid-out-as-with-wrappers.test.js": "468dbc991986b160ea8bc0f33ea5067dbc6bfa9a",
+  "tests/acceptance/card-66/AC4-builds-existing-tests-unchanged.test.js": "d543bd3ac5cd272e4b9d7e765f46af5547e4e293"
 }
