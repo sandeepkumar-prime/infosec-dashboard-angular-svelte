@@ -1,0 +1,582 @@
+[
+ {
+  "rate": 1,
+  "round": 0,
+  "before": {
+   "marker": "same document",
+   "rs": "complete",
+   "cards": 7,
+   "critical": "3",
+   "resolved": "7"
+  },
+  "ac64": {
+   "waited": "met",
+   "tWait": 155,
+   "marker": null,
+   "critical": "4",
+   "tRead": 156,
+   "wouldFail": false
+  },
+  "final": {
+   "marker": null,
+   "rs": "complete",
+   "cards": 7,
+   "critical": "4",
+   "resolved": "6"
+  },
+  "firstT": 157,
+  "drawnAt": 157,
+  "samples": 1
+ },
+ {
+  "rate": 1,
+  "round": 1,
+  "before": {
+   "marker": "same document",
+   "rs": "complete",
+   "cards": 7,
+   "critical": "3",
+   "resolved": "7"
+  },
+  "ac64": {
+   "waited": "met",
+   "tWait": 149,
+   "marker": null,
+   "critical": "4",
+   "tRead": 151,
+   "wouldFail": false
+  },
+  "final": {
+   "marker": null,
+   "rs": "complete",
+   "cards": 7,
+   "critical": "4",
+   "resolved": "6"
+  },
+  "firstT": 151,
+  "drawnAt": 151,
+  "samples": 1
+ },
+ {
+  "rate": 1,
+  "round": 2,
+  "before": {
+   "marker": "same document",
+   "rs": "complete",
+   "cards": 7,
+   "critical": "3",
+   "resolved": "7"
+  },
+  "ac64": {
+   "waited": "met",
+   "tWait": 160,
+   "marker": null,
+   "critical": "4",
+   "tRead": 161,
+   "wouldFail": false
+  },
+  "final": {
+   "marker": null,
+   "rs": "complete",
+   "cards": 7,
+   "critical": "4",
+   "resolved": "6"
+  },
+  "firstT": 162,
+  "drawnAt": 162,
+  "samples": 1
+ },
+ {
+  "rate": 1,
+  "round": 3,
+  "before": {
+   "marker": "same document",
+   "rs": "complete",
+   "cards": 7,
+   "critical": "3",
+   "resolved": "7"
+  },
+  "ac64": {
+   "waited": "met",
+   "tWait": 142,
+   "marker": null,
+   "critical": "4",
+   "tRead": 143,
+   "wouldFail": false
+  },
+  "final": {
+   "marker": null,
+   "rs": "complete",
+   "cards": 7,
+   "critical": "4",
+   "resolved": "6"
+  },
+  "firstT": 143,
+  "drawnAt": 143,
+  "samples": 1
+ },
+ {
+  "rate": 1,
+  "round": 4,
+  "before": {
+   "marker": "same document",
+   "rs": "complete",
+   "cards": 7,
+   "critical": "3",
+   "resolved": "7"
+  },
+  "ac64": {
+   "waited": "met",
+   "tWait": 160,
+   "marker": null,
+   "critical": "4",
+   "tRead": 162,
+   "wouldFail": false
+  },
+  "final": {
+   "marker": null,
+   "rs": "complete",
+   "cards": 7,
+   "critical": "4",
+   "resolved": "6"
+  },
+  "firstT": 162,
+  "drawnAt": 162,
+  "samples": 1
+ },
+ {
+  "rate": 4,
+  "round": 0,
+  "before": {
+   "marker": "same document",
+   "rs": "complete",
+   "cards": 7,
+   "critical": "3",
+   "resolved": "7"
+  },
+  "ac64": {
+   "waited": "met",
+   "tWait": 9,
+   "marker": null,
+   "critical": null,
+   "tRead": 53,
+   "wouldFail": true
+  },
+  "final": {
+   "marker": null,
+   "rs": "complete",
+   "cards": 7,
+   "critical": "4",
+   "resolved": "6"
+  },
+  "firstT": 65,
+  "drawnAt": 107,
+  "samples": 2
+ },
+ {
+  "rate": 4,
+  "round": 1,
+  "before": {
+   "marker": "same document",
+   "rs": "complete",
+   "cards": 7,
+   "critical": "3",
+   "resolved": "7"
+  },
+  "ac64": {
+   "waited": "met",
+   "tWait": 13,
+   "marker": null,
+   "critical": null,
+   "tRead": 62,
+   "wouldFail": true
+  },
+  "final": {
+   "marker": null,
+   "rs": "complete",
+   "cards": 7,
+   "critical": "4",
+   "resolved": "6"
+  },
+  "firstT": 81,
+  "drawnAt": 119,
+  "samples": 2
+ },
+ {
+  "rate": 4,
+  "round": 2,
+  "before": {
+   "marker": "same document",
+   "rs": "complete",
+   "cards": 7,
+   "critical": "3",
+   "resolved": "7"
+  },
+  "ac64": {
+   "waited": "met",
+   "tWait": 12,
+   "marker": null,
+   "critical": null,
+   "tRead": 62,
+   "wouldFail": true
+  },
+  "final": {
+   "marker": null,
+   "rs": "complete",
+   "cards": 7,
+   "critical": "4",
+   "resolved": "6"
+  },
+  "firstT": 63,
+  "drawnAt": 115,
+  "samples": 2
+ },
+ {
+  "rate": 4,
+  "round": 3,
+  "before": {
+   "marker": "same document",
+   "rs": "complete",
+   "cards": 7,
+   "critical": "3",
+   "resolved": "7"
+  },
+  "ac64": {
+   "waited": "met",
+   "tWait": 13,
+   "marker": null,
+   "critical": null,
+   "tRead": 66,
+   "wouldFail": true
+  },
+  "final": {
+   "marker": null,
+   "rs": "complete",
+   "cards": 7,
+   "critical": "4",
+   "resolved": "6"
+  },
+  "firstT": 76,
+  "drawnAt": 116,
+  "samples": 2
+ },
+ {
+  "rate": 4,
+  "round": 4,
+  "before": {
+   "marker": "same document",
+   "rs": "complete",
+   "cards": 7,
+   "critical": "3",
+   "resolved": "7"
+  },
+  "ac64": {
+   "waited": "met",
+   "tWait": 12,
+   "marker": null,
+   "critical": null,
+   "tRead": 63,
+   "wouldFail": true
+  },
+  "final": {
+   "marker": null,
+   "rs": "complete",
+   "cards": 7,
+   "critical": "4",
+   "resolved": "6"
+  },
+  "firstT": 74,
+  "drawnAt": 113,
+  "samples": 2
+ },
+ {
+  "rate": 8,
+  "round": 0,
+  "before": {
+   "marker": "same document",
+   "rs": "complete",
+   "cards": 7,
+   "critical": "3",
+   "resolved": "7"
+  },
+  "ac64": {
+   "waited": "met",
+   "tWait": 24,
+   "marker": null,
+   "critical": null,
+   "tRead": 82,
+   "wouldFail": true
+  },
+  "final": {
+   "marker": null,
+   "rs": "complete",
+   "cards": 7,
+   "critical": "4",
+   "resolved": "6"
+  },
+  "firstT": 83,
+  "drawnAt": 189,
+  "samples": 3
+ },
+ {
+  "rate": 8,
+  "round": 1,
+  "before": {
+   "marker": "same document",
+   "rs": "complete",
+   "cards": 7,
+   "critical": "3",
+   "resolved": "7"
+  },
+  "ac64": {
+   "waited": "met",
+   "tWait": 25,
+   "marker": null,
+   "critical": null,
+   "tRead": 82,
+   "wouldFail": true
+  },
+  "final": {
+   "marker": null,
+   "rs": "complete",
+   "cards": 7,
+   "critical": "4",
+   "resolved": "6"
+  },
+  "firstT": 88,
+  "drawnAt": 186,
+  "samples": 3
+ },
+ {
+  "rate": 8,
+  "round": 2,
+  "before": {
+   "marker": "same document",
+   "rs": "complete",
+   "cards": 7,
+   "critical": "3",
+   "resolved": "7"
+  },
+  "ac64": {
+   "waited": "met",
+   "tWait": 24,
+   "marker": null,
+   "critical": null,
+   "tRead": 85,
+   "wouldFail": true
+  },
+  "final": {
+   "marker": null,
+   "rs": "complete",
+   "cards": 7,
+   "critical": "4",
+   "resolved": "6"
+  },
+  "firstT": 87,
+  "drawnAt": 187,
+  "samples": 3
+ },
+ {
+  "rate": 8,
+  "round": 3,
+  "before": {
+   "marker": "same document",
+   "rs": "complete",
+   "cards": 7,
+   "critical": "3",
+   "resolved": "7"
+  },
+  "ac64": {
+   "waited": "met",
+   "tWait": 25,
+   "marker": null,
+   "critical": null,
+   "tRead": 86,
+   "wouldFail": true
+  },
+  "final": {
+   "marker": null,
+   "rs": "complete",
+   "cards": 7,
+   "critical": "4",
+   "resolved": "6"
+  },
+  "firstT": 87,
+  "drawnAt": 190,
+  "samples": 3
+ },
+ {
+  "rate": 8,
+  "round": 4,
+  "before": {
+   "marker": "same document",
+   "rs": "complete",
+   "cards": 7,
+   "critical": "3",
+   "resolved": "7"
+  },
+  "ac64": {
+   "waited": "met",
+   "tWait": 23,
+   "marker": null,
+   "critical": null,
+   "tRead": 102,
+   "wouldFail": true
+  },
+  "final": {
+   "marker": null,
+   "rs": "complete",
+   "cards": 7,
+   "critical": "4",
+   "resolved": "6"
+  },
+  "firstT": 107,
+  "drawnAt": 185,
+  "samples": 2
+ },
+ {
+  "rate": 16,
+  "round": 0,
+  "before": {
+   "marker": "same document",
+   "rs": "complete",
+   "cards": 7,
+   "critical": "3",
+   "resolved": "7"
+  },
+  "ac64": {
+   "waited": "met",
+   "tWait": 41,
+   "marker": null,
+   "critical": null,
+   "tRead": 147,
+   "wouldFail": true
+  },
+  "final": {
+   "marker": null,
+   "rs": "complete",
+   "cards": 7,
+   "critical": "4",
+   "resolved": "6"
+  },
+  "firstT": 149,
+  "drawnAt": 367,
+  "samples": 3
+ },
+ {
+  "rate": 16,
+  "round": 1,
+  "before": {
+   "marker": "same document",
+   "rs": "complete",
+   "cards": 7,
+   "critical": "3",
+   "resolved": "7"
+  },
+  "ac64": {
+   "waited": "met",
+   "tWait": 44,
+   "marker": null,
+   "critical": null,
+   "tRead": 132,
+   "wouldFail": true
+  },
+  "final": {
+   "marker": null,
+   "rs": "complete",
+   "cards": 7,
+   "critical": "4",
+   "resolved": "6"
+  },
+  "firstT": 136,
+  "drawnAt": 334,
+  "samples": 3
+ },
+ {
+  "rate": 16,
+  "round": 2,
+  "before": {
+   "marker": "same document",
+   "rs": "complete",
+   "cards": 7,
+   "critical": "3",
+   "resolved": "7"
+  },
+  "ac64": {
+   "waited": "met",
+   "tWait": 43,
+   "marker": null,
+   "critical": null,
+   "tRead": 130,
+   "wouldFail": true
+  },
+  "final": {
+   "marker": null,
+   "rs": "complete",
+   "cards": 7,
+   "critical": "4",
+   "resolved": "6"
+  },
+  "firstT": 143,
+  "drawnAt": 348,
+  "samples": 3
+ },
+ {
+  "rate": 16,
+  "round": 3,
+  "before": {
+   "marker": "same document",
+   "rs": "complete",
+   "cards": 7,
+   "critical": "3",
+   "resolved": "7"
+  },
+  "ac64": {
+   "waited": "met",
+   "tWait": 43,
+   "marker": null,
+   "critical": null,
+   "tRead": 130,
+   "wouldFail": true
+  },
+  "final": {
+   "marker": null,
+   "rs": "complete",
+   "cards": 7,
+   "critical": "4",
+   "resolved": "6"
+  },
+  "firstT": 144,
+  "drawnAt": 353,
+  "samples": 3
+ },
+ {
+  "rate": 16,
+  "round": 4,
+  "before": {
+   "marker": "same document",
+   "rs": "complete",
+   "cards": 7,
+   "critical": "3",
+   "resolved": "7"
+  },
+  "ac64": {
+   "waited": "met",
+   "tWait": 49,
+   "marker": null,
+   "critical": null,
+   "tRead": 154,
+   "wouldFail": true
+  },
+  "final": {
+   "marker": null,
+   "rs": "complete",
+   "cards": 7,
+   "critical": "4",
+   "resolved": "6"
+  },
+  "firstT": 158,
+  "drawnAt": 357,
+  "samples": 3
+ }
+]

@@ -13,7 +13,8 @@
     "prepare": "svelte-kit sync",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --threshold error",
     "test": "vitest run",
-    "side-by-side": "node side-by-side/run.mjs"
+    "side-by-side": "node side-by-side/run.mjs",
+    "pins:refresh": "node scripts/refresh-pins.mjs"
   },
   "devDependencies": {
     "@sveltejs/adapter-static": "^3.0.11",
