@@ -57,7 +57,7 @@
   "tests/acceptance/card-32/AC3-not-found.test.js": "bdabe53e89e5be7d418bd265d6866faf6a082a9b",
   "tests/acceptance/card-32/AC4-three-ways-to-close.test.js": "5f062faa3b06443301e777a7a5f3e1bd1e0a2e7d",
   "tests/acceptance/card-32/AC5-form-validation.test.js": "38ba61626a60e1d8737e6120d4e0f08cb240a400",
-  "tests/acceptance/card-32/AC6-submit-and-effects.test.js": "494ce57fc8c692d4af153adf38ea0c09bd59be5f",
+  "tests/acceptance/card-32/AC6-submit-and-effects.test.js": "c518b694d251104ffac24c20f7a2cf2a09ee28fd",
   "tests/acceptance/card-32/AC7-builds-existing-tests-unchanged.test.js": "53c90b0a59470aeafd3b1dda08721f03230a4923",
   "tests/acceptance/card-33/AC1-export-all-rows.test.js": "c77582fa6513f84ba13344ed995a6b341d39c3f5",
   "tests/acceptance/card-33/AC2-file-bytes.test.js": "7e361093c8e1b19b70091cf6d54c306cc321ac8f",
@@ -91,5 +91,8 @@
   "tests/acceptance/card-52/AC5-helpers-export-what-tests-import.test.js": "8ba0786e5f140ed107472294922fdd4add0ba0b6",
   "tests/acceptance/card-52/AC6-builds-in-pipeline-on-node-24.test.js": "4750ad8a664b03d672914352b1a563a540b4dbd8",
   "tests/acceptance/card-66/AC2-drawer-badges-laid-out-as-with-wrappers.test.js": "468dbc991986b160ea8bc0f33ea5067dbc6bfa9a",
-  "tests/acceptance/card-66/AC4-builds-existing-tests-unchanged.test.js": "d543bd3ac5cd272e4b9d7e765f46af5547e4e293"
+  "tests/acceptance/card-66/AC4-builds-existing-tests-unchanged.test.js": "d543bd3ac5cd272e4b9d7e765f46af5547e4e293",
+  "tests/acceptance/card-68/AC1-ac64-waits-for-reloaded-page.test.js": "1ccb42af2d076a29e1f0e2c6a9979ba578a98264",
+  "tests/acceptance/card-68/AC2-reload-on-slowed-cpu.test.js": "74e1468f0de07609b80b2e0feeda5aa79e324d9a",
+  "tests/acceptance/card-68/AC3-app-and-other-tests-unchanged.test.js": "57129ec334409a328c1b745a8762b1ea23e91a36"
 }
