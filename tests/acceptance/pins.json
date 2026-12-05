@@ -94,5 +94,5 @@
   "tests/acceptance/card-66/AC4-builds-existing-tests-unchanged.test.js": "d543bd3ac5cd272e4b9d7e765f46af5547e4e293",
   "tests/acceptance/card-68/AC1-ac64-waits-for-reloaded-page.test.js": "1ccb42af2d076a29e1f0e2c6a9979ba578a98264",
   "tests/acceptance/card-68/AC2-reload-on-slowed-cpu.test.js": "74e1468f0de07609b80b2e0feeda5aa79e324d9a",
-  "tests/acceptance/card-68/AC3-app-and-other-tests-unchanged.test.js": "57129ec334409a328c1b745a8762b1ea23e91a36"
+  "tests/acceptance/card-68/AC3-app-and-other-tests-unchanged.test.js": "7334d337cb09f8a1e75172755d1683f1a03ab7ac"
 }
