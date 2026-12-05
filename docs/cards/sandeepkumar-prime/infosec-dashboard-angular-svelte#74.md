@@ -80,3 +80,20 @@ Exempt from new tests (decided in Plan; the fresh reader judged it sound). Each 
 
 Draft pull request: https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/pull/75.
 Red run on the pull request's first commit 1f8f053 (merged with main eb178de by the pipeline): https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47484423846. 3 test files failed, 89 passed: card #52's AC1.2, AC1.3, AC1.5 and AC3.3, and card #68's AC3.1, the same 5 as main's red run 47476683760.
+
+## Build, the card lead, 2026-12-05
+
+Main is still eb178de (fetched before each step), so the branch already holds it and the refresh is against it (SA-5: refresh recorded here with main's commit).
+1. b699b01: card #68's AC3.1 table set to each file's git blob id at 14646cc (computed by a one-off script with `git rev-parse 14646cc:<path>`, not by hand), and 14646cc named instead of 58e01c8 in its comment and title. 11 ids changed (the 11 pin tests card #52 rewrote); no entry added or removed. Card #68's own table and the files it lists are unchanged on main between 14646cc and eb178de.
+2. 6f740ee: `npm run pins:refresh` on a clean tree: 3 entries added (card #68's three test files), 2 ids changed (card #32's AC6 file, as changed by card #68 with the person's agreement there; card #68's AC3 file, after step 1).
+
+### Exit criteria
+- The pipeline on the latest code commit passes: https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47490584831 (6f740ee, merged with main eb178de): build, type-check, 92 of 92 test files. The same tests failed on the first commit: https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47484423846. The final card file commit's run is linked on the card.
+- Acceptance tests unchanged: no test logic is touched. AC1: card #52's AC1 and AC3 pass (and the whole card-52 folder). AC2: card #68's AC3.1 passes. AC3: `git diff --stat origin/main` shows only `tests/acceptance/pins.json` (7 lines), card #68's AC3 file (13 lines: 11 ids, comment, title) and this card file.
+- Local full suite on this machine (macOS, Node 24.22.3): build and type-check pass; 339 of 340 tests. The one failure, card #27's AC7.1, hit its 10 s `beforeEach` hook timeout during the full parallel run (a dynamic import under load, a local machine effect like the one card #68 recorded). Run alone it passes, 8 of 8, and it passes in the pipeline.
+- Sensitivity check: the acceptance tests are the ones that were red without this change (runs above), and they turn green with it. Nothing more to mutate: the change is data.
+- Pull request #75 marked ready for review.
+
+### Gaps and notes
+- If main moves before the merge and changes a file in card #68's table, AC2's fixed 14646cc baseline and SA-5 pull apart: ask the person (the fresh reader's finding 2).
+- Open PRs #69, #72 and #73 also change `pins.json`; each needs to merge main and refresh after this card merges.
