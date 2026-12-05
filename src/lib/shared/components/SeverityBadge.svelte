@@ -1,11 +1,13 @@
 <script lang="ts">
   // A finding's or incident's severity as a coloured badge. Ported from Angular's severity-badge.
+  // The unstyled .badge-host span stands for Angular's component host element: as a flex item it lays out
+  // the badge as Angular does (card #66).
   import type { Severity } from '$lib/core/models/security.models';
 
   let { severity }: { severity: Severity } = $props();
 </script>
 
-<span class="badge badge-{severity?.toLowerCase()}">{severity}</span>
+<span class="badge-host"><span class="badge badge-{severity?.toLowerCase()}">{severity}</span></span>
 
 <style>
   .badge {
