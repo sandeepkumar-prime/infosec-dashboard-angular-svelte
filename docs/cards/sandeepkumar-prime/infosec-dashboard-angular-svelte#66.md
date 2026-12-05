@@ -83,3 +83,23 @@ Proposed consequence mark: contained (layout markup in two display components; n
 ## Plan closed, the card lead, 2026-12-05
 - The person's answer: "OK" (https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/issues/66#issuecomment-7429136211): AC1 to AC4 as written above, consequence contained. Criteria copied word for word onto the card's description with the `Consequence:` line.
 - The base branch merged into the card's branch at 259e66e (its 14646cc, card #52 merged: one pin list `tests/acceptance/pins.json`, `npm run pins:refresh`). No conflict. This card had no pins of its own yet, so SA-5 needed no refresh; its pin test is written from 14646cc's list, and the list is refreshed with `npm run pins:refresh` only to add this card's new test files.
+
+## Test design, the card lead, 2026-12-05
+
+### Tests (commit ecd68d7, before any build; draft pull request https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/pull/72)
+| Criterion | How it is shown |
+|---|---|
+| AC1 | Observed, not a test in this repository: main's CI has no Angular build. Card #34's `side-by-side/run.mjs` at c63dc78, scenario E1, run on this branch's build. In the pipeline: a draft proof pull request whose branch is card #34's c63dc78 with this card's branch merged in, so card #34's Side-by-side workflow runs it (never merged). Locally: `SBS_ONLY=E1`. |
+| AC2 | `tests/acceptance/card-66/AC2-drawer-badges-laid-out-as-with-wrappers.test.js` (AC2.1 to AC2.3). In headless Chrome at 1440 px on `/reports/F-1001?severity=Critical` it reads the header's height, the badge row's top and height, and each item's and badge's top and height; then, in the same page, replaces each badge's item with an unstyled `<app-severity-badge>` / `<app-status-badge>` holding a clone of the badge alone (Angular's hosts) and reads again. Each value must agree within 0.05 px. No fixed pixel values. |
+| AC3 | Observed: the same proof run of card #34's Side-by-side workflow, all 71 scenarios; every one other than E1 passes, as on main (run 47365423089 on c63dc78). |
+| AC4 | `tests/acceptance/card-66/AC4-builds-existing-tests-unchanged.test.js`: AC4.1 every test file on main 14646cc unchanged against `tests/acceptance/pins.json` (card #52's one list); AC4.2 the pipeline runs `npm ci`, build, check, `npm test`. That they pass is read from CI on the pull request. `pins.json` refreshed with `npm run pins:refresh`, which only added the two new files. |
+
+### Red before the build (local, ecd68d7)
+- AC2.1 passes; AC2.2 fails: `headerHeight: 103 (Svelte) vs 104 (with wrappers)`; AC2.3 fails: `severity height: 17 (Svelte) vs 18 (with wrappers)`.
+- AC4.1, AC4.2 and card #52's tests pass (8 files, 39 of 41, the 2 failures AC2's).
+- Pipeline on ecd68d7: red as intended, https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47476226703 : 90 of 91 test files pass; only card-66 AC2.2 (`headerHeight: 102 (Svelte) vs 103 (with wrappers)`) and AC2.3 (`severity height: 16 (Svelte) vs 17`) fail. The pipeline's fonts give 1 px less than this machine on both sides, so the same-page comparison holds where fixed values would not. Card #32's AC6.4 flake did not show.
+
+### Sensitivity check for Build
+1. Remove the wrapper from `StatusBadge.svelte` only: AC2.3 must fail on the status item (seen in a throwaway try at Test design: `status top: 70.5 (Svelte) vs 69.25 (with wrappers)`).
+2. Remove the wrapper from `SeverityBadge.svelte` only: AC2.2 or AC2.3 must fail.
+Both in a scratch copy; the tests pass with both wrappers (seen in the same throwaway try: 5 of 5).
