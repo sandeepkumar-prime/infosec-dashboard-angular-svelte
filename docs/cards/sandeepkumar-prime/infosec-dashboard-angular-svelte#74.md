@@ -56,3 +56,8 @@ Exempt from new tests, decided here (SA-3): the acceptance tests for AC1 and AC2
 
 ### Roadmap
 1. Card #68's table and baseline text (one commit). 2. Pin list refresh (one commit). 3. Merge latest main, redo if needed, full suite, pull request ready.
+
+### The person's answer
+"OK" to all three defaults: https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/issues/74#issuecomment-7432656677. The criteria AC1 to AC3 are copied onto the card's description; card #68's table changes only the ids it already lists.
+
+Consequence: contained (two test data files; no app code, data, security, money or other team's code)
