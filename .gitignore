@@ -4,3 +4,5 @@ build/
 .svelte-kit/
 *.log
 .DS_Store
+side-by-side/report/
+angular-reference/
