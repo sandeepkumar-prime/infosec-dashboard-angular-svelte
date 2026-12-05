@@ -103,3 +103,28 @@ Proposed consequence mark: contained (layout markup in two display components; n
 1. Remove the wrapper from `StatusBadge.svelte` only: AC2.3 must fail on the status item (seen in a throwaway try at Test design: `status top: 70.5 (Svelte) vs 69.25 (with wrappers)`).
 2. Remove the wrapper from `SeverityBadge.svelte` only: AC2.2 or AC2.3 must fail.
 Both in a scratch copy; the tests pass with both wrappers (seen in the same throwaway try: 5 of 5).
+
+## Build, the card lead, 2026-12-05
+
+### Change (be92f3c)
+`SeverityBadge.svelte` and `StatusBadge.svelte` wrap their badge in an unstyled `<span class="badge-host">` (no CSS), as designed; a two-line comment in each says why. Tests and pins unchanged since ecd68d7.
+
+### Proof
+| Criterion | Test or observation | Run | Result |
+|---|---|---|---|
+| AC1 | Card #34's side-by-side run (c63dc78), E1, on this branch via proof draft PR https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/pull/73 (never merged) | https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47476637843 (step "Side-by-side run", artifact `side-by-side-report`) | E1 pass, 0.00% of pixels differ (main: 1.84%) |
+| AC2 | `card-66/AC2-...` AC2.1 to AC2.3 | CI https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47476598740 | pass (red on ecd68d7: run 47476226703) |
+| AC3 | Same side-by-side run, all scenarios | run 47476637843 | 71 of 71 pass, 24 of 24 ported tests; largest other difference A7 0.26% (limit 0.5%) |
+| AC4 | `card-66/AC4-...` AC4.1, AC4.2; build, check, every test | CI run 47476598740 | pass: build, type-check, 91 of 91 test files |
+
+The proof run's job is red only on card #34's own "existing tests unchanged" test (AC7, 9 files): its pins predate card #52's change to earlier cards' pin tests, now on main. That is card #34's to refresh under SA-5 at its next merge of main, not this card's; the side-by-side step itself passed.
+
+Local, be92f3c: `npm run build` and `npm run check` pass (0 errors, 0 warnings); `npm test` 340 of 340 (88 files in the full run, 3 browser files, card-31 AC3/AC4 and card-32 AC5, timed out under this machine's load and passed when rerun alone, 22 of 22). Card #32's AC6.4 flake did not show, locally or in CI.
+
+### Sensitivity check (scratch worktree of be92f3c, removed after)
+1. Wrapper removed from `SeverityBadge.svelte` only: AC2.2 fails (`headerHeight: 103.5 vs 104`), AC2.3 fails (`severity top: 69.25 vs 69`).
+2. Wrapper removed from `StatusBadge.svelte` only: AC2.3 fails (`status top: 70.5 vs 69.25`).
+Both wrappers in place: 3 of 3 AC2 tests pass.
+
+### On the final commit
+This section is the last commit, docs only. CI on it and a second proof run (proof branch with this commit merged in) are linked in Build's done comment.
