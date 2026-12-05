@@ -60,9 +60,22 @@ Why there and not a CSS nudge in the drawer: the cause is the missing host eleme
 4. Sensitivity: remove the wrapper from one component at a time; the geometry test must fail each time.
 
 ### Proposed criteria (the person's to decide)
-- AC1 With the finding drawer open on F-1001 at 1440 px (scenario E1), card #34's side-by-side run finds at most 0.5% of the screenshot's pixels differ from the Angular app's.
-- AC2 With the drawer open on F-1001 at 1440 px, the header's badge row is 18 px tall and starts 69 px from the top, and the header is 104 px tall, as in the Angular app (values measured on this card); a test checks this in the pipeline.
-- AC3 Nothing else changes: every other scenario of card #34's full side-by-side run passes, as it does on main.
+- AC1 With the finding drawer open on F-1001 at 1440 px (scenario E1), card #34's side-by-side run (its branch at c63dc78) finds at most 0.5% of the screenshot's pixels differ from the Angular app's.
+- AC2 With the drawer open on F-1001 at 1440 px, the header's badge row, each badge's place in it and the header's height are the same as when each badge sits in its own unstyled wrapper element, as Angular's host elements do; a test checks this in the pipeline (no fixed pixel values, because the pipeline's fonts differ).
+- AC3 Nothing else changes: every other scenario of card #34's full side-by-side run (c63dc78) passes, as it does on main.
 - AC4 The existing tests are unchanged and pass (standing answer 2), the new tests pass, and `npm run build` and `npm run check` (type checking, the counterpart of the reference's `npm run build:prod` with `tsconfig.json`) pass, in the pipeline. The reference has no lint and no coverage threshold (`package.json`, `karma.conf.js`), so none is added.
 
+### Fresh read of the design (Archie, 2026-12-04) and how each finding is resolved
+1. Fixed pixel values in AC2 would likely fail in the pipeline (other fonts on ubuntu). Resolved: AC2 now compares the real header with the same badges each put in an unstyled wrapper, in the same browser, so it holds with any font; the values measured here stay as evidence only.
+2. The sensitivity step would not catch a missing status wrapper if AC2 checked only row and header height. Resolved: AC2 checks each badge's place in the row too (the status badge sits 1.75 px lower in Angular's layout, 0 in today's Svelte).
+3. AC1 and AC3 rest on card #34's unmerged harness. Resolved: the criteria name its commit, c63dc78.
+4. "As it does on main" rested on no full main run. Resolved: card #34's pipeline run on c63dc78, which holds main 58e01c8, ran all 71 scenarios: 70 pass, E1 alone differs (https://github.com/sandeepkumar-prime/infosec-dashboard-angular-svelte/actions/runs/47365423089). A local full run on main hung after scenario C1 (Chrome stopped answering, overnight) and was stopped; the pipeline run stands as the main baseline.
+5. The design names the class `badge-host`; the prototype used `host`. Noted: the evidence comes from the prototype, which differs only in the class name (no styles on either).
+
 Proposed consequence mark: contained (layout markup in two display components; no data, security, money or other teams' code).
+
+## Checkpoint, the card lead, 2026-12-05
+- Learned: cause and fix as in Assess; prototype passes 71 of 71 locally.
+- Decided: shared badge wrapper (`badge-host`), criteria AC1 to AC4 proposed, design read fresh and findings resolved above.
+- Open: the person's answer to Plan's question (criteria and consequence mark).
+- Next: copy the answered criteria onto the card description word for word, write the `Consequence:` line, finish Plan; then Test design (tests in `tests/acceptance/card-66/`, AC2 as a same-browser comparison with unstyled wrappers), Build, proof run of card #34's harness at c63dc78.
