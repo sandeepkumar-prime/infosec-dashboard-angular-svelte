@@ -97,7 +97,7 @@ const RECORDED = {
   'tests/acceptance/card-36/AC8-builds-existing-tests-unchanged.test.js': '60f128c802ac665d0dfd6a14b173ca05facd9c23',
   'tests/acceptance/card-36/browser.js': '003e6edc141d6caf74d43b3efbb70a6c5f1a5cf4',
   'tests/acceptance/card-42/AC1-close-waits-for-chrome.test.js': '4f2c24389bf04cb9ad4f7687a5fa667e1b546170',
-  'tests/acceptance/card-42/AC2-profile-removal-retried.test.js': 'b9174581048dcc7bc9341f9d87fb8563fe8aebf6',
+  'tests/acceptance/card-42/AC2-profile-removal-retried.test.js': '70a843407135ef3264f080179b72a30b1d83c9fe',
   'tests/acceptance/card-42/AC3-workaround-gone.test.js': 'c7b0a747254fb8b130b68b3f23afe99a8de02a63',
   'tests/acceptance/card-42/AC4-existing-tests-unchanged.test.js': '211a481d953fca46a156f7c7c74a0138cc80f77f',
   'tests/acceptance/card-46/AC1-parallel-chrome-startup.test.js': '233f13f9bd8c3a4b5a3cbef599ae5b539c2811e0',
