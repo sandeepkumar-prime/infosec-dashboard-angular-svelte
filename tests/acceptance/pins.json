@@ -94,6 +94,8 @@
   "tests/acceptance/card-55/AC2-fails-without-retries.test.js": "d6802e636eabd4dd6ccaf828c1ae6bc7b210e52f",
   "tests/acceptance/card-55/AC3-checks-unchanged.test.js": "0c5429b524a95d524f2b5c840010339c024793ee",
   "tests/acceptance/card-55/AC4-about-as-fast.test.js": "290348ff8e4fb679e17b4748089af012f1106ec3",
+  "tests/acceptance/card-66/AC2-drawer-badges-laid-out-as-with-wrappers.test.js": "468dbc991986b160ea8bc0f33ea5067dbc6bfa9a",
+  "tests/acceptance/card-66/AC4-builds-existing-tests-unchanged.test.js": "d543bd3ac5cd272e4b9d7e765f46af5547e4e293",
   "tests/acceptance/card-68/AC1-ac64-waits-for-reloaded-page.test.js": "1ccb42af2d076a29e1f0e2c6a9979ba578a98264",
   "tests/acceptance/card-68/AC2-reload-on-slowed-cpu.test.js": "74e1468f0de07609b80b2e0feeda5aa79e324d9a",
   "tests/acceptance/card-68/AC3-app-and-other-tests-unchanged.test.js": "a64e1b094040ee8b719aa945b0f6eaaac103511e"

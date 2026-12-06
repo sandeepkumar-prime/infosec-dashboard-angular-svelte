@@ -1,0 +1,68 @@
+name: Side-by-side
+
+# Card #34: runs every scenario of the Angular reference's docs/MIGRATION_VALIDATION.md on the Angular app (built
+# here on Node 18 from a read-only checkout) and on this Svelte app (Node 24), compares them, and fails on any
+# difference. A workflow of its own, so the main CI workflow (ci.yml) and its job stay as they are.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: side-by-side-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  side-by-side:
+    name: side-by-side
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      ANGULAR_DIR: ${{ github.workspace }}/angular-reference
+      SBS_REPORT_DIR: ${{ github.workspace }}/side-by-side/report
+      TZ: UTC
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Check out the Angular reference (read only)
+        uses: actions/checkout@v7
+        with:
+          repository: sandeepkumar-prime/infosec-dashboard-angular
+          ref: 9b6a76d6ca158831b05776be1c6cf31bb36dfca7
+          path: angular-reference
+          persist-credentials: false
+      - name: Set up Node 18 for the Angular reference
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: angular-reference/.nvmrc
+      - name: Build the Angular reference
+        working-directory: angular-reference
+        run: |
+          npm ci
+          npm run build:prod
+          echo "ANGULAR_NODE=$(node -v)" >> "$GITHUB_ENV"
+      - name: Set up Node 24 for the Svelte app
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Side-by-side run
+        run: npm run side-by-side
+      - name: Acceptance tests (card 34)
+        if: ${{ !cancelled() }}
+        run: npx vitest run --config side-by-side/vitest.config.js
+      - name: Keep the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: side-by-side-report
+          path: side-by-side/report
+          if-no-files-found: warn
